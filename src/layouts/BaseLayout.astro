@@ -159,13 +159,21 @@ const resolvedSchema = schemaJsonLd ?? (noindex ? null : defaultSchema);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Google Fonts: Bricolage Grotesque (Display) + Figtree (Body/UI) + Newsreader (Editorial Italic) + Space Mono -->
+    <!-- Google Fonts: Bricolage Grotesque (Display) + Figtree (Body/UI) + Newsreader (Editorial Italic) + Space Mono (non-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&display=swap"
+      />
+    </noscript>
 
     <!-- Structured Data (JSON-LD) -->
     {resolvedSchema && (
@@ -181,6 +189,10 @@ const resolvedSchema = schemaJsonLd ?? (noindex ? null : defaultSchema);
     </a>
 
     <slot />
+    <script>
+      import { initSmoothScroll } from '../lib/smoothScroll';
+      initSmoothScroll();
+    </script>
     {tasteMotion && (
       <>
         <script is:inline type="module" src="/assets/motion/motion.js"></script>

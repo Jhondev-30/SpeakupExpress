@@ -165,15 +165,19 @@ const eventsSchema = {
   <Header />
 
   <main id="main-content" class="bg-stage text-on-stage">
+    <!-- Connected Sticky Curtain Bridge: Illustrated Hero stays anchored while Virtual Summits rises over it -->
+    <div id="events-hero-bridge" class="relative bg-stage">
     <!-- HERO: Editorial Speaker-to-Audience Stage Illustration -->
     <section
+      id="events-hero"
       aria-labelledby="events-hero-heading"
-      class="relative overflow-x-clip bg-stage pb-8 pt-24 sm:pt-28 lg:h-[min(86svh,840px)] lg:min-h-[680px] lg:pb-16 lg:pt-32"
+      class="sticky top-0 z-10 overflow-x-clip bg-stage pb-8 pt-24 sm:pt-28 lg:h-[min(86svh,840px)] lg:min-h-[680px] lg:pb-16 lg:pt-32"
     >
       <!-- Desktop full-bleed background illustration (speaker bottom-left, waves/audience right) -->
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block"
+        data-events-hero-art
+        class="pointer-events-none absolute inset-0 hidden overflow-hidden will-change-transform lg:block"
       >
         <div class="relative mx-auto h-full w-full max-w-[1680px]">
           <img
@@ -194,7 +198,7 @@ const eventsSchema = {
       </div>
 
       <!-- Foreground copy anchored in the top-left dark negative space -->
-      <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <div data-events-hero-copy class="relative z-10 mx-auto max-w-7xl px-5 will-change-transform sm:px-8 lg:px-10">
         <div class="max-w-xl lg:max-w-[540px]">
           <h1
             id="events-hero-heading"
@@ -269,11 +273,11 @@ const eventsSchema = {
       </section>
     )}
 
-    <!-- BLOCK 1: Scalable Virtual Summits Grid -->
+    <!-- BLOCK 1: Scalable Virtual Summits Grid (Rising Curtain over Sticky Illustrated Hero) -->
     <section
       id="summits"
       aria-labelledby="summits-heading"
-      class="scroll-mt-24 pb-10 pt-2 sm:pb-14"
+      class="relative z-20 scroll-mt-24 rounded-t-[32px] border-t border-white/10 bg-stage pb-10 pt-14 shadow-[0_-32px_90px_rgba(0,0,0,0.82)] sm:rounded-t-[44px] sm:pb-14 sm:pt-16"
     >
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div class="flex flex-wrap items-end justify-between gap-4">
@@ -297,7 +301,7 @@ const eventsSchema = {
           class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
         >
           {speakUpEvents.map((ev) => (
-            <article class="group flex flex-col">
+            <article data-events-poster class="group flex flex-col">
               <a
                 href={`/events/${ev.slug}`}
                 class="flex h-full flex-col focus-visible:outline-none"
@@ -332,14 +336,15 @@ const eventsSchema = {
         </div>
       </div>
     </section>
+    </div>
 
     <!-- BLOCK 2: Panoramic SpeakUp Statement Banner (Full 16:9 Uncropped Art + Live HTML SEO Copy) -->
     <section
       aria-labelledby="events-statement-heading"
-      class="py-6 sm:py-8"
+      class="relative z-20 bg-stage py-6 sm:py-8"
     >
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div class="banner-statement relative overflow-hidden rounded-2xl border border-white/10 bg-[#0B0B0D]">
+        <div data-events-panoramic class="banner-statement relative overflow-hidden rounded-2xl border border-white/10 bg-[#0B0B0D]">
           <img
             src="/images/events/banner.webp"
             alt="SpeakUp Express illuminated microphone surrounded by concentric amber and indigo sound waves"
@@ -351,7 +356,7 @@ const eventsSchema = {
           />
 
           <!-- Real Indexable SEO Heading & Subtitle positioned cleanly beneath the speakup wordmark -->
-          <div class="banner-statement-copy absolute inset-x-0 top-[44.5%] z-10 mx-auto flex flex-col items-center px-[6cqi] text-center">
+          <div data-events-panoramic-copy class="banner-statement-copy absolute inset-x-0 top-[44.5%] z-10 mx-auto flex flex-col items-center px-[6cqi] text-center">
             <h2
               id="events-statement-heading"
               class="banner-statement-title max-w-[20ch] font-poster text-[#F5F4F0]"
@@ -370,12 +375,12 @@ const eventsSchema = {
     <section
       id="stage-access"
       aria-labelledby="stage-access-heading"
-      class="py-6 sm:py-8"
+      class="relative z-20 bg-stage py-6 sm:py-8"
     >
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
+        <div data-access-grid class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
           <!-- Left: Clear Segmented Pass Preview + Coming Soon State -->
-          <div class="event-role-card flex flex-col justify-between rounded-2xl border border-white/12 p-7 sm:p-9 lg:col-span-6 lg:h-[550px] lg:p-10">
+          <div data-access-left class="event-role-card flex flex-col justify-between rounded-2xl border border-white/12 p-7 sm:p-9 lg:col-span-6 lg:h-[550px] lg:p-10">
             <div>
               <div class="space-y-3">
                 <p class="text-xs font-medium text-on-stage-muted">
@@ -447,8 +452,8 @@ const eventsSchema = {
           </div>
 
           <!-- Right: Compact Full-Height Seamless Dynamic SpeakUp Lanyard Badge -->
-          <div class="badge-stage-card relative flex items-center justify-center overflow-hidden rounded-2xl border border-white/12 lg:col-span-6 lg:h-[550px]">
-            <div class="badge-container relative mx-auto h-full w-full max-w-[440px] aspect-[1000/1251] select-none overflow-hidden lg:w-auto lg:max-w-none">
+          <div data-access-right class="badge-stage-card relative flex items-center justify-center overflow-hidden rounded-2xl border border-white/12 lg:col-span-6 lg:h-[550px]">
+            <div data-lanyard-swing class="badge-container relative mx-auto h-full w-full max-w-[440px] aspect-[1000/1251] origin-top select-none overflow-hidden lg:w-auto lg:max-w-none">
               <img
                 src="/images/events/gafete-blank.webp"
                 alt="SpeakUp Express Virtual Summit Stage Access Lanyard Badge"
@@ -481,14 +486,14 @@ const eventsSchema = {
     <!-- BLOCK 4: Unified 4-Column Tonal Formats Strip -->
     <section
       aria-labelledby="event-formats-heading"
-      class="py-6 sm:py-8"
+      class="relative z-20 bg-stage py-6 sm:py-8"
     >
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <h2 id="event-formats-heading" class="sr-only">
           SpeakUp Express live event formats
         </h2>
 
-        <div class="grid overflow-hidden rounded-2xl border border-white/12 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-formats-strip class="grid overflow-hidden rounded-2xl border border-white/12 sm:grid-cols-2 lg:grid-cols-4">
           {eventFormatPillars.map((band) => {
             const isLightSurface = band.surface === 'amber' || band.surface === 'paper';
             const surfaceClass =
@@ -505,6 +510,7 @@ const eventsSchema = {
 
             return (
               <article
+                data-format-col
                 class:list={[
                   'flex flex-col justify-between border-b p-7 sm:border-r sm:last:border-r-0 lg:border-b-0 sm:p-8',
                   surfaceClass,
@@ -547,10 +553,10 @@ const eventsSchema = {
     <section
       id="schedule"
       aria-labelledby="schedule-heading"
-      class="scroll-mt-24 pb-16 pt-6 sm:pb-20 sm:pt-8 lg:pb-24"
+      class="relative z-20 scroll-mt-24 bg-stage pb-16 pt-6 sm:pb-20 sm:pt-8 lg:pb-24"
     >
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div class="rounded-2xl border border-white/12 bg-[#111115] p-7 sm:p-10">
+        <div data-schedule-box class="rounded-2xl border border-white/12 bg-[#111115] p-7 sm:p-10">
           <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
             <div>
               <h2
@@ -753,16 +759,216 @@ const eventsSchema = {
 </style>
 
 <script>
-  // Role selector segmented control synced to the dynamic SpeakUp Lanyard Badge
+  import { gsap, initMotion, MOTION } from '../lib/motion';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mainEl = document.getElementById('main-content');
+
+  if (mainEl) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const heroCopy = mainEl.querySelector<HTMLElement>('[data-events-hero-copy]');
+      const heroArt = mainEl.querySelector<HTMLElement>('[data-events-hero-art]');
+      const summits = document.getElementById('summits');
+      const posters = gsap.utils.toArray<HTMLElement>('[data-events-poster]', mainEl);
+      const panoramic = mainEl.querySelector<HTMLElement>('[data-events-panoramic]');
+      const panoramicCopy = mainEl.querySelector<HTMLElement>('[data-events-panoramic-copy]');
+      const accessGrid = mainEl.querySelector<HTMLElement>('[data-access-grid]');
+      const accessLeft = mainEl.querySelector<HTMLElement>('[data-access-left]');
+      const accessRight = mainEl.querySelector<HTMLElement>('[data-access-right]');
+      const formatsStrip = mainEl.querySelector<HTMLElement>('[data-formats-strip]');
+      const formatCols = gsap.utils.toArray<HTMLElement>('[data-format-col]', mainEl);
+      const scheduleBox = mainEl.querySelector<HTMLElement>('[data-schedule-box]');
+
+      // 1. Sticky Rising Curtain: Illustrated Hero recedes gently while #summits rises over it
+      if (summits) {
+        const curtainTl = gsap.timeline({
+          defaults: { ease: MOTION.ease.scrub },
+          scrollTrigger: {
+            trigger: summits,
+            start: 'top 95%',
+            end: 'top 14%',
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        if (heroCopy) {
+          curtainTl.to(heroCopy, { y: isDesktop ? -28 : -14, scale: isDesktop ? 0.91 : 0.95, opacity: 0.18 }, 0);
+        }
+        if (heroArt) {
+          curtainTl.to(heroArt, { scale: 1.06, opacity: 0.28 }, 0);
+        }
+      }
+
+      // 2. 5 Virtual Summit Posters: 3D perspective stage stand-up deal
+      if (posters.length) {
+        const grid = posters[0].parentElement;
+        if (grid && isDesktop) {
+          gsap.set(grid, { perspective: 1200 });
+          gsap.from(posters, {
+            rotationY: -22,
+            y: 42,
+            scale: 0.91,
+            transformOrigin: 'left center',
+            duration: 0.8,
+            stagger: 0.085,
+            ease: 'power3.out',
+            clearProps: 'transform,willChange',
+            scrollTrigger: {
+              trigger: grid,
+              start: 'top 68%',
+              once: true,
+            },
+          });
+        } else {
+          posters.forEach((poster) => {
+            gsap.fromTo(
+              poster,
+              { clipPath: 'inset(0% 0% 100% 0% round 16px)', y: 20 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                y: 0,
+                duration: 0.68,
+                ease: MOTION.ease.reveal,
+                clearProps: 'clipPath,transform,willChange',
+                scrollTrigger: {
+                  trigger: poster,
+                  start: 'top 76%',
+                  once: true,
+                },
+              }
+            );
+          });
+        }
+      }
+
+      // 3. Panoramic Statement Banner: scrubbed widescreen iris expansion + staggered HTML copy
+      if (panoramic) {
+        gsap.fromTo(
+          panoramic,
+          { clipPath: 'inset(9% 6% 9% 6% round 16px)', scale: 0.95 },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 16px)',
+            scale: 1,
+            ease: MOTION.ease.scrub,
+            scrollTrigger: {
+              trigger: panoramic,
+              start: 'top 84%',
+              end: 'top 34%',
+              scrub: 0.55,
+              onLeave: () => gsap.set(panoramic, { clearProps: 'clipPath,transform,willChange' }),
+            },
+          }
+        );
+
+        if (panoramicCopy) {
+          gsap.from(panoramicCopy.children, {
+            y: 18,
+            autoAlpha: 0,
+            duration: 0.65,
+            stagger: 0.1,
+            ease: MOTION.ease.reveal,
+            clearProps: 'transform,opacity,visibility',
+            scrollTrigger: {
+              trigger: panoramic,
+              start: 'top 56%',
+              once: true,
+            },
+          });
+        }
+      }
+
+      // 4. Stage Access + Lanyard Badge: scrubbed opposing split-clamp on desktop
+      if (accessGrid && accessLeft && accessRight) {
+        if (isDesktop) {
+          const accessTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: accessGrid,
+              start: 'top 84%',
+              end: 'top 30%',
+              scrub: 0.55,
+              onLeave: () => gsap.set([accessLeft, accessRight], { clearProps: 'transform,willChange' }),
+            },
+          });
+          accessTl
+            .fromTo(accessLeft, { x: -56 }, { x: 0, ease: MOTION.ease.scrub }, 0)
+            .fromTo(accessRight, { x: 56 }, { x: 0, ease: MOTION.ease.scrub }, 0);
+        } else {
+          [accessLeft, accessRight].forEach((panel) => {
+            gsap.fromTo(
+              panel,
+              { clipPath: 'inset(10% 0% 0% 0% round 16px)', y: 20 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                y: 0,
+                ease: MOTION.ease.scrub,
+                scrollTrigger: {
+                  trigger: panel,
+                  start: 'top 84%',
+                  end: 'top 40%',
+                  scrub: 0.45,
+                  onLeave: () => gsap.set(panel, { clearProps: 'clipPath,transform,willChange' }),
+                },
+              }
+            );
+          });
+        }
+      }
+
+      // 5. 4-Column Tonal Formats Strip: staggered vertical stage-lighting shutter reveal
+      if (formatsStrip && formatCols.length) {
+        gsap.fromTo(
+          formatCols,
+          { clipPath: 'inset(100% 0% 0% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 0.82,
+            stagger: 0.1,
+            ease: 'power3.out',
+            clearProps: 'clipPath,willChange',
+            scrollTrigger: {
+              trigger: formatsStrip,
+              start: 'top 70%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      // 6. Schedule & Archive Card: horizontal unmask
+      if (scheduleBox) {
+        gsap.fromTo(
+          scheduleBox,
+          { clipPath: 'inset(0% 100% 0% 0% round 16px)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 16px)',
+            duration: 0.84,
+            ease: 'power3.out',
+            clearProps: 'clipPath,willChange',
+            scrollTrigger: {
+              trigger: scheduleBox,
+              start: 'top 74%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, mainEl);
+  }
+
+  // Role selector segmented control synced to the dynamic SpeakUp Lanyard Badge with physical pendulum swing
   const passTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pass-tab]'));
   const badgeOverlay = document.getElementById('dynamic-badge-overlay');
+  const lanyardSwing = document.querySelector<HTMLElement>('[data-lanyard-swing]');
   const outEyebrow = document.querySelector<HTMLElement>('[data-badge-out-eyebrow]');
   const outLine1 = document.querySelector<HTMLElement>('[data-badge-out-line1]');
   const outLine2 = document.querySelector<HTMLElement>('[data-badge-out-line2]');
 
   let swapTimer: number | undefined;
 
-  passTabs.forEach((tab) => {
+  passTabs.forEach((tab, idx) => {
     tab.addEventListener('click', () => {
       passTabs.forEach((t) => {
         const active = t === tab;
@@ -774,6 +980,16 @@ const eventsSchema = {
         t.classList.toggle('hover:bg-white/[0.06]', !active);
         t.classList.toggle('hover:text-on-stage', !active);
       });
+
+      if (lanyardSwing && !prefersReducedMotion) {
+        const dir = idx % 2 === 0 ? -1 : 1;
+        gsap.killTweensOf(lanyardSwing);
+        gsap
+          .timeline()
+          .to(lanyardSwing, { rotation: dir * 3.2, duration: 0.16, ease: 'power2.out' })
+          .to(lanyardSwing, { rotation: -dir * 1.4, duration: 0.24, ease: 'sine.inOut' })
+          .to(lanyardSwing, { rotation: 0, duration: 0.32, ease: 'power2.out', clearProps: 'transform' });
+      }
 
       if (badgeOverlay && outEyebrow && outLine1 && outLine2) {
         window.clearTimeout(swapTimer);

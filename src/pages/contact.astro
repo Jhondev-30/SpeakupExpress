@@ -45,10 +45,15 @@ const contactSchema = {
 >
   <Header />
 
-  <main id="main-content" class="bg-paper text-ink">
+  <main id="main-content" class="bg-stage text-ink">
+    <!-- Connected Sticky Curtain Bridge: Editorial Dark Header stays anchored while Paper Contact Split rises over it -->
+    <div id="contact-hero-bridge" class="relative bg-stage">
     <!-- 1. Clean Editorial Stage Header (Zero Kickers) -->
-    <section class="bg-stage pb-16 pt-32 text-on-stage sm:pb-20 sm:pt-36">
-      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+    <section
+      id="contact-hero"
+      class="sticky top-0 z-10 bg-stage pb-20 pt-32 text-on-stage sm:pb-24 sm:pt-36"
+    >
+      <div data-contact-hero-inner class="mx-auto max-w-7xl px-5 will-change-transform sm:px-8 lg:px-10">
         <h1 class="max-w-3xl font-poster text-4xl leading-[0.98] tracking-[-0.03em] text-on-stage sm:text-5xl lg:text-[60px]">
           Start the right
           <span class="font-editorial block font-normal text-on-stage">conversation.</span>
@@ -59,13 +64,16 @@ const contactSchema = {
       </div>
     </section>
 
-    <!-- 2. Asymmetric Editorial Split: Direct Lines + Native Inquiry Form -->
-    <section class="bg-paper py-16 text-ink sm:py-24">
+    <!-- 2. Asymmetric Editorial Split: Direct Lines + Native Inquiry Form (Rising Paper Curtain) -->
+    <section
+      id="contact-body"
+      class="relative z-20 rounded-t-[32px] bg-paper py-16 text-ink shadow-[0_-32px_90px_rgba(0,0,0,0.65)] sm:rounded-t-[44px] sm:py-24"
+    >
       <div class="mx-auto grid max-w-7xl items-start gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-10">
         <!-- Left: Hairline-Divided Direct Desks & Verified Channels -->
         <div class="lg:col-span-5">
           <div class="divide-y divide-paper-line border-y border-paper-line">
-            <div class="py-6 first:pt-0 sm:py-7">
+            <div data-contact-desk class="py-6 first:pt-0 sm:py-7">
               <h2 class="font-poster text-xl leading-tight text-ink sm:text-2xl">
                 Founders &amp; speakers
               </h2>
@@ -88,7 +96,7 @@ const contactSchema = {
               </a>
             </div>
 
-            <div class="py-6 sm:py-7">
+            <div data-contact-desk class="py-6 sm:py-7">
               <h2 class="font-poster text-xl leading-tight text-ink sm:text-2xl">
                 Event organizers &amp; podcast hosts
               </h2>
@@ -119,7 +127,7 @@ const contactSchema = {
               </div>
             </div>
 
-            <div class="py-6 sm:py-7">
+            <div data-contact-desk class="py-6 sm:py-7">
               <h2 class="font-poster text-xl leading-tight text-ink sm:text-2xl">
                 Free speaking masterclass
               </h2>
@@ -199,7 +207,7 @@ const contactSchema = {
         </div>
 
         <!-- Right: Clean Native Inquiry Form (Single Surface, Zero Nested Cards) -->
-        <div class="lg:col-span-7">
+        <div data-contact-form-wrap class="lg:col-span-7">
           <form
             id="contact-inquiry-form"
             novalidate
@@ -368,12 +376,87 @@ const contactSchema = {
         </div>
       </div>
     </section>
+    </div>
   </main>
 
   <Footer calendlyUrl={speakerCalendlyUrl} organizerCalendlyUrl={organizerCalendlyUrl} />
 </BaseLayout>
 
 <script>
+  import { gsap, initMotion, MOTION } from '../lib/motion';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mainEl = document.getElementById('main-content');
+
+  if (mainEl) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const heroInner = mainEl.querySelector<HTMLElement>('[data-contact-hero-inner]');
+      const bodySection = document.getElementById('contact-body');
+      const desks = gsap.utils.toArray<HTMLElement>('[data-contact-desk]', mainEl);
+      const formWrap = mainEl.querySelector<HTMLElement>('[data-contact-form-wrap]');
+
+      // 1. Sticky Rising Curtain: dark header recedes smoothly as paper split rises over it
+      if (heroInner && bodySection) {
+        gsap.to(heroInner, {
+          y: isDesktop ? -24 : -12,
+          scale: isDesktop ? 0.92 : 0.95,
+          opacity: 0.2,
+          ease: MOTION.ease.scrub,
+          scrollTrigger: {
+            trigger: bodySection,
+            start: 'top 95%',
+            end: 'top 14%',
+            scrub: 0.35,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+
+      // 2. Left hairline desks: staggered horizontal unmask
+      if (desks.length) {
+        gsap.fromTo(
+          desks,
+          { clipPath: 'inset(0% 100% 0% 0%)', x: isDesktop ? -16 : 0 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            x: 0,
+            duration: 0.7,
+            stagger: 0.11,
+            ease: MOTION.ease.reveal,
+            clearProps: 'clipPath,transform,willChange',
+            scrollTrigger: {
+              trigger: desks[0],
+              start: 'top 74%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      // 3. Right inquiry form card: vertical shutter unmask
+      if (formWrap) {
+        gsap.fromTo(
+          formWrap,
+          { clipPath: 'inset(10% 0% 0% 0% round 16px)', y: 22 },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 16px)',
+            y: 0,
+            duration: 0.78,
+            ease: MOTION.ease.reveal,
+            clearProps: 'clipPath,transform,willChange',
+            scrollTrigger: {
+              trigger: formWrap,
+              start: 'top 74%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, mainEl);
+  }
+
   const form = document.getElementById('contact-inquiry-form') as HTMLFormElement | null;
   const errorEl = document.getElementById('contact-inquiry-error') as HTMLElement | null;
   const resultPanel = document.getElementById('contact-inquiry-result') as HTMLElement | null;
@@ -471,6 +554,13 @@ const contactSchema = {
     form.hidden = true;
     if (resultPanel) {
       resultPanel.hidden = false;
+      if (!prefersReducedMotion) {
+        gsap.fromTo(
+          resultPanel,
+          { autoAlpha: 0, y: 14, scale: 0.985 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.42, ease: MOTION.ease.reveal, clearProps: 'transform,opacity,visibility' }
+        );
+      }
       resultPanel.focus();
     }
   });
@@ -492,6 +582,13 @@ const contactSchema = {
     if (resultPanel) resultPanel.hidden = true;
     if (form) {
       form.hidden = false;
+      if (!prefersReducedMotion) {
+        gsap.fromTo(
+          form,
+          { autoAlpha: 0, y: 10 },
+          { autoAlpha: 1, y: 0, duration: 0.34, ease: MOTION.ease.reveal, clearProps: 'transform,opacity,visibility' }
+        );
+      }
       (form.querySelector('input') as HTMLInputElement | null)?.focus();
     }
   });

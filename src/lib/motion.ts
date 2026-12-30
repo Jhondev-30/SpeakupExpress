@@ -11,6 +11,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export { gsap, ScrollTrigger };
 
@@ -96,6 +97,16 @@ export async function loadGsapPlugin<K extends OptionalGsapPlugin>(
 }
 
 let fontsRefreshScheduled = false;
+let batchFlushScheduled = false;
+
+interface PendingMotionTask {
+  setup: (conditions: MotionConditions) => void | (() => void);
+  scope?: Element | string;
+  mm: gsap.MatchMedia;
+  cancelled: boolean;
+}
+
+const pendingMotionTasks: PendingMotionTask[] = [];
 
 /** Refresh ScrollTrigger once custom webfonts finish loading (prevents offset drift). */
 export function refreshAfterFonts(): void {
@@ -104,12 +115,43 @@ export function refreshAfterFonts(): void {
   }
   fontsRefreshScheduled = true;
   document.fonts.ready.then(() => {
-    ScrollTrigger.refresh();
+    requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
   });
+}
+
+function flushPendingMotionTasks(): void {
+  batchFlushScheduled = false;
+  if (pendingMotionTasks.length === 0) return;
+
+  const tasks = pendingMotionTasks.splice(0, pendingMotionTasks.length);
+  for (const task of tasks) {
+    if (task.cancelled) continue;
+    task.mm.add(
+      MOTION_QUERIES,
+      (context) => {
+        const conditions = (context.conditions ?? {
+          isDesktop: false,
+          isTabletUp: false,
+          isMobile: true,
+          reduceMotion: false,
+        }) as MotionConditions;
+
+        return task.setup(conditions);
+      },
+      task.scope
+    );
+  }
+
+  ScrollTrigger.refresh();
+  refreshAfterFonts();
 }
 
 /**
  * Run responsive + reduced-motion-safe GSAP setup scoped to an optional container element.
+ * Batches registrations inside a single requestAnimationFrame + one unified ScrollTrigger.refresh()
+ * so multiple components on a page do not trigger repeated forced reflows during initial load.
  * Returns a cleanup function that reverts all tweens and ScrollTriggers created inside.
  */
 export function initMotion(
@@ -117,24 +159,22 @@ export function initMotion(
   scope?: Element | string
 ): () => void {
   const mm = gsap.matchMedia();
+  const task: PendingMotionTask = { setup, scope, mm, cancelled: false };
+  pendingMotionTasks.push(task);
 
-  mm.add(
-    MOTION_QUERIES,
-    (context) => {
-      const conditions = (context.conditions ?? {
-        isDesktop: false,
-        isTabletUp: false,
-        isMobile: true,
-        reduceMotion: false,
-      }) as MotionConditions;
+  if (!batchFlushScheduled) {
+    batchFlushScheduled = true;
+    if (typeof window !== 'undefined' && 'requestAnimationFrame' in window) {
+      requestAnimationFrame(flushPendingMotionTasks);
+    } else {
+      flushPendingMotionTasks();
+    }
+  }
 
-      return setup(conditions);
-    },
-    scope
-  );
-
-  refreshAfterFonts();
-  return () => mm.revert();
+  return () => {
+    task.cancelled = true;
+    mm.revert();
+  };
 }
 
 export interface BatchRevealOptions {

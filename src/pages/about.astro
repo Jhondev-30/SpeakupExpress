@@ -112,133 +112,173 @@ const aboutSchema = {
   <Header />
 
   <main id="main-content" class="bg-paper text-ink">
-    <!-- Continuous dark stage wrapper so AboutHero's amber radiation flows seamlessly into #founder -->
-    <div class="relative overflow-x-clip bg-stage text-on-stage">
+    <!-- Continuous dark stage wrapper so AboutHero's amber radiation flows seamlessly into #founder, then #agency-model rises as a sticky paper curtain -->
+    <div data-about-curtain-stage class="relative overflow-x-clip bg-stage text-on-stage">
       <!-- 1. Inverted-Eclipse Hero (amber light radiating downward, official wordmark forming across arc) -->
       <AboutHero calendlyUrl={speakerCalendlyUrl} />
 
-      <!-- 2. Dedicated Founder Section (transparent bg, no border-t seam so amber glow lands on top) -->
-      <section id="founder" class="relative z-10 scroll-mt-20 overflow-x-clip bg-transparent pb-20 pt-12 text-on-stage sm:pb-24 sm:pt-16 lg:flex lg:min-h-[580px] lg:items-center lg:py-24">
-        <div class="relative z-20 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div class="lg:w-[52%] lg:max-w-[600px]">
-            <h2 class="font-poster text-3xl leading-[1.04] tracking-tight text-on-stage sm:text-4xl lg:text-5xl">
-              Founded by {SITE.founderName}.
-            </h2>
+      <!-- 2. Dedicated Founder Section (transparent bg, no border-t seam so amber glow lands on top; sticky on desktop while #agency-model rises over it) -->
+      <section
+        id="founder"
+        class="relative z-10 scroll-mt-20 overflow-x-clip bg-transparent text-on-stage lg:sticky lg:top-16"
+      >
+        <div
+          data-founder-stage
+          class="relative w-full pb-20 pt-12 sm:pb-24 sm:pt-16 lg:flex lg:min-h-[580px] lg:items-center lg:py-24"
+        >
+          <div class="relative z-20 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+            <div class="lg:w-[52%] lg:max-w-[600px]">
+              <h2
+                data-founder-reveal
+                class="font-poster text-3xl leading-[1.04] tracking-tight text-on-stage sm:text-4xl lg:text-5xl"
+              >
+                Founded by {SITE.founderName}.
+              </h2>
 
-            <p class="mt-6 max-w-[60ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
-              After taking the mic at the United Nations and on TED stages, Sebastián Uzcátegui built SpeakUp Express to give founders, CEOs, and consultants the dedicated desk required to keep getting booked.
-            </p>
-            <p class="mt-4 max-w-[60ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
-              We shape your signature talk, send 80+ tailored event and podcast pitches every month in Book and Convert, and tie stage appearances directly to leads through QR funnels and follow-up systems.
-            </p>
+              <p
+                data-founder-reveal
+                class="mt-6 max-w-[60ch] text-base leading-relaxed text-on-stage-muted sm:text-lg"
+              >
+                After taking the mic at the United Nations and on TED stages, Sebastián Uzcátegui built SpeakUp Express to give founders, CEOs, and consultants the dedicated desk required to keep getting booked.
+              </p>
+              <p
+                data-founder-reveal
+                class="mt-4 max-w-[60ch] text-base leading-relaxed text-on-stage-muted sm:text-lg"
+              >
+                We shape your signature talk, send 80+ tailored event and podcast pitches every month in Book and Convert, and tie stage appearances directly to leads through QR funnels and follow-up systems.
+              </p>
 
-            <div class="mt-10 flex flex-wrap items-center gap-6 border-t border-white/10 pt-6">
-              <div class="flex items-center gap-4">
-                <img
-                  src="/images/people/sebastian-signature.webp"
-                  alt="Sebastián Uzcátegui signature"
-                  width="140"
-                  height="64"
-                  class="h-9 w-auto object-contain opacity-90"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div>
-                  <p class="text-sm font-semibold text-on-stage">{SITE.founderName}</p>
-                  <p class="text-xs text-on-stage-muted">{SITE.founderRole}</p>
+              <div class="relative mt-10 flex flex-wrap items-center gap-6 pt-6">
+                <span
+                  aria-hidden="true"
+                  data-founder-rule
+                  class="pointer-events-none absolute inset-x-0 top-0 h-px origin-left bg-white/15"
+                ></span>
+                <div class="flex items-center gap-4">
+                  <img
+                    src="/images/people/sebastian-signature.webp"
+                    alt="Sebastián Uzcátegui signature"
+                    width="140"
+                    height="64"
+                    data-founder-signature
+                    class="h-9 w-auto object-contain opacity-90"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div data-founder-meta>
+                    <p class="text-sm font-semibold text-on-stage">{SITE.founderName}</p>
+                    <p class="text-xs text-on-stage-muted">{SITE.founderRole}</p>
+                  </div>
                 </div>
-              </div>
 
-              <div class="flex items-center gap-2">
-                <a
-                  href={SITE.social.founderLinkedIn}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Sebastián Uzcátegui on LinkedIn"
-                  class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-3.5 text-xs font-medium text-on-stage-muted transition-colors hover:border-light/60 hover:text-light"
-                >
-                  <MorphLucide
-                    name="Linkedin"
-                    hoverName="ArrowUpRight"
-                    size={14}
-                    strokeWidth={1.9}
-                    spring="snappy"
-                  />
-                  <span>LinkedIn</span>
-                </a>
-                <a
-                  href={SITE.social.founderInstagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Sebastián Uzcátegui on Instagram"
-                  class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-3.5 text-xs font-medium text-on-stage-muted transition-colors hover:border-light/60 hover:text-light"
-                >
-                  <MorphLucide
-                    name="Instagram"
-                    hoverName="ArrowUpRight"
-                    size={14}
-                    strokeWidth={1.9}
-                    spring="snappy"
-                  />
-                  <span>Instagram</span>
-                </a>
+                <div class="flex items-center gap-2">
+                  <a
+                    href={SITE.social.founderLinkedIn}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Sebastián Uzcátegui on LinkedIn"
+                    data-founder-pill
+                    class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-3.5 text-xs font-medium text-on-stage-muted transition-colors hover:border-light/60 hover:text-light"
+                  >
+                    <MorphLucide
+                      name="Linkedin"
+                      hoverName="ArrowUpRight"
+                      size={14}
+                      strokeWidth={1.9}
+                      spring="snappy"
+                    />
+                    <span>LinkedIn</span>
+                  </a>
+                  <a
+                    href={SITE.social.founderInstagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Sebastián Uzcátegui on Instagram"
+                    data-founder-pill
+                    class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-3.5 text-xs font-medium text-on-stage-muted transition-colors hover:border-light/60 hover:text-light"
+                  >
+                    <MorphLucide
+                      name="Instagram"
+                      hoverName="ArrowUpRight"
+                      size={14}
+                      strokeWidth={1.9}
+                      spring="snappy"
+                    />
+                    <span>Instagram</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Right-emerging founder portrait: feathered edges only + directional amber light interaction -->
-        <div
-          class="founder-arch-wrap relative mt-10 ml-auto aspect-[860/690] w-[min(94%,520px)] lg:pointer-events-none lg:absolute lg:inset-y-2 lg:right-0 lg:z-10 lg:mt-0 lg:aspect-auto lg:w-[55%] lg:max-w-[780px]"
-        >
-          <!-- Masked portrait: 100% crisp over Sebastián, smoothly dissolving left/top/bottom -->
-          <div class="founder-arch-mask relative z-10 h-full w-full">
-            <img
-              src="/images/people/sebastian-founder-arch.webp"
-              alt="Portrait of Sebastián Uzcátegui, Founder of SpeakUp Express"
-              width="860"
-              height="690"
-              class="h-full w-full object-cover object-[72%_18%]"
-              loading="lazy"
-              decoding="async"
-            />
-            <!-- Natural warm top-down amber light interaction from the Hero planet above -->
-            <div
-              aria-hidden="true"
-              class="pointer-events-none absolute inset-0 mix-blend-soft-light"
-              style="background: radial-gradient(ellipse 95% 65% at 45% 0%, rgba(255, 206, 128, 0.42) 0%, rgba(247, 165, 65, 0.22) 44%, rgba(247, 165, 65, 0) 76%);"
-            ></div>
-            <div
-              aria-hidden="true"
-              class="pointer-events-none absolute inset-0 mix-blend-screen"
-              style="background: radial-gradient(ellipse 85% 42% at 50% 0%, rgba(247, 165, 65, 0.16) 0%, rgba(224, 125, 22, 0.06) 45%, rgba(11, 11, 13, 0) 78%);"
-            ></div>
+          <!-- Right-emerging founder portrait: feathered edges only + directional amber light interaction -->
+          <div
+            data-founder-portrait
+            class="founder-arch-wrap relative mt-10 ml-auto aspect-[860/690] w-[min(94%,520px)] lg:pointer-events-none lg:absolute lg:inset-y-2 lg:right-0 lg:z-10 lg:mt-0 lg:aspect-auto lg:w-[55%] lg:max-w-[780px]"
+          >
+            <!-- Masked portrait: 100% crisp over Sebastián, smoothly dissolving left/top/bottom -->
+            <div class="founder-arch-mask relative z-10 h-full w-full">
+              <img
+                src="/images/people/sebastian-founder-arch.webp"
+                alt="Portrait of Sebastián Uzcátegui, Founder of SpeakUp Express"
+                width="860"
+                height="690"
+                data-founder-portrait-img
+                class="h-full w-full object-cover object-[72%_18%]"
+                loading="lazy"
+                decoding="async"
+              />
+              <!-- Natural warm top-down amber light interaction from the Hero planet above -->
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 mix-blend-soft-light"
+                style="background: radial-gradient(ellipse 95% 65% at 45% 0%, rgba(255, 206, 128, 0.42) 0%, rgba(247, 165, 65, 0.22) 44%, rgba(247, 165, 65, 0) 76%);"
+              ></div>
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 mix-blend-screen"
+                style="background: radial-gradient(ellipse 85% 42% at 50% 0%, rgba(247, 165, 65, 0.16) 0%, rgba(224, 125, 22, 0.06) 45%, rgba(11, 11, 13, 0) 78%);"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2A. Centered Editorial Answer Band (Rising Sticky Curtain Sheet) -->
+      <section
+        id="agency-model"
+        class="relative z-20 scroll-mt-20 rounded-t-[2rem] bg-paper py-16 text-ink shadow-[0_-24px_60px_rgba(0,0,0,0.45)] sm:rounded-t-[2.75rem] sm:py-20 lg:py-24"
+      >
+        <div class="mx-auto max-w-4xl px-5 text-center sm:px-8">
+          <h2
+            data-agency-reveal
+            class="font-poster text-3xl leading-[1.04] text-ink sm:text-5xl"
+          >
+            Why we operate as an agency, not a speakers bureau.
+          </h2>
+          <div class="mx-auto mt-6 max-w-[64ch] space-y-4 text-base leading-relaxed text-ink-secondary sm:text-lg">
+            <p data-agency-reveal>
+              A traditional speakers bureau maintains a directory and waits for event planners to hire talent for a single date. That model works for celebrity keynotes, but it leaves working founders waiting on inbound requests that rarely arrive.
+            </p>
+            <p data-agency-reveal>
+              SpeakUp Express represents CEOs, consultants, and authors who already have a business behind the mic. We build the speaking assets, run proactive monthly outreach, and connect every room back to real inbound leads.
+            </p>
           </div>
         </div>
       </section>
     </div>
 
-    <!-- 2A. Centered Editorial Answer Band -->
-    <section id="agency-model" class="scroll-mt-20 bg-paper py-16 text-ink sm:py-20 lg:py-24">
-      <div class="mx-auto max-w-4xl px-5 text-center sm:px-8">
-        <h2 class="font-poster text-3xl leading-[1.04] text-ink sm:text-5xl">
-          Why we operate as an agency, not a speakers bureau.
-        </h2>
-        <div class="mx-auto mt-6 max-w-[64ch] space-y-4 text-base leading-relaxed text-ink-secondary sm:text-lg">
-          <p>
-            A traditional speakers bureau maintains a directory and waits for event planners to hire talent for a single date. That model works for celebrity keynotes, but it leaves working founders waiting on inbound requests that rarely arrive.
-          </p>
-          <p>
-            SpeakUp Express represents CEOs, consultants, and authors who already have a business behind the mic. We build the speaking assets, run proactive monthly outreach, and connect every room back to real inbound leads.
-          </p>
-        </div>
-      </div>
-    </section>
-
     <!-- 2B. Dedicated Comparison Table Band -->
-    <section aria-label="Comparison between a traditional speakers bureau and SpeakUp Express" class="border-y border-paper-line bg-paper-subtle py-16 text-ink sm:py-20">
+    <section
+      id="agency-comparison"
+      aria-label="Comparison between a traditional speakers bureau and SpeakUp Express"
+      class="relative z-20 border-y border-paper-line bg-paper-subtle py-16 text-ink sm:py-20"
+    >
       <div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
-        <div class="overflow-hidden rounded-2xl border border-paper-line bg-white shadow-[0_12px_32px_rgba(17,17,20,0.06)]">
+        <div
+          data-compare-shell
+          class="overflow-hidden rounded-2xl border border-paper-line bg-white shadow-[0_12px_32px_rgba(17,17,20,0.06)]"
+        >
           <!-- Desktop Column Headers -->
           <div class="hidden md:grid md:grid-cols-12">
             <div class="col-span-3 border-b border-paper-line bg-white px-6 py-4 text-xs font-semibold text-ink-muted">
@@ -247,16 +287,22 @@ const aboutSchema = {
             <div class="col-span-4 border-x border-b border-paper-line bg-[#ECEBE6] px-6 py-4 text-xs font-semibold text-ink-secondary">
               Traditional Speakers Bureau
             </div>
-            <div class="col-span-5 border-b border-paper-line border-t-2 border-t-light bg-white px-6 py-4 text-xs font-semibold text-light-text">
+            <div class="relative col-span-5 border-b border-paper-line bg-white px-6 py-4 text-xs font-semibold text-light-text">
+              <span
+                aria-hidden="true"
+                data-compare-amber-bar
+                class="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left bg-light"
+              ></span>
               SpeakUp Express
             </div>
           </div>
 
           <!-- Comparison Rows -->
-          <ul class="divide-y divide-paper-line md:divide-y-0">
+          <ul data-compare-rows class="divide-y divide-paper-line md:divide-y-0">
             {bureauComparison.map((row, idx) => (
-              <li class="grid md:grid-cols-12">
+              <li data-compare-row class="grid md:grid-cols-12">
                 <div
+                  data-compare-dim
                   class:list={[
                     'px-5 pt-5 pb-2 text-sm font-semibold text-ink md:col-span-3 md:px-6 md:py-5',
                     idx < bureauComparison.length - 1 && 'md:border-b md:border-paper-line',
@@ -265,6 +311,7 @@ const aboutSchema = {
                   {row.dimension}
                 </div>
                 <div
+                  data-compare-bureau
                   class:list={[
                     'mx-5 mb-3 rounded-xl bg-[#ECEBE6] px-4 py-3 text-sm leading-relaxed text-ink-secondary md:col-span-4 md:mx-0 md:mb-0 md:rounded-none md:border-x md:border-paper-line md:px-6 md:py-5',
                     idx < bureauComparison.length - 1 && 'md:border-b md:border-paper-line',
@@ -276,6 +323,7 @@ const aboutSchema = {
                   {row.bureau}
                 </div>
                 <div
+                  data-compare-speakup
                   class:list={[
                     'bg-white px-5 pb-5 pt-1 text-sm leading-relaxed text-ink md:col-span-5 md:px-6 md:py-5',
                     idx < bureauComparison.length - 1 && 'md:border-b md:border-paper-line',
@@ -299,17 +347,23 @@ const aboutSchema = {
     <!-- 4. Internal Linking Bridge (Styled to match /services cards, zero mouse-follow glow) -->
     <section id="about-next" class="scroll-mt-24 border-t border-paper-line bg-paper py-20 text-ink sm:py-24">
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div class="border-b border-paper-line pb-8">
+        <div class="relative pb-8">
           <h2 class="font-poster text-3xl leading-[1.04] text-ink sm:text-4xl">
             Stages, programs, and organizer briefs.
           </h2>
+          <span
+            aria-hidden="true"
+            data-about-next-rule
+            class="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-paper-line"
+          ></span>
         </div>
 
-        <div class="mt-10 grid gap-6 md:grid-cols-3">
+        <div data-about-next-grid class="mt-10 grid gap-6 md:grid-cols-3">
           {nextStepsCards.map((card) => (
             <a
               href={card.href}
-              class="group flex flex-col justify-between rounded-2xl border border-paper-line bg-white p-7 shadow-[0_10px_28px_rgba(17,17,20,0.06)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-ink/30 hover:shadow-[0_18px_38px_rgba(17,17,20,0.11)] sm:p-8"
+              data-about-next-card
+              class="about-next-card group flex flex-col justify-between rounded-2xl border border-paper-line bg-white p-7 shadow-[0_10px_28px_rgba(17,17,20,0.06)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-ink/30 hover:shadow-[0_18px_38px_rgba(17,17,20,0.11)] sm:p-8"
             >
               <div>
                 <h3 class="font-poster text-2xl leading-tight text-ink transition-colors group-hover:text-light-text">
@@ -382,4 +436,332 @@ const aboutSchema = {
       linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
     mask-composite: intersect;
   }
+
+  .about-next-card.is-gsap-entering {
+    transition: none !important;
+  }
 </style>
+
+<script>
+  import { gsap, ScrollTrigger, initMotion, MOTION } from '../lib/motion';
+
+  const main = document.getElementById('main-content');
+  if (main) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+        // 1. Founder Section (#founder): editorial reveal + handwriting signature wipe + scrubbed portrait emergence
+        //    (AboutHero / CelestialEclipseHero above stays 100% untouched)
+        const founderSection = main.querySelector<HTMLElement>('#founder');
+        const founderStage = main.querySelector<HTMLElement>('[data-founder-stage]');
+        const founderReveals = gsap.utils.toArray<HTMLElement>('[data-founder-reveal]', main);
+        const founderRule = main.querySelector<HTMLElement>('[data-founder-rule]');
+        const founderSignature = main.querySelector<HTMLElement>('[data-founder-signature]');
+        const founderMeta = main.querySelector<HTMLElement>('[data-founder-meta]');
+        const founderPills = gsap.utils.toArray<HTMLElement>('[data-founder-pill]', main);
+        const founderPortraitImg = main.querySelector<HTMLElement>('[data-founder-portrait-img]');
+
+        if (founderSection) {
+          const founderTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: founderSection,
+              start: 'top 68%',
+              once: true,
+            },
+          });
+
+          if (founderReveals.length > 0) {
+            founderTl.fromTo(
+              founderReveals,
+              {
+                clipPath: 'inset(0% 0% 100% 0%)',
+                y: 22,
+              },
+              {
+                clipPath: 'inset(0% 0% 0% 0%)',
+                y: 0,
+                duration: 0.78,
+                stagger: 0.1,
+                ease: MOTION.ease.reveal,
+                clearProps: 'clipPath,transform',
+              },
+              0
+            );
+          }
+
+          if (founderRule) {
+            founderTl.from(
+              founderRule,
+              {
+                scaleX: 0,
+                duration: 0.75,
+                ease: MOTION.ease.reveal,
+                clearProps: 'transform',
+              },
+              0.24
+            );
+          }
+
+          if (founderSignature) {
+            founderTl.fromTo(
+              founderSignature,
+              { clipPath: 'inset(0% 100% 0% 0%)' },
+              {
+                clipPath: 'inset(0% 0% 0% 0%)',
+                duration: 0.9,
+                ease: 'power2.inOut',
+                clearProps: 'clipPath',
+              },
+              0.32
+            );
+          }
+
+          if (founderMeta) {
+            founderTl.from(
+              founderMeta,
+              {
+                x: -10,
+                opacity: 0,
+                duration: 0.55,
+                ease: MOTION.ease.reveal,
+                clearProps: 'transform,opacity',
+              },
+              0.42
+            );
+          }
+
+          if (founderPills.length > 0) {
+            founderTl.from(
+              founderPills,
+              {
+                scale: 0.86,
+                opacity: 0,
+                duration: 0.45,
+                stagger: 0.08,
+                ease: 'back.out(1.8)',
+                clearProps: 'transform,opacity',
+              },
+              0.46
+            );
+          }
+
+          // Scrubbed portrait emergence out of the eclipse glow
+          if (founderPortraitImg) {
+            gsap.fromTo(
+              founderPortraitImg,
+              {
+                scale: 1.09,
+                y: isDesktop ? 28 : 14,
+              },
+              {
+                scale: 1,
+                y: 0,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: founderSection,
+                  start: 'top 95%',
+                  end: 'top 25%',
+                  scrub: true,
+                },
+              }
+            );
+          }
+        }
+
+        // 2. Signature Sticky Rising Curtain: #founder (sticky on desktop) recedes as #agency-model rises in cream paper
+        const agencyModel = main.querySelector<HTMLElement>('#agency-model');
+        if (founderStage && agencyModel) {
+          gsap.to(founderStage, {
+            scale: isDesktop ? 0.95 : 0.98,
+            y: isDesktop ? -26 : -10,
+            opacity: isDesktop ? 0.38 : 0.72,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: agencyModel,
+              start: 'top 95%',
+              end: 'top 16%',
+              scrub: true,
+            },
+          });
+        }
+
+        // 3. Agency Model Statement: clean vertical unmask as the rising paper sheet reaches focus
+        const agencyReveals = gsap.utils.toArray<HTMLElement>('[data-agency-reveal]', main);
+        if (agencyModel && agencyReveals.length > 0) {
+          gsap.fromTo(
+            agencyReveals,
+            {
+              clipPath: 'inset(0% 0% 100% 0%)',
+              y: 22,
+            },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              y: 0,
+              duration: 0.8,
+              stagger: 0.11,
+              ease: MOTION.ease.reveal,
+              clearProps: 'clipPath,transform',
+              scrollTrigger: {
+                trigger: agencyModel,
+                start: 'top 70%',
+                once: true,
+              },
+            }
+          );
+        }
+
+        // 4. Bureau vs. SpeakUp Comparison Table: architectural shutter + amber crown bar + opposing row unmask
+        const compareSection = main.querySelector<HTMLElement>('#agency-comparison');
+        const compareShell = main.querySelector<HTMLElement>('[data-compare-shell]');
+        const compareAmberBar = main.querySelector<HTMLElement>('[data-compare-amber-bar]');
+        const compareRows = gsap.utils.toArray<HTMLElement>('[data-compare-row]', main);
+
+        if (compareSection && compareShell) {
+          const compareTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: compareSection,
+              start: 'top 70%',
+              once: true,
+            },
+          });
+
+          compareTl.fromTo(
+            compareShell,
+            {
+              clipPath: 'inset(8% 0% 0% 0% round 1rem)',
+              y: 26,
+            },
+            {
+              clipPath: 'inset(0% 0% 0% 0% round 1rem)',
+              y: 0,
+              duration: 0.8,
+              ease: MOTION.ease.reveal,
+              clearProps: 'clipPath,transform',
+            },
+            0
+          );
+
+          if (compareAmberBar) {
+            compareTl.from(
+              compareAmberBar,
+              {
+                scaleX: 0,
+                duration: 0.75,
+                ease: MOTION.ease.reveal,
+                clearProps: 'transform',
+              },
+              0.2
+            );
+          }
+
+          const speakupCells = compareRows
+            .map((row) => row.querySelector<HTMLElement>('[data-compare-speakup]'))
+            .filter((el): el is HTMLElement => Boolean(el));
+          const bureauCells = compareRows
+            .map((row) => row.querySelector<HTMLElement>('[data-compare-bureau]'))
+            .filter((el): el is HTMLElement => Boolean(el));
+
+          if (bureauCells.length > 0) {
+            compareTl.from(
+              bureauCells,
+              {
+                opacity: 0,
+                x: -10,
+                duration: 0.5,
+                stagger: 0.06,
+                ease: MOTION.ease.reveal,
+                clearProps: 'transform,opacity',
+              },
+              0.22
+            );
+          }
+
+          if (speakupCells.length > 0) {
+            compareTl.fromTo(
+              speakupCells,
+              {
+                clipPath: 'inset(0% 100% 0% 0%)',
+                x: -12,
+              },
+              {
+                clipPath: 'inset(0% 0% 0% 0%)',
+                x: 0,
+                duration: 0.65,
+                stagger: 0.07,
+                ease: MOTION.ease.reveal,
+                clearProps: 'clipPath,transform',
+              },
+              0.28
+            );
+          }
+        }
+
+        // 5. Internal Linking Bridge (#about-next, below untouched TowerScrollWorld):
+        //    hairline draw + 3D perspective stand-up deal with hover preservation
+        const aboutNext = main.querySelector<HTMLElement>('#about-next');
+        const nextRule = main.querySelector<HTMLElement>('[data-about-next-rule]');
+        const nextGrid = main.querySelector<HTMLElement>('[data-about-next-grid]');
+        const nextCards = gsap.utils.toArray<HTMLElement>('[data-about-next-card]', main);
+
+        if (aboutNext && nextRule) {
+          gsap.from(nextRule, {
+            scaleX: 0,
+            duration: 0.85,
+            ease: MOTION.ease.reveal,
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: aboutNext,
+              start: 'top 74%',
+              once: true,
+            },
+          });
+        }
+
+        if (nextGrid && nextCards.length > 0) {
+          nextCards.forEach((card) => card.classList.add('is-gsap-entering'));
+          gsap.from(nextCards, {
+            y: isDesktop ? 36 : 22,
+            rotationX: isDesktop ? 12 : 0,
+            scale: 0.96,
+            opacity: 0,
+            transformPerspective: 1100,
+            transformOrigin: '50% 100%',
+            duration: 0.78,
+            stagger: 0.11,
+            ease: MOTION.ease.reveal,
+            scrollTrigger: {
+              trigger: nextGrid,
+              start: 'top 72%',
+              once: true,
+            },
+            onComplete: () => {
+              nextCards.forEach((card) => {
+                card.classList.remove('is-gsap-entering');
+                gsap.set(card, { clearProps: 'transform,opacity' });
+              });
+            },
+          });
+        }
+
+        // Recalculate ScrollTrigger positions after TowerScrollWorld upgrades to desktop interactive height
+        const hqTour = document.getElementById('hq-tour');
+        let observer: MutationObserver | null = null;
+        const onWindowLoad = () => {
+          ScrollTrigger.refresh();
+          observer?.disconnect();
+        };
+        if (hqTour) {
+          observer = new MutationObserver(() => {
+            requestAnimationFrame(() => ScrollTrigger.refresh());
+          });
+          observer.observe(hqTour, { attributes: true, attributeFilter: ['data-tower-interactive'] });
+          window.addEventListener('load', onWindowLoad, { once: true });
+        }
+
+        return () => {
+          observer?.disconnect();
+          window.removeEventListener('load', onWindowLoad);
+        };
+    }, main);
+  }
+</script>

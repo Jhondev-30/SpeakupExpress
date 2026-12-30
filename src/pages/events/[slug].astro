@@ -113,18 +113,20 @@ const detailSchema = {
 >
   <Header />
 
-  <main id="main-content" class="bg-stage text-on-stage">
+  <main id="main-content" class="relative z-10 bg-stage text-on-stage">
     <section
+      id="event-detail-hero"
       aria-labelledby="event-coming-soon-heading"
-      class="relative flex min-h-[calc(100svh-5rem)] items-center overflow-hidden bg-stage pb-20 pt-28 sm:pb-24 sm:pt-32 lg:pb-28 lg:pt-36"
+      class="sticky top-0 z-10 flex min-h-[calc(100svh-5rem)] items-center overflow-hidden bg-stage pb-20 pt-28 sm:pb-24 sm:pt-32 lg:pb-28 lg:pt-36"
     >
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute -top-24 right-0 h-[520px] w-[520px] rounded-full blur-3xl"
+        data-event-glow
+        class="pointer-events-none absolute -top-24 right-0 h-[520px] w-[520px] rounded-full blur-3xl will-change-transform"
         style={`background: radial-gradient(circle, ${accent.glow} 0%, transparent 70%);`}
       ></div>
 
-      <div class="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+      <div data-event-hero-inner class="relative z-10 mx-auto w-full max-w-7xl px-5 will-change-transform sm:px-8 lg:px-10">
         <nav aria-label="Breadcrumb" class="mb-10">
           <a
             href="/events"
@@ -136,7 +138,7 @@ const detailSchema = {
         </nav>
 
         <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-          <div class="lg:col-span-7">
+          <div data-event-copy class="lg:col-span-7">
             <p
               class="text-xs font-semibold uppercase tracking-[0.14em]"
               style={`color: ${accent.hex};`}
@@ -175,9 +177,13 @@ const detailSchema = {
             </div>
           </div>
 
-          <div class="mx-auto w-full max-w-[320px] lg:col-span-5 lg:max-w-[350px] lg:justify-self-end">
+          <div
+            data-event-poster-stage
+            class="mx-auto w-full max-w-[320px] lg:col-span-5 lg:max-w-[350px] lg:justify-self-end"
+          >
             <div
-              class="overflow-hidden rounded-2xl border border-white/15 bg-[#111115]"
+              data-event-poster-card
+              class="overflow-hidden rounded-2xl border border-white/15 bg-[#111115] will-change-transform"
               style={`box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 60px ${accent.glow};`}
             >
               <img
@@ -198,3 +204,100 @@ const detailSchema = {
 
   <Footer calendlyUrl={speakerCalendlyUrl} organizerCalendlyUrl={organizerCalendlyUrl} />
 </BaseLayout>
+
+<script>
+  import { gsap, initMotion, MOTION } from '../../lib/motion';
+
+  const hero = document.getElementById('event-detail-hero');
+
+  if (hero) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const inner = hero.querySelector<HTMLElement>('[data-event-hero-inner]');
+      const copy = hero.querySelector<HTMLElement>('[data-event-copy]');
+      const posterStage = hero.querySelector<HTMLElement>('[data-event-poster-stage]');
+      const posterCard = hero.querySelector<HTMLElement>('[data-event-poster-card]');
+      const glow = hero.querySelector<HTMLElement>('[data-event-glow]');
+      const lightFlood = document.getElementById('closing-light-flood');
+
+      // 1. LCP-safe editorial entrance (no opacity: 0 hide on H1/poster)
+      if (copy) {
+        gsap.from(copy.children, {
+          y: 20,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: MOTION.ease.reveal,
+          clearProps: 'transform,willChange',
+        });
+      }
+
+      if (posterStage && posterCard) {
+        gsap.set(posterStage, { perspective: 1100 });
+        gsap.from(posterCard, {
+          rotationY: isDesktop ? -14 : 0,
+          y: 26,
+          scale: 0.94,
+          duration: 0.85,
+          ease: 'power3.out',
+          clearProps: 'transform,willChange',
+        });
+      }
+
+      // 2. Sticky Rising Curtain handoff into LightFloodCta below
+      if (inner && lightFlood) {
+        gsap.to(inner, {
+          y: isDesktop ? -30 : -16,
+          scale: isDesktop ? 0.92 : 0.95,
+          opacity: 0.2,
+          ease: MOTION.ease.scrub,
+          scrollTrigger: {
+            trigger: lightFlood,
+            start: 'top 95%',
+            end: 'top 15%',
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+
+      // 3. Interactive subtle 3D tilt + glow tracking on fine pointers using gsap.quickTo()
+      let cleanupPointer: (() => void) | null = null;
+      if (isDesktop && posterCard && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const qRotX = gsap.quickTo(posterCard, 'rotationX', { duration: 0.45, ease: 'power3.out' });
+        const qRotY = gsap.quickTo(posterCard, 'rotationY', { duration: 0.45, ease: 'power3.out' });
+        const qGlowX = glow ? gsap.quickTo(glow, 'x', { duration: 0.9, ease: 'power3.out' }) : null;
+        const qGlowY = glow ? gsap.quickTo(glow, 'y', { duration: 0.9, ease: 'power3.out' }) : null;
+
+        const onMove = (e: PointerEvent) => {
+          const rect = hero.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          qRotY(nx * 6);
+          qRotX(-ny * 5);
+          qGlowX?.(nx * 36);
+          qGlowY?.(ny * 28);
+        };
+
+        const onLeave = () => {
+          qRotX(0);
+          qRotY(0);
+          qGlowX?.(0);
+          qGlowY?.(0);
+        };
+
+        hero.addEventListener('pointermove', onMove, { passive: true });
+        hero.addEventListener('pointerleave', onLeave, { passive: true });
+        cleanupPointer = () => {
+          hero.removeEventListener('pointermove', onMove);
+          hero.removeEventListener('pointerleave', onLeave);
+        };
+      }
+
+      return () => {
+        cleanupPointer?.();
+      };
+    }, hero);
+  }
+</script>

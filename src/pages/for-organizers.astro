@@ -150,135 +150,171 @@ const organizerSchema = {
   <Header />
 
   <main id="main-content" class="bg-paper text-ink">
-    <!-- 1. Asymmetric Editorial Hero on Dark Stage -->
-    <section class="relative overflow-x-clip bg-stage pb-20 pt-28 text-on-stage sm:pb-24 sm:pt-32 lg:pb-28 lg:pt-36">
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-80 opacity-80"
-        style="background: radial-gradient(ellipse 68% 72% at 68% 100%, rgba(247, 165, 65, 0.22) 0%, rgba(201, 100, 20, 0.08) 52%, transparent 82%);"
-      ></div>
+    <!-- Sticky Curtain Stage: Dark Asymmetric Hero -> Paper Roster Showcase -->
+    <div data-org-curtain-stage class="relative bg-stage">
+      <!-- 1. Asymmetric Editorial Hero on Dark Stage -->
+      <section
+        id="organizers-hero"
+        class="sticky top-0 z-10 overflow-x-clip bg-stage pb-20 pt-28 text-on-stage sm:pb-24 sm:pt-32 lg:pb-28 lg:pt-36"
+      >
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-80 opacity-80"
+          style="background: radial-gradient(ellipse 68% 72% at 68% 100%, rgba(247, 165, 65, 0.22) 0%, rgba(201, 100, 20, 0.08) 52%, transparent 82%);"
+        ></div>
 
-      <div class="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-10">
-        <div class="lg:col-span-7">
-          <h1 class="max-w-3xl font-poster text-4xl leading-[0.98] tracking-[-0.03em] text-on-stage sm:text-5xl lg:text-[62px]">
-            Hire a vetted speaker
-            <span class="font-editorial block font-normal text-on-stage">who commands the room.</span>
-          </h1>
-          <p class="mt-6 max-w-[56ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
-            Programming a flagship conference, leadership offsite, corporate panel, or B2B podcast takes more than a long directory. SpeakUp Express connects you directly with founders, former NASA leaders, investors, and bestselling authors who show up prepared and hold the room.
-          </p>
+        <div
+          data-org-hero-inner
+          class="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-10"
+        >
+          <div class="lg:col-span-7">
+            <h1 class="max-w-3xl font-poster text-4xl leading-[0.98] tracking-[-0.03em] text-on-stage sm:text-5xl lg:text-[62px]">
+              Hire a vetted speaker
+              <span class="font-editorial block font-normal text-on-stage">who commands the room.</span>
+            </h1>
+            <p class="mt-6 max-w-[56ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
+              Programming a flagship conference, leadership offsite, corporate panel, or B2B podcast takes more than a long directory. SpeakUp Express connects you directly with founders, former NASA leaders, investors, and bestselling authors who show up prepared and hold the room.
+            </p>
 
-          <div class="mt-8 flex flex-wrap items-center gap-3">
-            <CtaButton
-              href="#organizer-brief"
-              label="Request a Custom Shortlist"
-              variant="primary"
-              surface="dark"
-              icon="ArrowDown"
-            />
-            <CtaButton
+            <div class="mt-8 flex flex-wrap items-center gap-3">
+              <CtaButton
+                href="#organizer-brief"
+                label="Request a Custom Shortlist"
+                variant="primary"
+                surface="dark"
+                icon="ArrowDown"
+              />
+              <CtaButton
+                href="/speakers"
+                label="Browse Speaker Roster"
+                variant="secondary"
+                surface="dark"
+                icon="ArrowRight"
+              />
+            </div>
+          </div>
+
+          <!-- Paired Real Stage & Speaker Portraits (Zero Captions, Zero Overlays) -->
+          <div class="relative lg:col-span-5">
+            <div
+              data-org-photo-back
+              class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-stage-elevated shadow-[0_28px_70px_rgba(0,0,0,0.5)]"
+            >
+              <img
+                src="/images/people/philip-meade.webp"
+                alt="Dr. Phillip T. Meade delivering a leadership keynote on stage at OPEX World Summit"
+                width="1200"
+                height="800"
+                loading="eager"
+                fetchpriority="high"
+                decoding="sync"
+                class="h-full w-full object-cover object-[38%_18%]"
+              />
+            </div>
+
+            <div
+              data-org-photo-front
+              class="relative z-10 -mt-14 ml-auto aspect-[4/5] w-[54%] overflow-hidden rounded-2xl border-4 border-stage bg-stage-elevated shadow-[0_24px_56px_rgba(0,0,0,0.6)] sm:-mt-16 sm:w-[48%]"
+            >
+              <img
+                src="/images/people/sam-goodwin.webp"
+                alt="Portrait of Sam Goodwin, bestselling author and keynote speaker"
+                width="640"
+                height="800"
+                loading="eager"
+                decoding="sync"
+                class="h-full w-full object-cover object-[50%_18%]"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Real Speaker Roster Showcase on Paper (Rising Sticky Curtain Sheet) -->
+      <section
+        id="organizers-roster"
+        class="relative z-20 rounded-t-[2rem] bg-paper py-20 text-ink shadow-[0_-24px_60px_rgba(0,0,0,0.45)] sm:rounded-t-[2.75rem] sm:py-24 lg:py-28"
+      >
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <div class="relative flex flex-col justify-between gap-4 pb-8 sm:flex-row sm:items-end">
+            <div class="max-w-2xl">
+              <h2 class="font-poster text-3xl leading-[1.04] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[46px]">
+                Operators, founders, and authors ready for your stage.
+              </h2>
+            </div>
+            <a
               href="/speakers"
-              label="Browse Speaker Roster"
-              variant="secondary"
-              surface="dark"
-              icon="ArrowRight"
-            />
-          </div>
-        </div>
-
-        <!-- Paired Real Stage & Speaker Portraits (Zero Captions, Zero Overlays) -->
-        <div class="relative lg:col-span-5">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-stage-elevated shadow-[0_28px_70px_rgba(0,0,0,0.5)]">
-            <img
-              src="/images/people/philip-meade.webp"
-              alt="Dr. Phillip T. Meade delivering a leadership keynote on stage at OPEX World Summit"
-              width="1200"
-              height="800"
-              loading="eager"
-              fetchpriority="high"
-              decoding="sync"
-              class="h-full w-full object-cover object-[38%_18%]"
-            />
+              class="group inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+            >
+              <span>View full catalog</span>
+              <MorphLucide
+                name="ArrowRight"
+                size={15}
+                strokeWidth={2.2}
+                class="transition-transform duration-150 group-hover:translate-x-0.5"
+              />
+            </a>
+            <span
+              aria-hidden="true"
+              data-org-roster-rule
+              class="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-paper-line"
+            ></span>
           </div>
 
-          <div class="relative z-10 -mt-14 ml-auto aspect-[4/5] w-[54%] overflow-hidden rounded-2xl border-4 border-stage bg-stage-elevated shadow-[0_24px_56px_rgba(0,0,0,0.6)] sm:-mt-16 sm:w-[48%]">
-            <img
-              src="/images/people/sam-goodwin.webp"
-              alt="Portrait of Sam Goodwin, bestselling author and keynote speaker"
-              width="640"
-              height="800"
-              loading="eager"
-              decoding="sync"
-              class="h-full w-full object-cover object-[50%_18%]"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. Real Speaker Roster Showcase on Paper -->
-    <section class="bg-paper py-20 text-ink sm:py-24 lg:py-28">
-      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div class="flex flex-col justify-between gap-4 border-b border-paper-line pb-8 sm:flex-row sm:items-end">
-          <div class="max-w-2xl">
-            <h2 class="font-poster text-3xl leading-[1.04] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[46px]">
-              Operators, founders, and authors ready for your stage.
-            </h2>
-          </div>
-          <a
-            href="/speakers"
-            class="group inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+          <div
+            data-org-speaker-grid
+            class="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
           >
-            <span>View full catalog</span>
-            <MorphLucide
-              name="ArrowRight"
-              size={15}
-              strokeWidth={2.2}
-              class="transition-transform duration-150 group-hover:translate-x-0.5"
-            />
-          </a>
+            {showcaseSpeakers.map((speaker) => {
+              const proofLine = speaker.engagements[0]?.name ?? speaker.category;
+              return (
+                <a
+                  href={`/speakers/${speaker.slug}`}
+                  data-org-speaker
+                  class="group flex flex-col transition-transform duration-200 hover:-translate-y-0.5"
+                >
+                  <div
+                    data-org-speaker-frame
+                    class="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-stage-elevated"
+                  >
+                    <img
+                      src={speaker.portrait}
+                      alt={`Portrait of ${speaker.name}, ${speaker.role}`}
+                      width="640"
+                      height="800"
+                      loading="lazy"
+                      decoding="async"
+                      data-org-speaker-img
+                      class:list={[
+                        'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]',
+                        portraitPositions[speaker.slug] ?? 'object-[50%_18%]',
+                      ]}
+                    />
+                  </div>
+                  <div data-org-speaker-meta>
+                    <h3 class="mt-4 font-poster text-xl leading-tight text-ink transition-colors group-hover:text-light-text">
+                      {speaker.name}
+                    </h3>
+                    <p class="mt-1 text-sm leading-snug text-ink-secondary">
+                      {speaker.role}
+                    </p>
+                    <p class="mt-1.5 text-xs font-medium text-ink-muted">
+                      {proofLine}
+                    </p>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
         </div>
-
-        <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {showcaseSpeakers.map((speaker) => {
-            const proofLine = speaker.engagements[0]?.name ?? speaker.category;
-            return (
-              <a
-                href={`/speakers/${speaker.slug}`}
-                class="group flex flex-col transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <div class="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-stage-elevated">
-                  <img
-                    src={speaker.portrait}
-                    alt={`Portrait of ${speaker.name}, ${speaker.role}`}
-                    width="640"
-                    height="800"
-                    loading="lazy"
-                    decoding="async"
-                    class:list={[
-                      'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]',
-                      portraitPositions[speaker.slug] ?? 'object-[50%_18%]',
-                    ]}
-                  />
-                </div>
-                <h3 class="mt-4 font-poster text-xl leading-tight text-ink transition-colors group-hover:text-light-text">
-                  {speaker.name}
-                </h3>
-                <p class="mt-1 text-sm leading-snug text-ink-secondary">
-                  {speaker.role}
-                </p>
-                <p class="mt-1.5 text-xs font-medium text-ink-muted">
-                  {proofLine}
-                </p>
-              </a>
-            );
-          })}
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- 3. Editorial Split: Event Formats & Room Fit (Zero Identical Box Grids) -->
-    <section class="border-y border-paper-line bg-paper-subtle py-20 text-ink sm:py-24 lg:py-28">
+    <section
+      id="organizers-formats"
+      class="relative z-20 border-y border-paper-line bg-paper-subtle py-20 text-ink sm:py-24 lg:py-28"
+    >
       <div class="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-10">
         <div class="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
           <h2 class="font-poster text-3xl leading-[1.04] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[44px]">
@@ -294,7 +330,7 @@ const organizerSchema = {
 
         <ol class="divide-y divide-paper-line border-y border-paper-line lg:col-span-7">
           {eventFormats.map((item) => (
-            <li id={item.id} class="scroll-mt-28 py-7 sm:py-8">
+            <li id={item.id} data-org-format-row class="scroll-mt-28 py-7 sm:py-8">
               <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                 <h3 class="font-poster text-2xl leading-tight text-ink">
                   {item.title}
@@ -313,9 +349,12 @@ const organizerSchema = {
     </section>
 
     <!-- 4. Three-Step Process on Dark Stage (Borderless Top-Rule Columns) -->
-    <section class="bg-stage py-20 text-on-stage sm:py-24 lg:py-28">
+    <section
+      id="organizers-process"
+      class="relative z-20 bg-stage py-20 text-on-stage sm:py-24 lg:py-28"
+    >
       <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div class="max-w-2xl">
+        <div data-org-process-head class="max-w-2xl">
           <h2 class="font-poster text-3xl leading-[1.04] tracking-[-0.025em] text-on-stage sm:text-4xl lg:text-[46px]">
             From event brief to confirmed stage.
           </h2>
@@ -324,18 +363,28 @@ const organizerSchema = {
           </p>
         </div>
 
-        <ol class="mt-12 grid gap-10 md:grid-cols-3 lg:gap-12">
+        <ol data-org-steps class="mt-12 grid gap-10 md:grid-cols-3 lg:gap-12">
           {processSteps.map((step) => (
-            <li class="border-t border-white/15 pt-6">
-              <span class="font-mono text-sm font-bold text-light tabular-nums">
+            <li data-org-step class="relative pt-6">
+              <span
+                aria-hidden="true"
+                data-org-step-rule
+                class="pointer-events-none absolute inset-x-0 top-0 h-px origin-left bg-white/20"
+              ></span>
+              <span
+                data-org-step-num
+                class="inline-block font-mono text-sm font-bold text-light tabular-nums"
+              >
                 {step.num}
               </span>
-              <h3 class="mt-4 font-poster text-2xl leading-tight text-on-stage">
-                {step.title}
-              </h3>
-              <p class="mt-3 max-w-[40ch] text-base leading-relaxed text-on-stage-muted">
-                {step.detail}
-              </p>
+              <div data-org-step-copy>
+                <h3 class="mt-4 font-poster text-2xl leading-tight text-on-stage">
+                  {step.title}
+                </h3>
+                <p class="mt-3 max-w-[40ch] text-base leading-relaxed text-on-stage-muted">
+                  {step.detail}
+                </p>
+              </div>
             </li>
           ))}
         </ol>
@@ -343,9 +392,12 @@ const organizerSchema = {
     </section>
 
     <!-- 5. Native Event Brief Form & Direct Organizer Scheduling -->
-    <section id="organizer-brief" class="scroll-mt-24 bg-paper py-20 text-ink sm:py-24 lg:py-28">
+    <section
+      id="organizer-brief"
+      class="relative z-20 scroll-mt-24 bg-paper py-20 text-ink sm:py-24 lg:py-28"
+    >
       <div class="mx-auto grid max-w-7xl items-start gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-10">
-        <div class="lg:col-span-5">
+        <div data-org-brief-intro class="lg:col-span-5">
           <h2 class="font-poster text-3xl leading-[1.04] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[46px]">
             Share your event brief.
           </h2>
@@ -392,7 +444,7 @@ const organizerSchema = {
           </div>
         </div>
 
-        <div class="lg:col-span-7">
+        <div data-org-form-wrap class="lg:col-span-7">
           <form
             id="organizer-brief-form"
             novalidate
@@ -608,6 +660,8 @@ const organizerSchema = {
 </BaseLayout>
 
 <script>
+  import { gsap, initMotion, MOTION, MOTION_QUERIES } from '../lib/motion';
+
   const form = document.getElementById('organizer-brief-form') as HTMLFormElement | null;
   const errorEl = document.getElementById('organizer-brief-error') as HTMLElement | null;
   const resultPanel = document.getElementById('organizer-brief-result') as HTMLElement | null;
@@ -617,6 +671,7 @@ const organizerSchema = {
   const editBtn = document.getElementById('organizer-brief-edit') as HTMLButtonElement | null;
 
   let lastSummary = '';
+  const reducedMotionQuery = window.matchMedia(MOTION_QUERIES.reduceMotion);
 
   function showError(message: string) {
     if (!errorEl) return;
@@ -628,6 +683,22 @@ const organizerSchema = {
     if (!errorEl) return;
     errorEl.textContent = '';
     errorEl.hidden = true;
+  }
+
+  function revealPanel(el: HTMLElement) {
+    if (reducedMotionQuery.matches) return;
+    gsap.fromTo(
+      el,
+      { autoAlpha: 0, y: 14, scale: 0.985 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.42,
+        ease: MOTION.ease.reveal,
+        clearProps: 'transform,opacity,visibility',
+      }
+    );
   }
 
   form?.addEventListener('submit', (e) => {
@@ -667,6 +738,7 @@ const organizerSchema = {
     form.hidden = true;
     if (resultPanel) {
       resultPanel.hidden = false;
+      revealPanel(resultPanel);
       resultPanel.focus();
     }
   });
@@ -688,7 +760,274 @@ const organizerSchema = {
     if (resultPanel) resultPanel.hidden = true;
     if (form) {
       form.hidden = false;
+      revealPanel(form);
       (form.querySelector('input') as HTMLInputElement | null)?.focus();
     }
   });
+
+  const main = document.getElementById('main-content');
+  if (main) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+        // 1. LCP-safe entrance accent on front inset portrait + Sticky Rising Curtain
+        const heroInner = main.querySelector<HTMLElement>('[data-org-hero-inner]');
+        const photoBack = main.querySelector<HTMLElement>('[data-org-photo-back]');
+        const photoFront = main.querySelector<HTMLElement>('[data-org-photo-front]');
+        const rosterSection = main.querySelector<HTMLElement>('#organizers-roster');
+
+        if (photoFront) {
+          gsap.from(photoFront, {
+            y: 18,
+            scale: 0.96,
+            duration: 0.85,
+            ease: MOTION.ease.reveal,
+            clearProps: 'transform',
+          });
+        }
+
+        if (heroInner && rosterSection) {
+          gsap.to(heroInner, {
+            scale: isDesktop ? 0.95 : 0.97,
+            y: isDesktop ? -28 : -14,
+            opacity: 0.42,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: rosterSection,
+              start: 'top 95%',
+              end: 'top 14%',
+              scrub: true,
+            },
+          });
+
+          if (photoBack && photoFront && isDesktop) {
+            gsap.to(photoBack, {
+              y: -26,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rosterSection,
+                start: 'top 95%',
+                end: 'top 14%',
+                scrub: true,
+              },
+            });
+            gsap.to(photoFront, {
+              y: 28,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rosterSection,
+                start: 'top 95%',
+                end: 'top 14%',
+                scrub: true,
+              },
+            });
+          }
+        }
+
+        // 2. Roster Showcase: hairline draw + vertical stage shutter + portrait de-zoom
+        const rosterRule = main.querySelector<HTMLElement>('[data-org-roster-rule]');
+        const speakerGrid = main.querySelector<HTMLElement>('[data-org-speaker-grid]');
+        const speakerCards = gsap.utils.toArray<HTMLElement>('[data-org-speaker]', main);
+
+        if (rosterRule && rosterSection) {
+          gsap.from(rosterRule, {
+            scaleX: 0,
+            duration: 0.9,
+            ease: MOTION.ease.reveal,
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: rosterSection,
+              start: 'top 74%',
+              once: true,
+            },
+          });
+        }
+
+        if (speakerGrid && speakerCards.length > 0) {
+          const frames = speakerCards
+            .map((card) => card.querySelector<HTMLElement>('[data-org-speaker-frame]'))
+            .filter((el): el is HTMLElement => Boolean(el));
+          const imgs = speakerCards
+            .map((card) => card.querySelector<HTMLElement>('[data-org-speaker-img]'))
+            .filter((el): el is HTMLElement => Boolean(el));
+          const metas = speakerCards
+            .map((card) => card.querySelector<HTMLElement>('[data-org-speaker-meta]'))
+            .filter((el): el is HTMLElement => Boolean(el));
+
+          const rosterTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: speakerGrid,
+              start: 'top 72%',
+              once: true,
+            },
+          });
+
+          rosterTl.fromTo(
+            frames,
+            { clipPath: 'inset(100% 0% 0% 0% round 1rem)' },
+            {
+              clipPath: 'inset(0% 0% 0% 0% round 1rem)',
+              duration: 0.85,
+              stagger: 0.09,
+              ease: MOTION.ease.reveal,
+              clearProps: 'clipPath',
+            },
+            0
+          );
+
+          rosterTl.from(
+            imgs,
+            {
+              scale: 1.12,
+              duration: 1.0,
+              stagger: 0.09,
+              ease: MOTION.ease.reveal,
+              clearProps: 'transform',
+            },
+            0.05
+          );
+
+          rosterTl.from(
+            metas,
+            {
+              y: 16,
+              opacity: 0,
+              duration: 0.55,
+              stagger: 0.09,
+              ease: MOTION.ease.reveal,
+              clearProps: 'transform,opacity',
+            },
+            0.22
+          );
+        }
+
+        // 3. Event Formats Split: horizontal editorial unmask per row (left column stays sticky & transform-free)
+        const formatRows = gsap.utils.toArray<HTMLElement>('[data-org-format-row]', main);
+        formatRows.forEach((row) => {
+          gsap.fromTo(
+            row,
+            {
+              clipPath: 'inset(0% 100% 0% 0%)',
+              x: -14,
+            },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              x: 0,
+              duration: 0.78,
+              ease: MOTION.ease.reveal,
+              clearProps: 'clipPath,transform',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 74%',
+                once: true,
+              },
+            }
+          );
+        });
+
+        // 4. Three-Step Process: hairline rule drafting + mono step stamp + copy rise
+        const stepsList = main.querySelector<HTMLElement>('[data-org-steps]');
+        const stepItems = gsap.utils.toArray<HTMLElement>('[data-org-step]', main);
+        if (stepsList && stepItems.length > 0) {
+          const rules = stepItems
+            .map((el) => el.querySelector<HTMLElement>('[data-org-step-rule]'))
+            .filter((el): el is HTMLElement => Boolean(el));
+          const nums = stepItems
+            .map((el) => el.querySelector<HTMLElement>('[data-org-step-num]'))
+            .filter((el): el is HTMLElement => Boolean(el));
+          const copies = stepItems
+            .map((el) => el.querySelector<HTMLElement>('[data-org-step-copy]'))
+            .filter((el): el is HTMLElement => Boolean(el));
+
+          const stepsTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: stepsList,
+              start: 'top 72%',
+              once: true,
+            },
+          });
+
+          stepsTl.from(
+            rules,
+            {
+              scaleX: 0,
+              duration: 0.75,
+              stagger: 0.14,
+              ease: MOTION.ease.reveal,
+              clearProps: 'transform',
+            },
+            0
+          );
+
+          stepsTl.from(
+            nums,
+            {
+              scale: 0.6,
+              opacity: 0,
+              duration: 0.48,
+              stagger: 0.14,
+              ease: 'back.out(2)',
+              clearProps: 'transform,opacity',
+            },
+            0.12
+          );
+
+          stepsTl.from(
+            copies,
+            {
+              y: 22,
+              opacity: 0,
+              duration: 0.65,
+              stagger: 0.14,
+              ease: MOTION.ease.reveal,
+              clearProps: 'transform,opacity',
+            },
+            0.18
+          );
+        }
+
+        // 5. Event Brief Section: intro lift + form vertical shutter
+        const briefSection = main.querySelector<HTMLElement>('#organizer-brief');
+        const briefIntro = main.querySelector<HTMLElement>('[data-org-brief-intro]');
+        const formWrap = main.querySelector<HTMLElement>('[data-org-form-wrap]');
+
+        if (briefSection && briefIntro && formWrap) {
+          const briefTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: briefSection,
+              start: 'top 70%',
+              once: true,
+            },
+          });
+
+          briefTl.from(
+            briefIntro,
+            {
+              y: 24,
+              opacity: 0,
+              duration: 0.7,
+              ease: MOTION.ease.reveal,
+              clearProps: 'transform,opacity',
+            },
+            0
+          );
+
+          briefTl.fromTo(
+            formWrap,
+            {
+              clipPath: 'inset(12% 0% 0% 0% round 1rem)',
+              y: 26,
+            },
+            {
+              clipPath: 'inset(0% 0% 0% 0% round 1rem)',
+              y: 0,
+              duration: 0.85,
+              ease: MOTION.ease.reveal,
+              clearProps: 'clipPath,transform',
+            },
+            0.1
+          );
+        }
+    }, main);
+  }
 </script>

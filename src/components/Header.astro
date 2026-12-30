@@ -408,6 +408,7 @@ const hasDarkTop =
   <!-- Mobile dropdown -->
   <nav
     id="nav-mobile-links"
+    data-lenis-prevent
     aria-label="Mobile navigation"
     aria-hidden="true"
     inert
@@ -575,8 +576,8 @@ const hasDarkTop =
   .ms-live-header.is-scrolled .ms-live-bar,
   .ms-live-header.is-curtain-open .ms-live-bar {
     background: rgba(15, 15, 17, 0.88);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
 
@@ -828,6 +829,12 @@ const hasDarkTop =
     mobileNav.classList.toggle("pointer-events-none", !open);
     mobileNav.classList.toggle("opacity-0", !open);
     mobileNav.classList.toggle("opacity-100", open);
+    const lenis = (window as Window & { __lenis?: { stop?: () => void; start?: () => void } }).__lenis;
+    if (open) {
+      lenis?.stop?.();
+    } else {
+      lenis?.start?.();
+    }
     navLinksMorph?.morphTo?.(open ? LUCIDE_ICONS.X : LUCIDE_ICONS.Menu);
   }
 
