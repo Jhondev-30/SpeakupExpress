@@ -1,0 +1,615 @@
+---
+import CtaButton from './CtaButton.astro';
+import speakerBackImg from '../assets/speaker-back-silhouette.webp';
+import woodFloorImg from '../assets/stage-wood-floor.webp';
+
+interface Props {
+  calendlyUrl?: string;
+  organizerCalendlyUrl?: string;
+}
+
+const { calendlyUrl = 'https://calendly.com/stocksuniversity/speak-up' } = Astro.props;
+---
+
+<section
+  id="hero-stage"
+  aria-label="SpeakUp Express Hero"
+  class="relative z-10 flex h-svh min-h-[640px] max-h-[980px] flex-col items-center justify-between overflow-hidden border-b border-white/10 bg-stage pt-16 text-on-stage"
+>
+  <!-- 3 Dual-Layer Luminous Volumetric Amber Stage Beams (choreographed: sides first, then center) -->
+  <svg
+    viewBox="0 0 1440 900"
+    preserveAspectRatio="xMidYMin slice"
+    aria-hidden="true"
+    class="hero-stage-lights pointer-events-none absolute inset-0 z-0 h-full w-full"
+  >
+    <defs>
+      <filter id="hero-beam-haze" x="-25%" y="-15%" width="150%" height="140%">
+        <feGaussianBlur stdDeviation="34" />
+      </filter>
+      <filter id="hero-beam-core" x="-25%" y="-15%" width="150%" height="140%">
+        <feGaussianBlur stdDeviation="15" />
+      </filter>
+
+      <linearGradient id="hero-beam-left" x1="200" y1="0" x2="680" y2="880" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFC773" stop-opacity="0.48" />
+        <stop offset="36%" stop-color="#F7A541" stop-opacity="0.3" />
+        <stop offset="72%" stop-color="#C96414" stop-opacity="0.12" />
+        <stop offset="100%" stop-color="#C96414" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="hero-beam-right" x1="1240" y1="0" x2="760" y2="880" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFC773" stop-opacity="0.48" />
+        <stop offset="36%" stop-color="#F7A541" stop-opacity="0.3" />
+        <stop offset="72%" stop-color="#C96414" stop-opacity="0.12" />
+        <stop offset="100%" stop-color="#C96414" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="hero-beam-center" x1="720" y1="0" x2="720" y2="900" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFD99A" stop-opacity="0.56" />
+        <stop offset="38%" stop-color="#F7A541" stop-opacity="0.34" />
+        <stop offset="74%" stop-color="#D46F17" stop-opacity="0.15" />
+        <stop offset="100%" stop-color="#D46F17" stop-opacity="0" />
+      </linearGradient>
+
+      <linearGradient id="hero-core-side" x1="0" y1="0" x2="0" y2="860" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFE6BA" stop-opacity="0.38" />
+        <stop offset="34%" stop-color="#F7A541" stop-opacity="0.18" />
+        <stop offset="75%" stop-color="#C96414" stop-opacity="0.04" />
+        <stop offset="100%" stop-color="#C96414" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="hero-core-center" x1="720" y1="0" x2="720" y2="890" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFF0D4" stop-opacity="0.44" />
+        <stop offset="35%" stop-color="#FFC675" stop-opacity="0.22" />
+        <stop offset="72%" stop-color="#F7A541" stop-opacity="0.08" />
+        <stop offset="100%" stop-color="#F7A541" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+
+    <!-- Left Spotlight Group -->
+    <g class="hero-beam hero-beam-left">
+      <polygon
+        filter="url(#hero-beam-haze)"
+        points="155,-30 305,-30 920,900 410,900"
+        fill="url(#hero-beam-left)"
+      />
+      <polygon
+        filter="url(#hero-beam-core)"
+        points="200,-30 260,-30 780,900 540,900"
+        fill="url(#hero-core-side)"
+      />
+    </g>
+
+    <!-- Right Spotlight Group -->
+    <g class="hero-beam hero-beam-right">
+      <polygon
+        filter="url(#hero-beam-haze)"
+        points="1135,-30 1285,-30 1030,900 520,900"
+        fill="url(#hero-beam-right)"
+      />
+      <polygon
+        filter="url(#hero-beam-core)"
+        points="1180,-30 1240,-30 900,900 660,900"
+        fill="url(#hero-core-side)"
+      />
+    </g>
+
+    <!-- Center Spotlight Group -->
+    <g class="hero-beam hero-beam-center">
+      <polygon
+        filter="url(#hero-beam-haze)"
+        points="625,-30 815,-30 1080,900 360,900"
+        fill="url(#hero-beam-center)"
+      />
+      <polygon
+        filter="url(#hero-beam-core)"
+        points="675,-30 765,-30 920,900 520,900"
+        fill="url(#hero-core-center)"
+      />
+    </g>
+  </svg>
+
+  <!-- Refined Micro-Dust & Distant Venue Pinpoints (Appear after entrance, react fluidly to cursor) -->
+  <canvas
+    id="hero-stage-particles"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 z-10 h-full w-full"
+  ></canvas>
+
+  <!-- Lower, Deep Smoked-Ebony Hardwood Stage Floor (Cohesive with #0B0B0D) -->
+  <div
+    aria-hidden="true"
+    class="hero-stage-deck pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[108px] overflow-hidden sm:h-[126px] lg:h-[140px]"
+  >
+    <img
+      src={woodFloorImg.src}
+      alt=""
+      width={woodFloorImg.width}
+      height={woodFloorImg.height}
+      loading="eager"
+      decoding="sync"
+      class="h-full w-full select-none object-cover object-top opacity-95"
+    />
+
+    <!-- Soft amber spotlight reflection pool on the dark ebony planks -->
+    <div
+      class="hero-floor-bounce absolute bottom-0 left-1/2 h-28 w-[min(92vw,760px)] -translate-x-1/2 bg-[radial-gradient(ellipse_at_bottom,rgba(255,204,122,0.28)_0%,rgba(247,165,65,0.14)_44%,transparent_75%)] mix-blend-screen blur-2xl"
+    ></div>
+
+    <!-- Clean lateral vignette melting into #0B0B0D -->
+    <div
+      class="absolute inset-0 bg-[linear-gradient(90deg,#0B0B0D_0%,transparent_22%,transparent_78%,#0B0B0D_100%)] opacity-90"
+    ></div>
+  </div>
+
+  <!-- Centered Editorial Headline & Dual CTAs (Dedicated upper-center zone: never collides with speaker) -->
+  <div
+    class="hero-copy relative z-30 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 pt-4 text-center sm:px-8 sm:pt-6 lg:pt-8"
+  >
+    <h1 class="mx-auto max-w-4xl text-[36px] leading-[0.98] tracking-[-0.03em] text-on-stage drop-shadow-[0_6px_28px_rgba(0,0,0,0.48)] sm:text-5xl lg:text-[clamp(46px,5vw,66px)]">
+      <span class="font-poster block font-bold">Put your expertise</span>
+      <span class="font-editorial block font-normal text-on-stage">on the right stages.</span>
+    </h1>
+
+    <p class="mx-auto mt-3.5 max-w-[54ch] text-sm leading-relaxed text-on-stage/82 sm:mt-4 sm:text-base lg:text-[17px]">
+      We help founders, executives, and experts build a signature talk, get pitched onto conferences and podcasts every month, and turn stage time into customers.
+    </p>
+
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6">
+      <CtaButton
+        href={calendlyUrl}
+        label="Book a Strategy Call"
+        variant="primary"
+        surface="dark"
+        icon="ArrowUpRight"
+      />
+
+      <CtaButton
+        href="/pricing"
+        label="Explore Programs"
+        variant="secondary"
+        surface="dark"
+      />
+    </div>
+  </div>
+
+  <!-- Back-Facing Executive Speaker Holding Stage Microphone (Natural Cinema Reveal) -->
+  <div
+    class="hero-figure-wrap pointer-events-none relative z-20 flex w-full shrink-0 items-end justify-center pt-4 sm:pt-5 lg:pt-6"
+  >
+    <!-- Soft warm backlit glow blooming gently behind the speaker's shoulders under the center spotlight -->
+    <div
+      aria-hidden="true"
+      class="hero-figure-halo absolute bottom-4 left-1/2 h-56 w-72 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,204,122,0.24)_0%,rgba(247,165,65,0.08)_50%,transparent_76%)] blur-2xl sm:h-64 sm:w-84"
+    ></div>
+
+    <div class="hero-figure-actor relative inline-flex items-end justify-center will-change-transform">
+      <img
+        src={speakerBackImg.src}
+        alt="Executive keynote speaker seen from behind holding a handheld stage microphone under warm amber spotlights"
+        width={speakerBackImg.width}
+        height={speakerBackImg.height}
+        fetchpriority="high"
+        loading="eager"
+        decoding="sync"
+        class="hero-figure-img relative z-10 -mb-1 block h-[260px] w-auto select-none object-contain object-bottom drop-shadow-[0_12px_36px_rgba(0,0,0,0.72)] sm:h-[325px] lg:h-[39.5vh] lg:min-h-[265px] lg:max-h-[380px]"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- Prevent FOUC before JS/GSAP runs on first visit, reload, or returning from another route -->
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    #hero-stage .hero-beam,
+    #hero-stage .hero-stage-deck,
+    #hero-stage .hero-floor-bounce,
+    #hero-stage .hero-figure-halo {
+      opacity: 0;
+    }
+
+    /* Keep opacity: 1 so the hero figure paints on frame 1 for LCP while emerging cleanly from pure stage shadow */
+    #hero-stage .hero-figure-actor {
+      opacity: 1;
+      transform: translate3d(0, 28px, 0) scale(0.965);
+      filter: brightness(0.03);
+    }
+  }
+</style>
+
+<noscript>
+  <style>
+    #hero-stage .hero-beam,
+    #hero-stage .hero-stage-deck,
+    #hero-stage .hero-floor-bounce,
+    #hero-stage .hero-figure-halo,
+    #hero-stage .hero-figure-actor {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+  </style>
+</noscript>
+
+<script>
+  import gsap from 'gsap';
+
+  const hero = document.getElementById('hero-stage');
+
+  if (hero) {
+    const beamLeft = hero.querySelector<SVGGElement>('.hero-beam-left');
+    const beamRight = hero.querySelector<SVGGElement>('.hero-beam-right');
+    const beamCenter = hero.querySelector<SVGGElement>('.hero-beam-center');
+    const stageDeck = hero.querySelector<HTMLElement>('.hero-stage-deck');
+    const floorBounce = hero.querySelector<HTMLElement>('.hero-floor-bounce');
+    const figureActor = hero.querySelector<HTMLElement>('.hero-figure-actor');
+    const figureHalo = hero.querySelector<HTMLElement>('.hero-figure-halo');
+    const canvas = hero.querySelector<HTMLCanvasElement>('#hero-stage-particles');
+    const ctx = canvas?.getContext('2d') ?? null;
+
+    interface FineParticle {
+      kind: 'dust' | 'venue';
+      homeX: number;
+      homeY: number;
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      driftX: number;
+      driftY: number;
+      r: number;
+      baseAlpha: number;
+      color: string;
+      phase: number;
+      speed: number;
+    }
+
+    const particles: FineParticle[] = [];
+    const particleState = { globalAlpha: 0 };
+    const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
+    const warmSpec = ['255, 224, 172', '247, 165, 65', '255, 244, 226'];
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    function initParticles() {
+      if (!canvas || !hero) return;
+      const rect = hero.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      particles.length = 0;
+
+      // 1. Cinema-grade ultra-fine floating dust motes caught inside the illuminated air
+      const dustCount = width < 640 ? 48 : width < 1024 ? 76 : 110;
+      for (let i = 0; i < dustCount; i++) {
+        const x = Math.random() * width;
+        const y = 64 + Math.random() * (height - 80);
+        const driftX = (Math.random() - 0.5) * 0.14;
+        const driftY = -0.07 - Math.random() * 0.19;
+        particles.push({
+          kind: 'dust',
+          homeX: x,
+          homeY: y,
+          x,
+          y,
+          vx: driftX,
+          vy: driftY,
+          driftX,
+          driftY,
+          r: 0.65 + Math.random() * 0.95,
+          baseAlpha: 0.16 + Math.random() * 0.36,
+          color: warmSpec[i % warmSpec.length],
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.8 + Math.random() * 1.4,
+        });
+      }
+
+      // 2. Delicate distant auditorium pinpoint lights along the dark flanks
+      const venueRows = width < 640 ? 4 : 6;
+      const venueCols = width < 640 ? 10 : 18;
+      for (let row = 0; row < venueRows; row++) {
+        const d = row / Math.max(1, venueRows - 1);
+        const baseY = height * (0.44 + d * 0.36);
+        for (let col = 0; col < venueCols; col++) {
+          const u = col / Math.max(1, venueCols - 1);
+          const centered = (u - 0.5) * 2;
+          if (Math.abs(centered) < 0.28) continue;
+          if (Math.random() < 0.42) continue;
+
+          const lift = -(centered * centered) * height * 0.055;
+          const x = Math.max(16, Math.min(width - 16, u * width + (Math.random() - 0.5) * 34));
+          const y = Math.max(110, Math.min(height - 95, baseY + lift + (Math.random() - 0.5) * 26));
+
+          particles.push({
+            kind: 'venue',
+            homeX: x,
+            homeY: y,
+            x,
+            y,
+            vx: 0,
+            vy: 0,
+            driftX: 0,
+            driftY: 0,
+            r: 0.85 + d * 0.65 + Math.random() * 0.35,
+            baseAlpha: 0.2 + d * 0.26,
+            color: warmSpec[(row + col) % warmSpec.length],
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.6 + Math.random() * 1.1,
+          });
+        }
+      }
+    }
+
+    function renderParticles(timeSec: number, animateMotion: boolean) {
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, width, height);
+      if (particleState.globalAlpha <= 0.004) return;
+
+      const interactRadius = width < 640 ? 110 : 165;
+      const interactRadiusSq = interactRadius * interactRadius;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        let proximity = 0;
+
+        if (animateMotion) {
+          if (pointer.active) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq > 0.01 && distSq < interactRadiusSq) {
+              const dist = Math.sqrt(distSq);
+              proximity = 1 - dist / interactRadius;
+              const smooth = proximity * proximity;
+              const nx = dx / dist;
+              const ny = dy / dist;
+
+              p.vx += nx * smooth * 0.72 + pointer.vx * smooth * 0.045 - ny * smooth * 0.2;
+              p.vy += ny * smooth * 0.72 + pointer.vy * smooth * 0.045 + nx * smooth * 0.2;
+            }
+          }
+
+          if (p.kind === 'dust') {
+            p.vx += (p.driftX - p.vx) * 0.04;
+            p.vy += (p.driftY - p.vy) * 0.04;
+            p.x += p.vx + Math.sin(timeSec * 0.55 + p.phase) * 0.08;
+            p.y += p.vy;
+
+            if (p.y < 48) {
+              p.y = height - 20;
+              p.x = Math.random() * width;
+            }
+            if (p.x < -10) p.x = width + 10;
+            if (p.x > width + 10) p.x = -10;
+          } else {
+            const swayX = Math.sin(timeSec * 0.4 + p.phase) * 1.4;
+            const swayY = Math.cos(timeSec * 0.35 + p.phase) * 1.1;
+            p.vx += (p.homeX + swayX - p.x) * 0.045;
+            p.vy += (p.homeY + swayY - p.y) * 0.045;
+            p.vx *= 0.86;
+            p.vy *= 0.86;
+            p.x += p.vx;
+            p.y += p.vy;
+          }
+        }
+
+        const beamCorridor = Math.max(0, 1 - Math.abs(p.x - width * 0.5) / (width * 0.44));
+        const beamBoost = p.kind === 'dust' ? 0.52 + beamCorridor * 0.65 : 1;
+        const twinkle = 0.74 + 0.26 * Math.sin(timeSec * p.speed + p.phase);
+        const alpha = Math.min(
+          0.92,
+          (p.baseAlpha * beamBoost * twinkle + proximity * 0.48) * particleState.globalAlpha,
+        );
+        const radius = p.r + proximity * 0.9;
+
+        if (proximity > 0.08 || p.kind === 'venue') {
+          const haloR = radius * (2.3 + proximity * 1.3);
+          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+          halo.addColorStop(0, `rgba(${p.color}, ${(alpha * 0.55).toFixed(3)})`);
+          halo.addColorStop(1, `rgba(${p.color}, 0)`);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+          ctx.fillStyle = halo;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.color}, ${alpha.toFixed(3)})`;
+        ctx.fill();
+      }
+
+      pointer.vx *= 0.82;
+      pointer.vy *= 0.82;
+    }
+
+    initParticles();
+
+    const mm = gsap.matchMedia();
+
+    // Full choreographed entrance: sides -> center + dark ebony floor -> speaker emerges -> fine particles
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      let tl: gsap.core.Timeline | null = null;
+
+      function resetStage() {
+        if (tl) {
+          tl.kill();
+          tl = null;
+        }
+        if (beamLeft) gsap.set(beamLeft, { transformOrigin: '230px -20px', opacity: 0, scaleY: 0.72, rotation: 0 });
+        if (beamRight) gsap.set(beamRight, { transformOrigin: '1210px -20px', opacity: 0, scaleY: 0.72, rotation: 0 });
+        if (beamCenter) gsap.set(beamCenter, { transformOrigin: '720px -20px', opacity: 0, scaleY: 0.72, rotation: 0 });
+        if (stageDeck) gsap.set(stageDeck, { opacity: 0 });
+        if (floorBounce) gsap.set(floorBounce, { opacity: 0, scale: 0.75, x: 0 });
+        if (figureHalo) gsap.set(figureHalo, { opacity: 0, scale: 0.7 });
+        if (figureActor) {
+          gsap.set(figureActor, {
+            y: 28,
+            scale: 0.965,
+            opacity: 1,
+            filter: 'brightness(0.03)',
+          });
+        }
+        particleState.globalAlpha = 0;
+        if (ctx) ctx.clearRect(0, 0, width, height);
+      }
+
+      function playEntrance() {
+        resetStage();
+
+        tl = gsap.timeline({ delay: 0.16 });
+
+        // 1. Side stage lights illuminate first
+        if (beamLeft) {
+          tl.to(beamLeft, { opacity: 1, scaleY: 1, duration: 0.9, ease: 'power2.out' }, 0);
+        }
+        if (beamRight) {
+          tl.to(beamRight, { opacity: 1, scaleY: 1, duration: 0.9, ease: 'power2.out' }, 0.18);
+        }
+
+        // 2. Center stage spotlight illuminates last + reveals lower dark ebony stage floor
+        if (beamCenter) {
+          tl.to(beamCenter, { opacity: 1, scaleY: 1, duration: 1.0, ease: 'power2.out' }, '+=0.08');
+        }
+        if (stageDeck) {
+          tl.to(stageDeck, { opacity: 1, duration: 0.95, ease: 'power2.out' }, '<0.08');
+        }
+        if (floorBounce) {
+          tl.to(floorBounce, { opacity: 1, scale: 1, duration: 0.95, ease: 'power2.out' }, '<0.1');
+        }
+
+        // 3. Speaker holding microphone emerges naturally out of shadow under the center spotlight
+        if (figureActor) {
+          tl.to(
+            figureActor,
+            {
+              y: 0,
+              scale: 1,
+              filter: 'brightness(1)',
+              duration: 1.35,
+              ease: 'power3.out',
+            },
+            '<0.14',
+          );
+        }
+        if (figureHalo) {
+          tl.to(figureHalo, { opacity: 1, scale: 1, duration: 1.15, ease: 'power2.out' }, '<0.24');
+        }
+
+        // 4. Refined particles fade in across the entire section once the speaker takes center stage
+        tl.to(particleState, { globalAlpha: 1, duration: 1.3, ease: 'power2.out' }, '>-0.12');
+      }
+
+      playEntrance();
+
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const qLeft =
+        finePointer && beamLeft
+          ? gsap.quickTo(beamLeft, 'rotation', { duration: 1.0, ease: 'power3.out' })
+          : null;
+      const qRight =
+        finePointer && beamRight
+          ? gsap.quickTo(beamRight, 'rotation', { duration: 1.0, ease: 'power3.out' })
+          : null;
+      const qCenter =
+        finePointer && beamCenter
+          ? gsap.quickTo(beamCenter, 'rotation', { duration: 0.9, ease: 'power3.out' })
+          : null;
+      const qFloor =
+        finePointer && floorBounce
+          ? gsap.quickTo(floorBounce, 'x', { duration: 1.0, ease: 'power3.out' })
+          : null;
+
+      let heroInView = true;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          heroInView = entries[0]?.isIntersecting ?? true;
+        },
+        { threshold: 0.02 },
+      );
+      observer.observe(hero);
+
+      const onTick = (time: number) => {
+        if (!heroInView) return;
+        renderParticles(time, true);
+      };
+      gsap.ticker.add(onTick);
+
+      const onPointerMove = (e: PointerEvent) => {
+        const rect = hero.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const nextX = e.clientX - rect.left;
+        const nextY = e.clientY - rect.top;
+        if (pointer.active) {
+          pointer.vx = Math.max(-24, Math.min(24, nextX - pointer.x));
+          pointer.vy = Math.max(-24, Math.min(24, nextY - pointer.y));
+        }
+        pointer.x = nextX;
+        pointer.y = nextY;
+        pointer.active = true;
+
+        const nx = Math.max(-1, Math.min(1, (pointer.x / rect.width) * 2 - 1));
+        if (qLeft) qLeft(-nx * 6.5);
+        if (qRight) qRight(-nx * 6.5);
+        if (qCenter) qCenter(-nx * 8);
+        if (qFloor) qFloor(nx * 90);
+      };
+
+      const onPointerLeave = () => {
+        pointer.active = false;
+        pointer.vx = 0;
+        pointer.vy = 0;
+        if (qLeft) qLeft(0);
+        if (qRight) qRight(0);
+        if (qCenter) qCenter(0);
+        if (qFloor) qFloor(0);
+      };
+
+      const onResize = () => initParticles();
+
+      // Prevent bfcache flash when navigating back to Home from another route (e.g. /about -> Back)
+      const onPageHide = () => resetStage();
+      const onPageShow = (e: PageTransitionEvent) => {
+        if (e.persisted) {
+          initParticles();
+          playEntrance();
+        }
+      };
+
+      hero.addEventListener('pointermove', onPointerMove, { passive: true });
+      hero.addEventListener('pointerleave', onPointerLeave, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      window.addEventListener('pagehide', onPageHide);
+      window.addEventListener('pageshow', onPageShow);
+
+      return () => {
+        if (tl) tl.kill();
+        gsap.ticker.remove(onTick);
+        observer.disconnect();
+        hero.removeEventListener('pointermove', onPointerMove);
+        hero.removeEventListener('pointerleave', onPointerLeave);
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('pagehide', onPageHide);
+        window.removeEventListener('pageshow', onPageShow);
+      };
+    });
+
+    // Reduced-motion fallback
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      particleState.globalAlpha = 0.78;
+      renderParticles(0, false);
+      const onResize = () => {
+        initParticles();
+        renderParticles(0, false);
+      };
+      window.addEventListener('resize', onResize, { passive: true });
+      return () => window.removeEventListener('resize', onResize);
+    });
+  }
+</script>

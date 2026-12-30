@@ -1,0 +1,1647 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import MorphLucide from '../../components/MorphLucide.astro';
+import { speakers, type Speaker } from '../../data/speakers';
+import { SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return speakers.map((speaker) => ({
+    params: { slug: speaker.slug },
+    props: { speaker },
+  }));
+}
+
+interface Props {
+  speaker: Speaker;
+}
+
+const { speaker } = Astro.props;
+const organizerCalendlyUrl = SITE.calendly.organizer;
+const speakerCalendlyUrl = SITE.calendly.speaker;
+
+const ctaSuffix = ` Book ${speaker.firstName} via SpeakUp Express.`;
+const maxSummaryLength = Math.max(40, 155 - ctaSuffix.length);
+const trimmedSummary =
+  speaker.summary.length <= maxSummaryLength
+    ? speaker.summary
+    : `${speaker.summary.slice(0, maxSummaryLength - 1).replace(/\s+\S*$/, '')}…`;
+const description = `${trimmedSummary}${ctaSuffix}`;
+const canonicalPath = `/speakers/${speaker.slug}`;
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.fallbackOrigin;
+const profileUrl = `${siteOrigin}${canonicalPath}`;
+
+function getYouTubeId(url?: string): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, '');
+    if (host === 'youtu.be') {
+      return parsed.pathname.split('/').filter(Boolean)[0] ?? null;
+    }
+    if (host === 'youtube.com' || host === 'm.youtube.com') {
+      return parsed.searchParams.get('v');
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+const youtubeId = getYouTubeId(speaker.reel);
+const youtubeEmbedUrl = youtubeId ? `https://www.youtube-nocookie.com/embed/${youtubeId}` : null;
+const youtubeThumbUrl = youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : null;
+
+const shortLocation = speaker.location?.split(' · ')[0] ?? 'Worldwide · On request';
+const primaryFormats = speaker.formats.length ? speaker.formats.join(' · ') : 'Keynote · Panel · Podcast';
+const hasReviews = Boolean(speaker.quotes && speaker.quotes.length > 0);
+
+const stagePosterMap: Record<string, string> = {
+  'philip-jayhawk-chan': '/images/speakers/philip-stage-01.jpg',
+  'dr-phillip-meade': '/images/people/philip-meade.webp',
+  'hugo-hernandez': '/images/speakers/hugo-hernandez-stage.webp',
+  'rick-barker': '/images/speakers/rick-barker-stage.webp',
+};
+const stagePoster = stagePosterMap[speaker.slug] ?? null;
+
+const schemaGraph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': `${siteOrigin}/#organization`,
+    name: 'SpeakUp Express',
+    url: siteOrigin,
+  },
+  {
+    '@type': 'Person',
+    '@id': `${profileUrl}#person`,
+    name: speaker.name,
+    jobTitle: speaker.role,
+    description: speaker.summary,
+    ...(speaker.portrait ? { image: `${siteOrigin}${speaker.portrait}` } : {}),
+    ...(speaker.location ? { homeLocation: { '@type': 'Place', name: speaker.location } } : {}),
+    ...(speaker.topics.length ? { knowsAbout: speaker.topics } : {}),
+    ...(speaker.links?.length ? { sameAs: speaker.links.map((link) => link.href) } : {}),
+  },
+  {
+    '@type': 'ProfilePage',
+    name: `${speaker.name} | Keynote Speaker | SpeakUp Express`,
+    url: profileUrl,
+    description,
+    mainEntity: { '@id': `${profileUrl}#person` },
+    isPartOf: { '@id': `${siteOrigin}/#website` },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin },
+      { '@type': 'ListItem', position: 2, name: 'Speakers', item: `${siteOrigin}/speakers` },
+      { '@type': 'ListItem', position: 3, name: speaker.name, item: profileUrl },
+    ],
+  },
+];
+
+if (youtubeEmbedUrl && speaker.reel) {
+  schemaGraph.push({
+    '@type': 'VideoObject',
+    name: `${speaker.name} Speaking Reel`,
+    description: speaker.headline,
+    embedUrl: youtubeEmbedUrl,
+    contentUrl: speaker.reel,
+    ...(youtubeThumbUrl ? { thumbnailUrl: youtubeThumbUrl } : {}),
+  });
+}
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': schemaGraph,
+};
+---
+
+<BaseLayout
+  title={`${speaker.name} | Keynote Speaker | SpeakUp Express`}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogImage={speaker.portrait ?? '/video/ultimo-frame-video1.webp'}
+  ogImageAlt={speaker.portrait ? `Portrait of ${speaker.name}` : undefined}
+  ogImageWidth={speaker.portrait ? 800 : 1920}
+  ogImageHeight={speaker.portrait ? 1000 : 1080}
+  preloadImage={speaker.portrait ?? null}
+  noindex={speaker.indexable === false}
+  schemaJsonLd={schema}
+>
+  <Header />
+
+  <main id="main-content" class="bg-paper text-ink">
+    <!-- 1. Editorial Bureau Hero (Full portrait size, higher position, Category & Topics in Hero) -->
+    <section class="bg-paper pt-20 pb-10 sm:pt-24 sm:pb-12 lg:pt-24 lg:pb-14">
+      <div class="mx-auto grid w-full max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-10">
+        <!-- Left: Full-Size Editorial Portrait -->
+        <div data-profile-portrait class="lg:col-span-5">
+          {speaker.portrait ? (
+            <div class="relative mx-auto aspect-[4/5] w-full max-w-[420px] overflow-hidden rounded-2xl bg-paper-subtle shadow-[0_18px_48px_rgba(17,17,20,0.08)] lg:max-w-[460px]">
+              <img
+                src={speaker.portrait}
+                alt={`Portrait of ${speaker.name}`}
+                width="800"
+                height="1000"
+                class="h-full w-full object-cover object-top"
+                style={speaker.portraitPosition ? `object-position: ${speaker.portraitPosition}` : undefined}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </div>
+          ) : (
+            <div
+              class="mx-auto flex aspect-[4/5] w-full max-w-[420px] flex-col justify-between overflow-hidden rounded-2xl bg-stage p-8 text-on-stage shadow-[0_18px_48px_rgba(17,17,20,0.12)] lg:max-w-[460px]"
+              aria-label={`${speaker.name}, SpeakUp Express speaker`}
+            >
+              <span class="text-sm text-on-stage-muted">{speaker.category}</span>
+              <span class="font-poster text-[8.5rem] leading-none text-white/12" aria-hidden="true">
+                {speaker.initials}
+              </span>
+              <p class="border-t border-white/15 pt-4 text-sm text-on-stage-muted">
+                Speaker dossier available on inquiry
+              </p>
+            </div>
+          )}
+        </div>
+
+        <!-- Right: Identity, Topics, Quick Facts & Primary Booking CTA -->
+        <div class="lg:col-span-7">
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              href="/speakers"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted transition-colors duration-200 hover:text-light-text"
+            >
+              <MorphLucide name="ArrowLeft" size={14} strokeWidth={2} />
+              <span>All speakers</span>
+            </a>
+         
+          
+          </div>
+
+          <h1 class="mt-3 font-poster text-[clamp(2.4rem,5vw,4.35rem)] leading-[0.98] text-ink">
+            {speaker.name}
+          </h1>
+          <p class="mt-2.5 text-base font-medium text-ink-muted sm:text-lg">
+            {speaker.role}
+          </p>
+
+          <p class="mt-4 max-w-[42ch] text-xl font-semibold leading-snug text-ink sm:text-2xl">
+            {speaker.headline}
+          </p>
+          <p class="mt-3 max-w-[58ch] text-base leading-relaxed text-ink-secondary">
+            {speaker.summary}
+          </p>
+
+          {speaker.topics.length > 0 && (
+            <div class="mt-5">
+              <p class="text-xs font-semibold text-ink-muted">
+                Speaking topics
+              </p>
+              <ul data-profile-topics class="mt-2 flex flex-wrap gap-2" aria-label="Speaking topics">
+                {speaker.topics.map((topic) => (
+                  <li class="rounded-full border border-paper-line bg-white px-3.5 py-1 text-xs font-medium text-ink-secondary">
+                    {topic}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <!-- Organizer Quick-Facts Ledger -->
+          <dl class="mt-6 grid gap-4 border-y border-paper-line py-4 sm:grid-cols-3">
+            <div>
+              <dt class="text-xs font-medium text-ink-muted">Travels from</dt>
+              <dd class="mt-1 text-sm font-semibold text-ink">{shortLocation}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-medium text-ink-muted">Available formats</dt>
+              <dd class="mt-1 text-sm font-semibold text-ink">{primaryFormats}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-medium text-ink-muted">Speaking fee</dt>
+              <dd class="mt-1 text-sm font-semibold text-ink">Custom by event &amp; format</dd>
+            </div>
+          </dl>
+
+          <!-- Hero Actions -->
+          <div class="mt-6 flex flex-wrap items-center gap-4">
+            <a
+              href="#book-speaker"
+              class="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-light px-7 py-3 text-sm font-semibold text-ink transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-light-core"
+            >
+              <MorphLucide name="CalendarCheck" size={16} strokeWidth={2.2} />
+              <span>Book {speaker.firstName} for Your Event</span>
+            </a>
+            <a
+              href={organizerCalendlyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/25 underline-offset-4 transition-colors duration-200 hover:text-light-text hover:decoration-light-text"
+            >
+              <span>Or schedule an organizer call</span>
+              <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Connected 60/40 Editorial Grid (no gap, distinct surfaces) -->
+    <section
+      id="overview"
+      class="bg-paper pb-16 pt-2 text-ink sm:pb-20 lg:pb-24"
+      aria-labelledby="about-heading"
+    >
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div data-overview-grid class="grid grid-cols-1 overflow-hidden rounded-2xl border border-paper-line lg:grid-cols-12 lg:items-stretch">
+          <!-- Left (~60% width, full height): Dark surface -->
+          <article data-overview-left class="flex flex-col justify-between bg-stage p-7 text-on-stage sm:p-9 lg:col-span-7 lg:p-10">
+            <div>
+              <h2 id="about-heading" class="font-poster text-3xl leading-[1.04] text-white sm:text-4xl">
+                About {speaker.name}
+              </h2>
+
+              {speaker.bio.length > 0 ? (
+                <div class="mt-5 max-w-[60ch] space-y-4 text-base leading-[1.7] text-on-stage/85 sm:text-[17px]">
+                  {speaker.bio.map((paragraph) => (
+                    <p>{paragraph}</p>
+                  ))}
+                </div>
+              ) : (
+                <p class="mt-5 max-w-[60ch] text-base leading-[1.7] text-on-stage/85 sm:text-[17px]">
+                  {speaker.summary}
+                </p>
+              )}
+            </div>
+
+            {speaker.turningPoint && (
+              <div class="mt-8 border-t border-white/12 pt-6">
+                <h3 class="font-poster text-lg text-white">Turning point</h3>
+                <p class="mt-2 max-w-[58ch] text-sm leading-relaxed text-on-stage-muted sm:text-base">
+                  {speaker.turningPoint}
+                </p>
+              </div>
+            )}
+          </article>
+
+          <!-- Right (~40% width, split height, connected with crisp 1px divider) -->
+          <div data-overview-right class="flex flex-col divide-y divide-paper-line border-t border-paper-line lg:col-span-5 lg:border-t-0">
+            <!-- Top Panel: Centered Best Fit Audiences (no checks, titled items) -->
+            <div class="flex flex-1 flex-col justify-center bg-white p-7 sm:p-9">
+              <h3 class="text-center font-poster text-2xl leading-tight text-ink sm:text-[26px]">
+                Best fit audiences
+              </h3>
+              {speaker.audiences.length > 0 ? (
+                <ul class="mt-6 divide-y divide-paper-line/70 text-center">
+                  {speaker.audiences.map((audience) => (
+                    <li class="py-3.5 first:pt-0 last:pb-0">
+                      <p class="font-display text-base font-bold text-ink sm:text-[17px]">
+                        {audience.title}
+                      </p>
+                      <p class="mx-auto mt-1 max-w-[36ch] text-sm leading-relaxed text-ink-secondary">
+                        {audience.detail}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="mt-4 text-center text-sm leading-relaxed text-ink-secondary">
+                  Tailored for {speaker.category.toLowerCase()} conferences, executive panels, and podcast conversations.
+                </p>
+              )}
+            </div>
+
+            <!-- Bottom Panel: Selected Stages & Media -->
+            <div class="flex flex-1 flex-col justify-center bg-paper-subtle p-7 sm:p-9">
+              <h3 class="font-poster text-xl text-ink">Selected stages &amp; media</h3>
+              {speaker.engagements.length > 0 ? (
+                <ul class="mt-4 divide-y divide-paper-line">
+                  {speaker.engagements.map((engagement) => (
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
+                      {engagement.href ? (
+                        <a
+                          href={engagement.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="group inline-flex items-center gap-1 text-sm font-semibold text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:text-light-text hover:decoration-light-text"
+                        >
+                          <span>{engagement.name}</span>
+                          <MorphLucide
+                            name="ArrowUpRight"
+                            size={13}
+                            strokeWidth={2}
+                            class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          />
+                        </a>
+                      ) : (
+                        <span class="text-sm font-semibold text-ink">{engagement.name}</span>
+                      )}
+                      {engagement.detail && (
+                        <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-ink-muted tabular-nums">
+                          {engagement.detail}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="mt-4 text-sm leading-relaxed text-ink-secondary">
+                  Recent stage appearances and speaking references are available through SpeakUp Express.
+                </p>
+              )}
+              <p class="mt-4 border-t border-paper-line pt-3.5 text-xs leading-relaxed text-ink-muted">
+                Press kits and private stage clips are shared directly upon booking inquiry.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Signature Talks (Master-Detail Keynote Showcase) -->
+    <section
+      id="topics"
+      class="border-t border-paper-line bg-paper py-16 text-ink sm:py-20"
+      aria-labelledby="topics-heading"
+    >
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <h2 id="topics-heading" class="font-poster text-3xl leading-[1.02] text-ink sm:text-4xl">
+            Signature talks.
+          </h2>
+          <p class="max-w-[44ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
+            Keynotes and executive sessions tailored to your event theme, audience level, and format.
+          </p>
+        </header>
+
+        {speaker.talks.length > 1 ? (
+          <div class="mt-10 grid gap-6 lg:grid-cols-12 lg:items-start">
+            <!-- Left Column: Talk Selector -->
+            <div
+              role="tablist"
+              aria-label="Signature talks"
+              class="overflow-hidden rounded-2xl border border-paper-line bg-white divide-y divide-paper-line lg:col-span-5"
+            >
+              {speaker.talks.map((talk, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`talk-tab-${idx}`}
+                  aria-controls={`talk-panel-${idx}`}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-talk-tab={idx}
+                  data-active={idx === 0 ? 'true' : 'false'}
+                  class:list={[
+                    'flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold leading-snug transition-colors duration-200 sm:text-[15px]',
+                    idx === 0
+                      ? 'bg-stage text-on-stage'
+                      : 'bg-white text-ink hover:bg-paper-subtle',
+                  ]}
+                >
+                  <span class="flex items-start gap-3">
+                    <span
+                      data-talk-dot
+                      class:list={[
+                        'mt-2 h-1.5 w-1.5 shrink-0 rounded-full transition-colors',
+                        idx === 0 ? 'bg-light' : 'bg-paper-line',
+                      ]}
+                      aria-hidden="true"
+                    ></span>
+                    <span>{talk.title}</span>
+                  </span>
+                  <MorphLucide
+                    name="ArrowRight"
+                    size={15}
+                    strokeWidth={2}
+                    data-talk-arrow
+                    class:list={[
+                      'shrink-0 transition-colors',
+                      idx === 0 ? 'text-light' : 'text-ink-muted/60',
+                    ]}
+                  />
+                </button>
+              ))}
+            </div>
+
+            <!-- Right Column: Featured Keynote Stage -->
+            <div data-talk-stage class="rounded-2xl border border-paper-line bg-white p-7 sm:p-9 lg:col-span-7 lg:p-10">
+              {speaker.talks.map((talk, idx) => (
+                <article
+                  role="tabpanel"
+                  id={`talk-panel-${idx}`}
+                  aria-labelledby={`talk-tab-${idx}`}
+                  data-talk-panel={idx}
+                  hidden={idx !== 0}
+                >
+                  <h3 class="font-poster text-2xl leading-[1.08] text-ink sm:text-3xl lg:text-[32px]">
+                    {talk.title}
+                  </h3>
+
+                  {talk.description && (
+                    <p class="mt-4 max-w-[58ch] text-base leading-[1.7] text-ink-secondary sm:text-[17px]">
+                      {talk.description}
+                    </p>
+                  )}
+
+                  {talk.takeaways && talk.takeaways.length > 0 && (
+                    <div class="mt-7 border-t border-paper-line pt-6">
+                      <p class="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                        Key takeaways
+                      </p>
+                      <ul class="mt-4 space-y-3">
+                        {talk.takeaways.map((point) => (
+                          <li class="flex items-start gap-3 text-sm leading-relaxed text-ink sm:text-[15px]">
+                            <span
+                              class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-light-dot"
+                              aria-hidden="true"
+                            ></span>
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-paper-line pt-6">
+                    <button
+                      type="button"
+                      data-select-topic={talk.title}
+                      class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-stage px-6 py-2.5 text-sm font-semibold text-on-stage transition-colors hover:bg-light hover:text-ink"
+                    >
+                      <span>Book this talk</span>
+                      <MorphLucide name="ArrowRight" size={14} strokeWidth={2.2} />
+                    </button>
+                    <span class="text-xs font-medium text-ink-muted">{primaryFormats}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ) : speaker.talks.length === 1 ? (
+          <article class="mt-10 rounded-2xl border border-paper-line bg-white p-7 sm:p-10">
+            <h3 class="font-poster text-2xl leading-[1.08] text-ink sm:text-3xl lg:text-[32px]">
+              {speaker.talks[0].title}
+            </h3>
+
+            {speaker.talks[0].description && (
+              <p class="mt-4 max-w-[64ch] text-base leading-[1.7] text-ink-secondary sm:text-[17px]">
+                {speaker.talks[0].description}
+              </p>
+            )}
+
+            {speaker.talks[0].takeaways && speaker.talks[0].takeaways.length > 0 && (
+              <div class="mt-7 border-t border-paper-line pt-6">
+                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                  Key takeaways
+                </p>
+                <ul class="mt-4 space-y-3">
+                  {speaker.talks[0].takeaways.map((point) => (
+                    <li class="flex items-start gap-3 text-sm leading-relaxed text-ink sm:text-[15px]">
+                      <span
+                        class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-light-dot"
+                        aria-hidden="true"
+                      ></span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-paper-line pt-6">
+              <button
+                type="button"
+                data-select-topic={speaker.talks[0].title}
+                class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-stage px-6 py-2.5 text-sm font-semibold text-on-stage transition-colors hover:bg-light hover:text-ink"
+              >
+                <span>Book this talk</span>
+                <MorphLucide name="ArrowRight" size={14} strokeWidth={2.2} />
+              </button>
+              <span class="text-xs font-medium text-ink-muted">{primaryFormats}</span>
+            </div>
+          </article>
+        ) : (
+          <div class="mt-10 rounded-2xl border border-paper-line bg-white p-6 text-sm text-ink-secondary sm:p-8 sm:text-base">
+            Custom keynote topics for {speaker.firstName} are tailored during booking.
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- Connected Sticky Curtain Bridge: Dark Stage Reel stays anchored while Reviews (or Booking) rises over it -->
+    <div id="speaker-reel-bridge" class="relative bg-stage">
+    <!-- 4. Stage Reel & Verified Channels (Now BELOW Speaking Topics) -->
+    <section
+      id="reel"
+      class="sticky top-16 z-10 bg-stage py-16 text-on-stage sm:py-20"
+      aria-labelledby="reel-heading"
+    >
+      <div data-reel-inner class="mx-auto max-w-7xl origin-top px-5 will-change-transform sm:px-8 lg:px-10">
+        <h2 id="reel-heading" class="sr-only">
+          Stage reel and verified channels for {speaker.name}
+        </h2>
+
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-stretch">
+          <!-- Left: Commanding Stage Reel -->
+          <div data-reel-video class="lg:col-span-7">
+            <div class="overflow-hidden rounded-2xl border border-white/12 bg-black">
+              {youtubeEmbedUrl ? (
+                <iframe
+                  src={youtubeEmbedUrl}
+                  title={`Speaking reel for ${speaker.name}`}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                  class="aspect-video w-full border-0 bg-black"
+                ></iframe>
+              ) : stagePoster ? (
+                <div class="relative aspect-video w-full overflow-hidden bg-black">
+                  <img
+                    src={stagePoster}
+                    alt={`${speaker.name} speaking preview`}
+                    width="1280"
+                    height="720"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover object-top opacity-75"
+                  />
+                  <div
+                    class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/15"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                    {speaker.reel ? (
+                      <a
+                        href={speaker.reel}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/25 bg-black/70 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-light hover:text-light"
+                      >
+                        <MorphLucide name="Play" size={16} strokeWidth={2.2} />
+                        <span>Watch {speaker.firstName}'s Speaker Reel</span>
+                        <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2} />
+                      </a>
+                    ) : (
+                      <>
+                        <p class="max-w-[34ch] text-xs font-semibold text-on-stage/90">
+                          Private stage footage available through SpeakUp Express
+                        </p>
+                        <a
+                          href="#book-speaker"
+                          class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-black/65 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-light hover:text-light"
+                        >
+                          <MorphLucide name="Play" size={15} strokeWidth={2} />
+                          <span>Request Private Reel</span>
+                        </a>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div class="relative aspect-video w-full overflow-hidden bg-stage-surface">
+                  {speaker.portrait && (
+                    <img
+                      src={speaker.portrait}
+                      alt=""
+                      width="800"
+                      height="1000"
+                      loading="lazy"
+                      decoding="async"
+                      aria-hidden="true"
+                      class="h-full w-full scale-110 object-cover object-top opacity-25 blur-2xl"
+                    />
+                  )}
+                  <div
+                    class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/55 to-black/45"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                    {speaker.portrait && (
+                      <img
+                        src={speaker.portrait}
+                        alt={`Portrait of ${speaker.name}`}
+                        width="80"
+                        height="80"
+                        loading="lazy"
+                        decoding="async"
+                        class="mb-4 h-20 w-20 rounded-full border border-white/20 object-cover object-top"
+                      />
+                    )}
+                    <p class="max-w-[34ch] text-xs font-semibold text-on-stage/90">
+                      Private stage footage available through SpeakUp Express
+                    </p>
+                    {speaker.reel ? (
+                      <a
+                        href={speaker.reel}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-black/65 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-light hover:text-light"
+                      >
+                        <MorphLucide name="Play" size={15} strokeWidth={2} />
+                        <span>Watch {speaker.firstName}'s Speaker Reel</span>
+                        <MorphLucide name="ArrowUpRight" size={14} strokeWidth={2} />
+                      </a>
+                    ) : (
+                      <a
+                        href="#book-speaker"
+                        class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-black/65 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-light hover:text-light"
+                      >
+                        <MorphLucide name="Play" size={15} strokeWidth={2} />
+                        <span>Request Private Reel</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <!-- Right: Editorial Pull Quote & Verified Public Channels -->
+          <aside data-reel-quote class="flex flex-col justify-between rounded-2xl border border-white/12 bg-stage-surface p-6 sm:p-7 lg:col-span-5">
+            <div>
+              <blockquote class="font-editorial text-xl leading-[1.38] text-white sm:text-2xl">
+                “{speaker.quotes?.[0]?.text ?? speaker.message ?? speaker.headline}”
+              </blockquote>
+              {speaker.quotes?.[0] && (
+                <p class="mt-4 text-xs font-medium text-on-stage-muted">
+                  <span class="font-semibold text-on-stage">{speaker.quotes[0].name}</span>
+                  {speaker.quotes[0].role && ` · ${speaker.quotes[0].role}`}
+                </p>
+              )}
+            </div>
+
+            <div class="mt-6 border-t border-white/10 pt-5">
+              {speaker.links && speaker.links.length > 0 && (
+                <div class="flex flex-wrap gap-2.5">
+                  {speaker.links.map((link) => {
+                    const isLinkedIn =
+                      link.label.toLowerCase().includes('linkedin') ||
+                      link.href.toLowerCase().includes('linkedin');
+                    return (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class:list={[
+                          'inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors duration-200',
+                          isLinkedIn
+                            ? 'bg-[#0A66C2] text-white hover:bg-[#004182]'
+                            : 'border border-white/15 bg-white/[0.04] text-on-stage hover:border-light/50 hover:text-light',
+                        ]}
+                      >
+                        {isLinkedIn ? (
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                          </svg>
+                        ) : (
+                          <MorphLucide name="Globe" size={14} strokeWidth={2} />
+                        )}
+                        <span>{link.label}</span>
+                        <MorphLucide name="ArrowUpRight" size={13} strokeWidth={2} />
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
+
+              <p class="mt-4 text-xs leading-relaxed text-on-stage-muted">
+                Represented by SpeakUp Express.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Reviews & Testimonials (Rising Paper Curtain over Sticky Stage Reel) -->
+    {hasReviews && (
+      <section
+        id="reviews"
+        data-reel-overtaker
+        class="relative z-20 rounded-t-[32px] bg-paper py-16 text-ink shadow-[0_-32px_90px_rgba(0,0,0,0.68)] sm:rounded-t-[44px] sm:py-20"
+        aria-labelledby="reviews-heading"
+      >
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <h2 id="reviews-heading" class="font-poster text-3xl leading-[1.04] text-ink sm:text-4xl">
+            What audiences &amp; organizers say.
+          </h2>
+
+          <div data-reviews-grid class="mt-8 grid gap-5 md:grid-cols-2">
+            {speaker.quotes!.map((quote) => (
+              <figure data-review-card class="flex flex-col justify-between rounded-2xl border border-paper-line bg-white p-6 sm:p-7">
+                <blockquote class="font-editorial text-xl leading-snug text-ink sm:text-2xl">
+                  “{quote.text}”
+                </blockquote>
+                <figcaption class="mt-4 border-t border-paper-line pt-3.5 text-sm text-ink-muted">
+                  <span class="font-semibold text-ink">{quote.name}</span>
+                  {quote.role && <span> · {quote.role}</span>}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- 6. Dedicated Booking Inquiry Form (Dark Stage; rises over sticky #reel when speaker has no #reviews) -->
+    <section
+      id="book-speaker"
+      data-reel-overtaker={!hasReviews ? '' : undefined}
+      class:list={[
+        'relative z-20 scroll-mt-16 bg-stage py-16 text-on-stage sm:py-20 lg:py-24',
+        !hasReviews && 'rounded-t-[32px] border-t border-white/12 shadow-[0_-32px_90px_rgba(0,0,0,0.75)] sm:rounded-t-[44px]',
+      ]}
+      aria-labelledby="booking-heading"
+    >
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+          <!-- Left: Pitch & Direct Alternative -->
+          <div class="lg:col-span-5">
+            <h2
+              id="booking-heading"
+              class="font-poster text-3xl leading-[1.02] text-white sm:text-4xl lg:text-5xl"
+            >
+              Book {speaker.name} for your event.
+            </h2>
+            <p class="mt-4 max-w-[46ch] text-base leading-relaxed text-on-stage-muted">
+              Share your event date, format, and budget range. The SpeakUp Express booking desk will confirm {speaker.firstName}’s availability, honorarium, and custom session options.
+            </p>
+
+            <ul class="mt-7 space-y-3 text-sm text-on-stage/90">
+              <li class="flex items-center gap-3">
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-light/20 text-light" aria-hidden="true">
+                  <MorphLucide name="Check" size={13} strokeWidth={2.4} />
+                </span>
+                <span>Direct representation through SpeakUp Express</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-light/20 text-light" aria-hidden="true">
+                  <MorphLucide name="Check" size={13} strokeWidth={2.4} />
+                </span>
+                <span>Custom keynote preparation for your audience</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-light/20 text-light" aria-hidden="true">
+                  <MorphLucide name="Check" size={13} strokeWidth={2.4} />
+                </span>
+                <span>Fast availability and fee confirmation</span>
+              </li>
+            </ul>
+
+            <div class="mt-8 rounded-2xl border border-white/12 bg-stage-surface p-5">
+              <p class="text-sm font-medium text-on-stage">
+                Prefer to speak with our booking desk directly?
+              </p>
+              <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <a
+                  href={organizerCalendlyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 text-sm font-semibold text-light transition-colors hover:text-light-core"
+                >
+                  <span>Schedule an Organizer Call</span>
+                  <MorphLucide name="ArrowUpRight" size={14} strokeWidth={2.2} />
+                </a>
+                {SITE.contact.phoneDisplay && SITE.contact.phoneHref && (
+                  <a
+                    href={SITE.contact.phoneHref}
+                    class="font-mono text-sm font-semibold text-on-stage-muted tabular-nums transition-colors hover:text-white"
+                  >
+                    {SITE.contact.phoneDisplay}
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Booking Inquiry Form -->
+          <div data-booking-form-card class="rounded-2xl border border-white/12 bg-stage-surface p-6 sm:p-8 lg:col-span-7">
+            <form
+              id="speaker-booking-form"
+              data-speaker-name={speaker.name}
+              data-calendly-url={organizerCalendlyUrl}
+              data-primary-email={SITE.contact.bookingRecipients[0]}
+              data-cc-emails={SITE.contact.bookingRecipients.slice(1).join(',')}
+              class="space-y-4"
+            >
+              <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="booking-name" class="block text-xs font-semibold text-on-stage/90">
+                    Full name <span class="text-light">*</span>
+                  </label>
+                  <input
+                    id="booking-name"
+                    name="name"
+                    type="text"
+                    required
+                    autocomplete="name"
+                    placeholder="Jordan Taylor"
+                    class="mt-1.5 min-h-11 w-full rounded-xl border border-white/15 bg-stage px-3.5 py-2.5 text-sm text-white placeholder:text-on-stage-muted/60 focus:border-light focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="booking-email" class="block text-xs font-semibold text-on-stage/90">
+                    Work email <span class="text-light">*</span>
+                  </label>
+                  <input
+                    id="booking-email"
+                    name="email"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    placeholder="jordan@company.com"
+                    class="mt-1.5 min-h-11 w-full rounded-xl border border-white/15 bg-stage px-3.5 py-2.5 text-sm text-white placeholder:text-on-stage-muted/60 focus:border-light focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="booking-org" class="block text-xs font-semibold text-on-stage/90">
+                    Organization or event name <span class="text-light">*</span>
+                  </label>
+                  <input
+                    id="booking-org"
+                    name="organization"
+                    type="text"
+                    required
+                    autocomplete="organization"
+                    placeholder="Annual Leadership Summit"
+                    class="mt-1.5 min-h-11 w-full rounded-xl border border-white/15 bg-stage px-3.5 py-2.5 text-sm text-white placeholder:text-on-stage-muted/60 focus:border-light focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="booking-phone" class="block text-xs font-semibold text-on-stage/90">
+                    Phone number
+                  </label>
+                  <input
+                    id="booking-phone"
+                    name="phone"
+                    type="tel"
+                    autocomplete="tel"
+                    placeholder="+1 (555) 000-0000"
+                    class="mt-1.5 min-h-11 w-full rounded-xl border border-white/15 bg-stage px-3.5 py-2.5 text-sm text-white placeholder:text-on-stage-muted/60 focus:border-light focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="booking-date" class="block text-xs font-semibold text-on-stage/90">
+                    Event date (or timeframe) <span class="text-light">*</span>
+                  </label>
+                  <input
+                    id="booking-date"
+                    name="eventDate"
+                    type="text"
+                    required
+                    placeholder="e.g. October 15, 2026 or Q4 2026"
+                    class="mt-1.5 min-h-11 w-full rounded-xl border border-white/15 bg-stage px-3.5 py-2.5 text-sm text-white placeholder:text-on-stage-muted/60 focus:border-light focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="booking-format" class="block text-xs font-semibold text-on-stage/90">
+                    Event format <span class="text-light">*</span>
+                  </label>
+                  <select
+                    id="booking-format"
+                    name="format"
+                    required
+                    class="mt-1.5 min-h-11 w-full rounded-xl border border-white/15 bg-stage px-3.5 py-2.5 text-sm text-white focus:border-light focus:outline-none"
+                  >
+                    <option value="">Select format</option>
+                    <option value="In-person Keynote">In-person Keynote</option>
+                    <option value="Virtual Keynote">Virtual Keynote</option>
+                    <option value="Hybrid Event">Hybrid Event</option>
+                    <option value="Executive Panel / Fireside Chat">Executive Panel / Fireside Chat</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Podcast Guest">Podcast Guest</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="booking-location" class="block text-xs font-semibold text-on-stage/90">
+                    Event location
+                  </label>
+                  <input
+                    id="booking-location"
+                    name="location"
+                    type="text"
+                    placeholder="City, State or Virtual"
+                    class="mt-1.5 min-h-11 w-full rounded-xl border border-white/15 bg-stage px-3.5 py-2.5 text-sm text-white placeholder:text-on-stage-muted/60 focus:border-light focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="booking-budget" class="block text-xs font-semibold text-on-stage/90">
+                    Estimated speaking budget <span class="text-light">*</span>
+                  </label>
+                  <select
+                    id="booking-budget"
+                    name="budget"
+                    required
+                    class="mt-1.5 min-h-11 w-full rounded-xl border border-white/15 bg-stage px-3.5 py-2.5 text-sm text-white focus:border-light focus:outline-none"
+                  >
+                    <option value="">Select budget range</option>
+                    <option value="Under $5,000">Under $5,000</option>
+                    <option value="$5,000 to $10,000">$5,000 to $10,000</option>
+                    <option value="$10,000 to $20,000">$10,000 to $20,000</option>
+                    <option value="$20,000 to $35,000">$20,000 to $35,000</option>
+                    <option value="$35,000+">$35,000+</option>
+                    <option value="To be determined">To be determined</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="booking-audience" class="block text-xs font-semibold text-on-stage/90">
+                  Expected audience size
+                </label>
+                <select
+                  id="booking-audience"
+                  name="audienceSize"
+                  class="mt-1.5 min-h-11 w-full rounded-xl border border-white/15 bg-stage px-3.5 py-2.5 text-sm text-white focus:border-light focus:outline-none"
+                >
+                  <option value="">Select audience size</option>
+                  <option value="Under 50">Under 50</option>
+                  <option value="50 to 200">50 to 200</option>
+                  <option value="200 to 500">200 to 500</option>
+                  <option value="500 to 1,000">500 to 1,000</option>
+                  <option value="1,000+">1,000+</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="booking-details" class="block text-xs font-semibold text-on-stage/90">
+                  Topic of interest &amp; event details
+                </label>
+                <textarea
+                  id="booking-details"
+                  name="details"
+                  rows="3"
+                  placeholder={`Share the topic you have in mind, audience profile, or goals for ${speaker.firstName}'s session.`}
+                  class="mt-1.5 w-full rounded-xl border border-white/15 bg-stage px-3.5 py-2.5 text-sm text-white placeholder:text-on-stage-muted/60 focus:border-light focus:outline-none"
+                ></textarea>
+              </div>
+
+              <p id="booking-form-status" role="alert" aria-live="polite" hidden class="text-xs font-medium text-light"></p>
+
+              <button
+                id="booking-submit-btn"
+                type="submit"
+                class="mt-2 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-light px-6 py-3 text-sm font-bold text-ink transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-light-core disabled:cursor-wait disabled:opacity-70"
+              >
+                <span id="booking-submit-label">Request Availability &amp; Fee for {speaker.firstName}</span>
+                <MorphLucide name="ArrowRight" size={16} strokeWidth={2.2} />
+              </button>
+            </form>
+
+            <!-- Confirmation State (shown after submit) -->
+            <div id="booking-form-confirmation" hidden class="space-y-5">
+              <div>
+                <h3 id="booking-confirmation-heading" class="font-poster text-2xl text-white">
+                  Inquiry sent for {speaker.firstName}.
+                </h3>
+                <p id="booking-confirmation-copy" class="mt-2 text-sm leading-relaxed text-on-stage-muted">
+                  Your event details have been sent to our booking team. You can also book a quick call below or copy the summary for your records.
+                </p>
+              </div>
+
+              <pre
+                id="booking-brief-summary"
+                class="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-xl border border-white/12 bg-stage p-4 font-mono text-xs leading-relaxed text-on-stage/90"
+              ></pre>
+
+              <div class="flex flex-wrap gap-3">
+                <a
+                  id="booking-calendly-link"
+                  href={organizerCalendlyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-11 items-center gap-2 rounded-full bg-light px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-light-core"
+                >
+                  <span>Open Calendly with Your Brief</span>
+                  <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2.2} />
+                </a>
+
+                <a
+                  id="booking-mailto-link"
+                  hidden
+                  href={`mailto:${SITE.contact.bookingRecipients[0]}?cc=${SITE.contact.bookingRecipients.slice(1).join(',')}`}
+                  class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/22 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-light hover:text-light"
+                >
+                  <span>Open in Email Client</span>
+                  <MorphLucide name="Mail" size={15} strokeWidth={2} />
+                </a>
+
+                <button
+                  id="booking-copy-btn"
+                  type="button"
+                  class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/22 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-light hover:text-light"
+                >
+                  <span id="booking-copy-label">Copy Brief Summary</span>
+                </button>
+              </div>
+
+              <button
+                id="booking-edit-btn"
+                type="button"
+                class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-on-stage-muted underline underline-offset-4 transition-colors hover:text-white"
+              >
+                <MorphLucide name="ArrowLeft" size={13} strokeWidth={2} />
+                <span>Send another inquiry</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Internal Linking Bar -->
+        <nav
+          aria-label="Related speaker pages"
+          class="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm font-semibold"
+        >
+          <a
+            href="/speakers"
+            class="inline-flex items-center gap-1.5 text-on-stage-muted transition-colors hover:text-light"
+          >
+            <MorphLucide name="ArrowLeft" size={15} strokeWidth={2} />
+            <span>Browse all speakers</span>
+          </a>
+          <a
+            href="/for-organizers"
+            class="inline-flex items-center gap-1.5 text-on-stage transition-colors hover:text-light"
+          >
+            <span>For Event Organizers</span>
+            <MorphLucide name="ArrowRight" size={15} strokeWidth={2} />
+          </a>
+        </nav>
+      </div>
+    </section>
+    </div>
+
+    <!-- 7. Seamless Black -> Footer Amber (#F5A623) Radial Scroll Transition -->
+    <section id="speaker-cta-track" class="relative h-[180svh] w-full bg-stage" aria-labelledby="closing-cta-heading">
+      <div class="sticky top-0 flex h-svh w-full items-center justify-center overflow-hidden">
+        <!-- Phase 1: White Statement on Black Stage -->
+        <div id="speaker-cta-phase-1" class="relative z-10 mx-auto max-w-4xl px-6 text-center text-on-stage">
+          <p class="font-poster text-[clamp(2.25rem,6vw,4.75rem)] leading-[1.02] text-on-stage">
+            The right voice changes the room before the applause even starts.
+          </p>
+        </div>
+
+        <!-- Phase 2: Progressive Radial Footer Amber Expansion -->
+        <div
+          id="speaker-cta-radial"
+          class="absolute inset-0 z-20 flex items-center justify-center bg-[#F5A623] text-ink"
+          style="clip-path: circle(0% at 50% 50%);"
+        >
+          <div id="speaker-cta-phase-2" class="pointer-events-none mx-auto max-w-3xl px-6 text-center opacity-0">
+            <h2 id="closing-cta-heading" class="font-poster text-[clamp(2.5rem,6.5vw,5rem)] leading-[1.0] text-ink">
+              Bring {speaker.firstName} to your room.
+            </h2>
+            <p class="mx-auto mt-5 max-w-[46ch] text-base leading-relaxed text-ink/80 sm:text-lg">
+              Share your audience, date, location, and format. Our team will confirm fit, availability, and booking details directly with you.
+            </p>
+            <div class="mt-9 flex flex-wrap items-center justify-center gap-5">
+              <a
+                href="#book-speaker"
+                class="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-stage px-7 py-3 text-sm font-semibold text-on-stage transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-stage-elevated"
+              >
+                <MorphLucide name="CalendarCheck" size={16} strokeWidth={2.2} />
+                <span>Request booking information</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer calendlyUrl={speakerCalendlyUrl} organizerCalendlyUrl={organizerCalendlyUrl} hideCta={true} />
+
+  <script>
+    import { gsap, initMotion, MOTION } from '../../lib/motion';
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mainEl = document.getElementById('main-content');
+
+    // Profile GSAP choreography (preserving existing radial CTA animation in Section 7 untouched)
+    if (mainEl) {
+      initMotion(({ isDesktop, reduceMotion }) => {
+        if (reduceMotion) return;
+
+        // 1. LCP-safe portrait de-zoom + topic pill stamp on load
+        const portraitImg = mainEl.querySelector<HTMLImageElement>('[data-profile-portrait] img');
+        const topicPills = gsap.utils.toArray<HTMLElement>('[data-profile-topics] li', mainEl);
+        if (portraitImg) {
+          gsap.fromTo(
+            portraitImg,
+            { scale: 1.08 },
+            { scale: 1, duration: 1.05, ease: 'power2.out', clearProps: 'transform' }
+          );
+        }
+        if (topicPills.length) {
+          gsap.from(topicPills, {
+            scale: 0.85,
+            y: 8,
+            duration: 0.45,
+            stagger: 0.04,
+            delay: 0.12,
+            ease: 'power2.out',
+            clearProps: 'transform',
+          });
+        }
+
+        // 2. Connected 60/40 Editorial Grid: scrubbed split-clamp assembly on desktop, vertical curtain on mobile
+        const overviewGrid = mainEl.querySelector<HTMLElement>('[data-overview-grid]');
+        const overviewLeft = mainEl.querySelector<HTMLElement>('[data-overview-left]');
+        const overviewRight = mainEl.querySelector<HTMLElement>('[data-overview-right]');
+
+        if (overviewGrid && overviewLeft && overviewRight) {
+          if (isDesktop) {
+            const ovTl = gsap.timeline({
+              scrollTrigger: {
+                trigger: overviewGrid,
+                start: 'top 84%',
+                end: 'top 28%',
+                scrub: 0.55,
+                invalidateOnRefresh: true,
+                onLeave: () => gsap.set([overviewLeft, overviewRight], { clearProps: 'transform,willChange' }),
+              },
+            });
+            ovTl
+              .fromTo(overviewLeft, { x: -64 }, { x: 0, ease: MOTION.ease.scrub }, 0)
+              .fromTo(overviewRight, { x: 64 }, { x: 0, ease: MOTION.ease.scrub }, 0);
+          } else {
+            gsap.fromTo(
+              overviewGrid,
+              { clipPath: 'inset(12% 0% 0% 0% round 16px)', y: 20 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                y: 0,
+                ease: MOTION.ease.scrub,
+                scrollTrigger: {
+                  trigger: overviewGrid,
+                  start: 'top 84%',
+                  end: 'top 38%',
+                  scrub: 0.45,
+                  onLeave: () => gsap.set(overviewGrid, { clearProps: 'clipPath,transform,willChange' }),
+                },
+              }
+            );
+          }
+        }
+
+        // 3. Signature Talks: heading unmask + left tab rail + right keynote stage
+        const topicsSection = document.getElementById('topics');
+        if (topicsSection) {
+          const topicsHeading = topicsSection.querySelector<HTMLElement>('#topics-heading');
+          const tabBtns = gsap.utils.toArray<HTMLElement>('[data-talk-tab]', topicsSection);
+          const talkStage = topicsSection.querySelector<HTMLElement>('[data-talk-stage]');
+
+          if (topicsHeading) {
+            gsap.fromTo(
+              topicsHeading,
+              { clipPath: 'inset(0% 0% 100% 0%)', y: 18 },
+              {
+                clipPath: 'inset(0% 0% 0% 0%)',
+                y: 0,
+                duration: 0.7,
+                ease: MOTION.ease.reveal,
+                clearProps: 'clipPath,transform,willChange',
+                scrollTrigger: {
+                  trigger: topicsSection,
+                  start: 'top 72%',
+                  once: true,
+                },
+              }
+            );
+          }
+
+          if (tabBtns.length) {
+            gsap.from(tabBtns, {
+              x: isDesktop ? -26 : 0,
+              y: isDesktop ? 0 : 14,
+              autoAlpha: 0,
+              duration: 0.56,
+              stagger: 0.065,
+              ease: MOTION.ease.reveal,
+              clearProps: 'transform,opacity,visibility',
+              scrollTrigger: {
+                trigger: tabBtns[0],
+                start: 'top 72%',
+                once: true,
+              },
+            });
+          }
+
+          if (talkStage) {
+            gsap.fromTo(
+              talkStage,
+              { clipPath: 'inset(0% 0% 100% 0% round 16px)', y: 18 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                y: 0,
+                duration: 0.75,
+                ease: MOTION.ease.reveal,
+                clearProps: 'clipPath,transform,willChange',
+                scrollTrigger: {
+                  trigger: talkStage,
+                  start: 'top 72%',
+                  once: true,
+                },
+              }
+            );
+          }
+        }
+
+        // 4. Stage Reel: scrubbed widescreen iris on video + quote glide + Sticky Curtain takeover by #reviews/#book-speaker
+        const reelSection = document.getElementById('reel');
+        const reelInner = mainEl.querySelector<HTMLElement>('[data-reel-inner]');
+        const reelVideo = mainEl.querySelector<HTMLElement>('[data-reel-video]');
+        const reelQuote = mainEl.querySelector<HTMLElement>('[data-reel-quote]');
+        const reelOvertaker = mainEl.querySelector<HTMLElement>('[data-reel-overtaker]');
+
+        if (reelSection && reelVideo) {
+          gsap.fromTo(
+            reelVideo,
+            { clipPath: 'inset(8% 5% 8% 5% round 16px)', scale: 0.95 },
+            {
+              clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              scale: 1,
+              ease: MOTION.ease.scrub,
+              scrollTrigger: {
+                trigger: reelSection,
+                start: 'top 84%',
+                end: 'top 34%',
+                scrub: 0.45,
+                onLeave: () => gsap.set(reelVideo, { clearProps: 'clipPath,transform,willChange' }),
+              },
+            }
+          );
+        }
+
+        if (reelSection && reelQuote) {
+          gsap.fromTo(
+            reelQuote,
+            { x: isDesktop ? 42 : 0, y: isDesktop ? 0 : 20, clipPath: 'inset(0% 0% 100% 0% round 16px)' },
+            {
+              x: 0,
+              y: 0,
+              clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              duration: 0.78,
+              ease: MOTION.ease.reveal,
+              clearProps: 'clipPath,transform,willChange',
+              scrollTrigger: {
+                trigger: reelSection,
+                start: 'top 68%',
+                once: true,
+              },
+            }
+          );
+        }
+
+        if (reelInner && reelOvertaker) {
+          gsap.to(reelInner, {
+            y: isDesktop ? -26 : -14,
+            scale: isDesktop ? 0.91 : 0.95,
+            opacity: 0.22,
+            ease: MOTION.ease.scrub,
+            scrollTrigger: {
+              trigger: reelOvertaker,
+              start: 'top 95%',
+              end: 'top 14%',
+              scrub: 0.35,
+              invalidateOnRefresh: true,
+            },
+          });
+        }
+
+        // 5. Reviews (when present): scrubbed opposing cards locking in
+        const reviewsGrid = mainEl.querySelector<HTMLElement>('[data-reviews-grid]');
+        const reviewCards = gsap.utils.toArray<HTMLElement>('[data-review-card]', mainEl);
+        if (reviewsGrid && reviewCards.length >= 2 && isDesktop) {
+          const revTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: reviewsGrid,
+              start: 'top 84%',
+              end: 'top 34%',
+              scrub: 0.5,
+              onLeave: () => gsap.set(reviewCards, { clearProps: 'transform,willChange' }),
+            },
+          });
+          revTl
+            .fromTo(reviewCards[0], { x: -46, rotation: -1 }, { x: 0, rotation: 0, ease: MOTION.ease.scrub }, 0)
+            .fromTo(reviewCards[1], { x: 46, rotation: 1 }, { x: 0, rotation: 0, ease: MOTION.ease.scrub }, 0);
+        }
+
+        // 6. Booking form: checkmarks stamp + form panel unmask
+        const bookSection = document.getElementById('book-speaker');
+        const bookingFormCard = mainEl.querySelector<HTMLElement>('[data-booking-form-card]');
+        if (bookSection) {
+          const checkDots = gsap.utils.toArray<HTMLElement>('#book-speaker ul li > span', bookSection);
+          if (checkDots.length) {
+            gsap.from(checkDots, {
+              scale: 0,
+              rotation: -20,
+              duration: 0.45,
+              stagger: 0.1,
+              ease: 'back.out(1.8)',
+              clearProps: 'transform',
+              scrollTrigger: {
+                trigger: bookSection,
+                start: 'top 68%',
+                once: true,
+              },
+            });
+          }
+
+          if (bookingFormCard) {
+            gsap.fromTo(
+              bookingFormCard,
+              { clipPath: 'inset(0% 0% 100% 0% round 16px)', y: 24 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                y: 0,
+                duration: 0.8,
+                ease: MOTION.ease.reveal,
+                clearProps: 'clipPath,transform,willChange',
+                scrollTrigger: {
+                  trigger: bookingFormCard,
+                  start: 'top 72%',
+                  once: true,
+                },
+              }
+            );
+          }
+        }
+      }, mainEl);
+    }
+
+    // Master-detail tab switcher for Signature talks with smooth GSAP reveal
+    const talkTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-talk-tab]'));
+    const talkPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-talk-panel]'));
+
+    talkTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const idx = tab.dataset.talkTab;
+
+        talkTabs.forEach((t) => {
+          const active = t.dataset.talkTab === idx;
+          t.setAttribute('aria-selected', String(active));
+          t.dataset.active = String(active);
+          t.classList.toggle('bg-stage', active);
+          t.classList.toggle('text-on-stage', active);
+          t.classList.toggle('bg-white', !active);
+          t.classList.toggle('text-ink', !active);
+          t.classList.toggle('hover:bg-paper-subtle', !active);
+
+          const dot = t.querySelector<HTMLElement>('[data-talk-dot]');
+          dot?.classList.toggle('bg-light', active);
+          dot?.classList.toggle('bg-paper-line', !active);
+
+          const arrow = t.querySelector<HTMLElement>('[data-talk-arrow]');
+          arrow?.classList.toggle('text-light', active);
+          arrow?.classList.toggle('text-ink-muted/60', !active);
+        });
+
+        talkPanels.forEach((panel) => {
+          const isMatch = panel.dataset.talkPanel === idx;
+          panel.hidden = !isMatch;
+          if (isMatch && !prefersReducedMotion) {
+            gsap.fromTo(
+              panel,
+              { autoAlpha: 0, y: 12 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.36,
+                ease: MOTION.ease.reveal,
+                clearProps: 'transform,opacity,visibility',
+              }
+            );
+          }
+        });
+      });
+    });
+
+    // Pre-fill topic field when clicking "Book this talk"
+    const topicButtons = document.querySelectorAll<HTMLButtonElement>('[data-select-topic]');
+    const detailsField = document.getElementById('booking-details') as HTMLTextAreaElement | null;
+    const bookingSection = document.getElementById('book-speaker');
+
+    topicButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const topic = btn.dataset.selectTopic ?? '';
+        if (detailsField && topic) {
+          const line = `Interested in topic: ${topic}`;
+          detailsField.value = detailsField.value.trim()
+            ? `${line}\n${detailsField.value.trim()}`
+            : line;
+        }
+        bookingSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.setTimeout(() => detailsField?.focus({ preventScroll: true }), 450);
+      });
+    });
+
+    // Booking inquiry form (sends real email via FormSubmit AJAX + pre-fills Calendly)
+    const form = document.getElementById('speaker-booking-form') as HTMLFormElement | null;
+    const confirmation = document.getElementById('booking-form-confirmation');
+    const confirmHeading = document.getElementById('booking-confirmation-heading');
+    const confirmCopy = document.getElementById('booking-confirmation-copy');
+    const statusEl = document.getElementById('booking-form-status');
+    const submitBtn = document.getElementById('booking-submit-btn') as HTMLButtonElement | null;
+    const submitLabel = document.getElementById('booking-submit-label');
+    const summaryEl = document.getElementById('booking-brief-summary');
+    const calendlyLink = document.getElementById('booking-calendly-link') as HTMLAnchorElement | null;
+    const mailtoLink = document.getElementById('booking-mailto-link') as HTMLAnchorElement | null;
+    const copyBtn = document.getElementById('booking-copy-btn');
+    const copyLabel = document.getElementById('booking-copy-label');
+    const editBtn = document.getElementById('booking-edit-btn');
+
+    let lastBriefText = '';
+    const defaultSubmitText = submitLabel?.textContent ?? 'Request Availability & Fee';
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const data = new FormData(form);
+      const speakerName = form.dataset.speakerName ?? 'Speaker';
+      const firstName = speakerName.split(' ')[0] ?? 'the speaker';
+      const baseCalendly = form.dataset.calendlyUrl ?? '';
+      const primaryEmail = form.dataset.primaryEmail ?? '';
+      const ccEmails = form.dataset.ccEmails ?? '';
+
+      const val = (key: string) => String(data.get(key) ?? '').trim();
+
+      const lines = [
+        `Speaker: ${speakerName}`,
+        `Name: ${val('name')}`,
+        `Work Email: ${val('email')}`,
+        `Organization / Event: ${val('organization')}`,
+        val('phone') ? `Phone: ${val('phone')}` : '',
+        `Event Date / Timeframe: ${val('eventDate')}`,
+        `Format: ${val('format')}`,
+        val('location') ? `Location: ${val('location')}` : '',
+        `Estimated Budget: ${val('budget')}`,
+        val('audienceSize') ? `Expected Audience: ${val('audienceSize')}` : '',
+        val('details') ? `Topic & Details:\n${val('details')}` : '',
+      ].filter(Boolean);
+
+      lastBriefText = lines.join('\n');
+      if (summaryEl) summaryEl.textContent = lastBriefText;
+
+      if (calendlyLink && baseCalendly) {
+        const url = new URL(baseCalendly);
+        if (val('name')) url.searchParams.set('name', val('name'));
+        if (val('email')) url.searchParams.set('email', val('email'));
+        url.searchParams.set('a1', lastBriefText.slice(0, 900));
+        calendlyLink.href = url.toString();
+      }
+
+      if (mailtoLink && primaryEmail) {
+        const subject = encodeURIComponent(`Booking Inquiry: ${speakerName} (${val('organization')})`);
+        const body = encodeURIComponent(lastBriefText);
+        const ccParam = ccEmails ? `cc=${encodeURIComponent(ccEmails)}&` : '';
+        mailtoLink.href = `mailto:${primaryEmail}?${ccParam}subject=${subject}&body=${body}`;
+      }
+
+      if (statusEl) {
+        statusEl.hidden = true;
+        statusEl.textContent = '';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Sending inquiry...';
+
+      let sentOk = false;
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(primaryEmail)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            Speaker: speakerName,
+            Name: val('name'),
+            'Work Email': val('email'),
+            'Organization / Event': val('organization'),
+            Phone: val('phone') || 'Not provided',
+            'Event Date': val('eventDate'),
+            Format: val('format'),
+            Location: val('location') || 'Not provided',
+            'Estimated Budget': val('budget'),
+            'Expected Audience': val('audienceSize') || 'Not provided',
+            'Topic & Details': val('details') || 'Not provided',
+            _cc: ccEmails,
+            _replyto: val('email'),
+            _subject: `Booking Inquiry: ${speakerName} (${val('organization')})`,
+            _template: 'table',
+            _captcha: 'false',
+            _honey: val('_honey'),
+          }),
+        });
+        sentOk = res.ok;
+      } catch {
+        sentOk = false;
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = defaultSubmitText;
+      }
+
+      if (sentOk) {
+        if (confirmHeading) confirmHeading.textContent = `Inquiry sent for ${firstName}.`;
+        if (confirmCopy) {
+          confirmCopy.textContent =
+            'Your event details have been sent to our booking team. You can also book a quick call below or copy the summary for your records.';
+        }
+        if (mailtoLink) mailtoLink.hidden = true;
+      } else {
+        if (confirmHeading) confirmHeading.textContent = `Your request for ${firstName} is ready to send.`;
+        if (confirmCopy) {
+          confirmCopy.textContent =
+            'We could not send automatically from this browser. Use the email button or Calendly link below to send your brief right away.';
+        }
+        if (mailtoLink) mailtoLink.hidden = false;
+      }
+
+      form.hidden = true;
+      if (confirmation) confirmation.hidden = false;
+      confirmation?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    editBtn?.addEventListener('click', () => {
+      if (confirmation) confirmation.hidden = true;
+      if (form) form.hidden = false;
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      if (!lastBriefText) return;
+      try {
+        await navigator.clipboard.writeText(lastBriefText);
+        if (copyLabel) {
+          copyLabel.textContent = 'Copied!';
+          window.setTimeout(() => {
+            copyLabel.textContent = 'Copy Brief Summary';
+          }, 2200);
+        }
+      } catch {
+        if (copyLabel) copyLabel.textContent = 'Select text above to copy';
+      }
+    });
+
+    // Final radial scroll animation (preserved intact)
+    const track = document.getElementById('speaker-cta-track');
+    const radial = document.getElementById('speaker-cta-radial');
+    const phase1 = document.getElementById('speaker-cta-phase-1');
+    const phase2 = document.getElementById('speaker-cta-phase-2');
+
+    if (track && radial && phase1 && phase2) {
+      if (prefersReducedMotion) {
+        radial.style.clipPath = 'circle(150% at 50% 50%)';
+        phase1.style.opacity = '0';
+        phase2.style.opacity = '1';
+        phase2.style.pointerEvents = 'auto';
+      } else {
+        const syncPointerEvents = (progress: number) => {
+          phase2.style.pointerEvents = progress >= 0.42 ? 'auto' : 'none';
+        };
+
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: track,
+            start: 'top 55%',
+            end: 'bottom bottom',
+            scrub: 0.35,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => syncPointerEvents(self.progress),
+            onRefresh: (self) => syncPointerEvents(self.progress),
+          },
+        });
+
+        tl.to(phase1, { y: -20, opacity: 0, duration: 0.25, ease: 'power1.out' }, 0.0)
+          .fromTo(
+            radial,
+            { clipPath: 'circle(0% at 50% 50%)' },
+            { clipPath: 'circle(150% at 50% 50%)', duration: 0.48, ease: 'power2.inOut' },
+            0.04
+          )
+          .fromTo(
+            phase2,
+            { y: 20, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.22, ease: 'power2.out' },
+            0.34
+          )
+          .to({}, { duration: 0.44 }, 0.56);
+      }
+    }
+  </script>
+</BaseLayout>

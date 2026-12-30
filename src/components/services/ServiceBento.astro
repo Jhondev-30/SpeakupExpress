@@ -1,0 +1,883 @@
+---
+import CtaButton from '../CtaButton.astro';
+import MorphLucide from '../MorphLucide.astro';
+import { SITE } from '../../data/site';
+import type { ServiceDetail } from '../../data/services';
+import type { LucideIconName } from '../../lib/icons';
+
+interface Props {
+  service: ServiceDetail;
+  otherServices: ServiceDetail[];
+  calendlyUrl?: string;
+}
+
+const {
+  service,
+  otherServices,
+  calendlyUrl = SITE.calendly.speaker,
+} = Astro.props;
+const { bento, deliverables, plans } = service;
+
+const serviceIconMap: Record<string, { icon: LucideIconName; hoverIcon: LucideIconName }> = {
+  'keynote-coaching': { icon: 'Mic', hoverIcon: 'Radio' },
+  'speaker-media-kit': { icon: 'FileText', hoverIcon: 'Sparkles' },
+  'speaker-websites': { icon: 'Layout', hoverIcon: 'Globe' },
+  'speaker-booking': { icon: 'Calendar', hoverIcon: 'CalendarCheck' },
+  'speaker-sales-funnel': { icon: 'TrendingUp', hoverIcon: 'SlidersHorizontal' },
+  'linkedin-content-growth': { icon: 'Clapperboard', hoverIcon: 'Share2' },
+};
+---
+
+<section
+  id="service-bento"
+  aria-labelledby="service-bento-heading"
+  class="relative z-10 bg-paper text-ink"
+>
+  <!-- Smooth Seamless Fade 1: Pure Black (#0B0B0D) → Light Paper (#FAFAF7) -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none h-24 w-full sm:h-32 lg:h-36"
+    style="background: linear-gradient(180deg, #0B0B0D 0%, #171618 22%, #474440 48%, #B8B3AA 74%, #ECEAE2 90%, #FAFAF7 100%);"
+  ></div>
+
+  <!-- Band 1: Single Primary Heading + Full-Width Centered Deliverables Showcase -->
+  <div class="mx-auto max-w-7xl px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-14 lg:px-10 lg:pb-20 lg:pt-16">
+    <header class="mx-auto max-w-3xl text-center">
+      <h2
+        id="service-bento-heading"
+        class="font-poster text-3xl leading-[1.06] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[44px]"
+      >
+        {bento.deliverablesHeading}
+      </h2>
+    </header>
+
+    <!-- Full-Width Centered Deliverables Showcase with Representative MorphIcons & Short Descriptions -->
+    <article data-bento-deliverables class="mt-12 rounded-2xl border border-paper-line bg-white p-7 sm:p-9 lg:p-10">
+      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {deliverables.map((item) => (
+          <li data-bento-deliverable class="group flex flex-col items-center rounded-xl p-5 text-center transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-paper/60 hover:shadow-[0_0_34px_rgba(17,17,20,0.09)]">
+            <span data-bento-deliv-icon class="flex h-11 w-11 items-center justify-center rounded-xl bg-light text-ink transition-colors duration-200 group-hover:bg-light/25 group-hover:text-light-text">
+              <MorphLucide
+                name={item.icon}
+                hoverName={item.hoverIcon}
+                size={19}
+                strokeWidth={2}
+              />
+            </span>
+            <h3 class="mt-4 font-display text-base font-semibold leading-snug text-ink sm:text-[17px]">
+              {item.heading}
+            </h3>
+            <p class="mt-1.5 max-w-[29ch] text-sm leading-relaxed text-ink-secondary">
+              {item.detail}
+            </p>
+          </li>
+        ))}
+      </ul>
+
+      <!-- Closing Editorial Statement for the Deliverables Section -->
+      <p class="mx-auto mt-10 max-w-2xl border-t border-paper-line pt-7 text-center text-sm leading-relaxed text-ink-secondary sm:text-base">
+        {bento.intro}
+      </p>
+    </article>
+
+    <!-- Tailored Deliverables Call-to-Action Band -->
+    <div data-bento-cta-band class="mt-8 flex flex-col gap-6 rounded-2xl border border-paper-line bg-paper-subtle px-7 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-8">
+      <div class="max-w-xl">
+        <p class="font-poster text-lg leading-snug text-ink sm:text-xl">
+          {bento.deliverablesCta?.heading ?? 'Questions about what is included or need a custom scope?'}
+        </p>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+          {bento.deliverablesCta?.subtext ?? 'Book a quick call to review plan details or tailor deliverables to your goals.'}
+        </p>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap items-center gap-4">
+        <CtaButton
+          href={calendlyUrl}
+          label="Book a Strategy Call"
+          variant="primary"
+          surface="light"
+          icon="ArrowUpRight"
+          hoverIcon="CalendarCheck"
+        />
+        <a
+          href="/pricing"
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors hover:text-light-text"
+        >
+          <span>Compare plans</span>
+          <MorphLucide name="ArrowRight" size={14} strokeWidth={2.2} />
+        </a>
+      </div>
+    </div>
+
+    {service.example?.image && (
+      <article data-bento-example class="mt-10 grid gap-8 overflow-hidden rounded-2xl border border-paper-line bg-white p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div data-bento-example-media class="lg:col-span-5">
+          <div class="flex justify-center overflow-hidden rounded-xl border border-paper-line bg-paper-subtle p-3 sm:p-4">
+            <a
+              href={service.example.image}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open full-size ${service.example.label}`}
+              class="block"
+            >
+              <img
+                src={service.example.image}
+                alt={service.example.imageAlt ?? service.example.label}
+                width={service.example.imageWidth ?? 935}
+                height={service.example.imageHeight ?? 1210}
+                loading="lazy"
+                decoding="async"
+                class="mx-auto max-h-[460px] w-auto rounded-lg shadow-[0_14px_34px_rgba(11,11,13,0.12)] transition-transform duration-300 hover:scale-[1.01]"
+              />
+            </a>
+          </div>
+        </div>
+
+        <div data-bento-example-copy class="lg:col-span-7">
+          <h3 class="font-poster text-2xl text-ink sm:text-3xl">
+            {service.example.client}
+          </h3>
+          {service.example.role && (
+            <p class="mt-1 text-sm font-medium text-ink-muted">
+              {service.example.role}
+            </p>
+          )}
+          <p class="mt-4 max-w-[54ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
+            {service.example.summary}
+          </p>
+
+          {service.example.highlights && service.example.highlights.length > 0 && (
+            <ul class="mt-5 divide-y divide-paper-line border-y border-paper-line">
+              {service.example.highlights.map((point) => (
+                <li class="flex items-start gap-3 py-3 text-sm text-ink-secondary">
+                  <MorphLucide name="Check" size={16} strokeWidth={2.2} class="mt-0.5 shrink-0 text-light-text" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div class="mt-6 flex flex-wrap items-center gap-4">
+            <a
+              href={service.example.image}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center gap-2 rounded-full bg-stage px-6 py-2.5 text-sm font-semibold text-on-stage transition-[transform,background-color,color] duration-200 hover:-translate-y-0.5 hover:bg-light hover:text-ink"
+            >
+              <span>Open full-size example</span>
+              <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2.2} />
+            </a>
+            <a
+              href={service.example.href}
+              class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors hover:text-light-text"
+            >
+              <span>View client profile</span>
+              <MorphLucide name="ArrowRight" size={14} strokeWidth={2.2} />
+            </a>
+          </div>
+        </div>
+      </article>
+    )}
+  </div>
+
+  <!-- Band 2: Full-Bleed SpeakUp Amber Section with Seamless Paper→Amber & Amber→Black Fades -->
+  <div
+    class="relative overflow-hidden pb-36 pt-32 text-ink sm:pb-44 sm:pt-40 lg:pb-48 lg:pt-44"
+    style="background: radial-gradient(85% 58% at 50% 45%, #FBB657 0%, #F7A541 60%, #EB9427 100%);"
+  >
+    <!-- Smooth Seamless Fade 2: Light Paper (#FAFAF7) → SpeakUp Amber -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 top-0 z-0 h-28 sm:h-36 lg:h-40"
+      style="background: linear-gradient(180deg, #FAFAF7 0%, rgba(250, 250, 247, 0.84) 26%, rgba(250, 250, 247, 0.34) 62%, rgba(250, 250, 247, 0) 100%);"
+    ></div>
+
+    <!-- Smooth Seamless Fade 3: SpeakUp Amber → Pure Black (#0B0B0D) -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-28 sm:h-36 lg:h-44"
+      style="background: linear-gradient(180deg, rgba(11, 11, 13, 0) 0%, rgba(11, 11, 13, 0.28) 38%, rgba(11, 11, 13, 0.78) 76%, #0B0B0D 100%);"
+    ></div>
+
+    <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <div data-bento-amber-grid class="grid gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-7">
+        <!-- Cell 1 (6 cols): Living Glassmorphic Card with Sine-Wave Step Timeline -->
+        <article
+          data-bento-spotlight
+          data-bento-process-card
+          class="bento-glass-card group/card relative flex flex-col justify-between overflow-hidden rounded-[26px] p-7 text-on-stage sm:p-9 lg:col-span-6"
+        >
+          <div class="relative z-10">
+            <div class="border-b border-white/10 pb-6">
+              <h2 class="font-poster text-2xl leading-[1.12] tracking-[-0.02em] text-on-stage sm:text-[28px]">
+                {bento.processHeading}
+              </h2>
+            </div>
+
+            <ol class="mt-7">
+              {bento.process.map((step, index) => {
+                const stepNumber = String(index + 1).padStart(2, '0');
+                const isLast = index === bento.process.length - 1;
+                const wavePath =
+                  index % 2 === 0
+                    ? 'M 16,0 C 31,14 1,42 16,56'
+                    : 'M 16,0 C 1,14 31,42 16,56';
+                return (
+                  <li data-bento-step class="group flex gap-4 sm:gap-5">
+                    <div class="flex flex-col items-center">
+                      <span data-bento-step-badge class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-light/45 bg-light/12 font-poster text-xl leading-none text-light shadow-[0_4px_18px_rgba(247,165,65,0.18)] transition-[transform,background-color,color,border-color,box-shadow] duration-200 group-hover:scale-105 group-hover:border-light group-hover:bg-light group-hover:text-ink group-hover:shadow-[0_0_24px_rgba(247,165,65,0.45)] sm:h-13 sm:w-13 sm:text-2xl">
+                        {stepNumber}
+                      </span>
+                      {!isLast && (
+                        <div aria-hidden="true" class="flex flex-1 items-stretch justify-center py-1">
+                          <svg
+                            viewBox="0 0 32 56"
+                            preserveAspectRatio="none"
+                            class="h-full min-h-[42px] w-8 overflow-visible"
+                          >
+                            <path
+                              data-bento-wave
+                              d={wavePath}
+                              fill="none"
+                              stroke="#F7A541"
+                              stroke-width="2.2"
+                              stroke-linecap="round"
+                              vector-effect="non-scaling-stroke"
+                              opacity="0.78"
+                            />
+                          </svg>
+                        </div>
+                      )}
+                    </div>
+
+                    <div class:list={['pt-1.5', !isLast && 'pb-8']}>
+                      <h3 class="font-display text-base font-semibold text-on-stage transition-colors duration-200 group-hover:text-light sm:text-[17px]">
+                        {step.title}
+                      </h3>
+                      <p class="mt-1 text-sm leading-relaxed text-on-stage-muted">
+                        {step.detail}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </article>
+
+        <!-- Cell 2 (6 cols): Featured Living Glassmorphic Card for Monthly Plans + Pricing CTA -->
+        <article
+          data-bento-spotlight
+          data-bento-plans-card
+          class="bento-glass-card bento-glass-card--featured group/card relative flex flex-col justify-between overflow-hidden rounded-[26px] p-7 text-on-stage sm:p-9 lg:col-span-6"
+        >
+          <div class="bento-crown-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden="true"></div>
+
+          <div class="relative z-10">
+            <div class="border-b border-white/10 pb-6">
+              <h2 class="font-poster text-2xl leading-[1.12] tracking-[-0.02em] text-on-stage sm:text-[28px]">
+                {bento.plansHeading}
+              </h2>
+
+              <p class="mt-3 max-w-[54ch] text-sm leading-relaxed text-on-stage-muted sm:text-[15px]">
+                {bento.plansNote}
+              </p>
+            </div>
+
+            <div class="mt-6 space-y-3">
+              {plans.map((plan, planIdx) => (
+                <a
+                  href={plan.href}
+                  class:list={[
+                    'group flex items-center justify-between gap-4 rounded-2xl border px-5 py-4 transition-[transform,border-color,background-color,box-shadow] duration-200 hover:-translate-y-0.5',
+                    planIdx === 1
+                      ? 'border-light/35 bg-light/[0.08] hover:border-light/70 hover:bg-light/[0.14]'
+                      : 'border-white/10 bg-white/[0.04] hover:border-light/45 hover:bg-white/[0.07]',
+                  ]}
+                >
+                  <div class="flex items-start gap-3.5 sm:items-center">
+                    <span
+                      class:list={[
+                        'mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-200 sm:mt-0',
+                        planIdx === 1
+                          ? 'border-light/55 bg-light/20 text-light group-hover:bg-light group-hover:text-ink'
+                          : 'border-white/15 bg-white/[0.05] text-on-stage/85 group-hover:border-light/50 group-hover:bg-light/15 group-hover:text-light',
+                      ]}
+                      aria-hidden="true"
+                    >
+                      <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2.5 6.2 4.9 8.6 9.5 3.6" />
+                      </svg>
+                    </span>
+
+                    <div class="flex flex-col gap-0.5">
+                      <span class="font-poster text-lg leading-tight text-on-stage transition-colors group-hover:text-light">
+                        {plan.name}
+                      </span>
+                      <span class="text-sm text-on-stage-muted">
+                        {plan.level}
+                      </span>
+                    </div>
+                  </div>
+
+                  <MorphLucide
+                    name="ArrowRight"
+                    size={16}
+                    strokeWidth={2}
+                    class="shrink-0 text-on-stage-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-light"
+                  />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-8">
+            <a
+              href="/pricing"
+              class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-light px-6 py-3.5 text-sm font-semibold text-ink shadow-[0_12px_28px_rgba(247,165,65,0.22)] transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-light-core hover:shadow-[0_16px_36px_rgba(247,165,65,0.34)]"
+            >
+              <span>Full pricing comparison</span>
+              <MorphLucide name="ArrowUpRight" hoverName="CalendarCheck" size={16} strokeWidth={2.2} />
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- Band 3: Related Services on Pure Black (#0B0B0D) with Pricing Glassmorphic Cards & Amber CTA -->
+  <div class="-mt-px bg-stage text-on-stage">
+    <div class="mx-auto max-w-7xl px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-14 lg:px-10 lg:pb-20 lg:pt-16">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 class="font-poster text-2xl text-on-stage sm:text-3xl">
+          Explore the other parts of the stage engine
+        </h2>
+        <a
+          href="/services"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-light px-6 py-2.5 text-sm font-semibold text-ink shadow-[0_10px_24px_rgba(247,165,65,0.22)] transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-light-core hover:shadow-[0_14px_32px_rgba(247,165,65,0.34)]"
+        >
+          <span>All services</span>
+          <MorphLucide name="ArrowRight" size={14} strokeWidth={2.2} />
+        </a>
+      </div>
+
+      <div data-bento-related-grid class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {otherServices.map((item) => {
+          const iconMeta = serviceIconMap[item.slug] ?? { icon: 'Sparkles', hoverIcon: 'Check' };
+          return (
+            <a
+              href={`/services/${item.slug}`}
+              data-bento-spotlight
+              data-bento-related-card
+              class="bento-related-card group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-[22px] p-6"
+            >
+              <div class="bento-related-crown pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true"></div>
+              <div class="relative z-10">
+                <h3 class="font-poster text-xl leading-[1.15] tracking-[-0.02em] text-on-stage transition-colors duration-200 group-hover:text-light sm:text-[22px]">
+                  {item.navLabel}
+                </h3>
+                <p class="mt-2.5 max-w-[38ch] text-sm leading-relaxed text-on-stage-muted">
+                  {item.shortDesc}
+                </p>
+              </div>
+              <div class="relative z-10 mt-6 flex items-center justify-between border-t border-white/10 pt-4">
+                <span class="inline-flex text-light transition-colors duration-200 group-hover:text-light-core">
+                  <MorphLucide
+                    name={iconMeta.icon}
+                    hoverName={iconMeta.hoverIcon}
+                    size={22}
+                    strokeWidth={2}
+                  />
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-light transition-colors duration-200 group-hover:text-light-core">
+                  <span>View service</span>
+                  <MorphLucide
+                    name="ArrowRight"
+                    size={14}
+                    strokeWidth={2.2}
+                    class="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+
+    <!-- Smooth Seamless Fade 4: Pure Black (#0B0B0D) → Light Paper (#FAFAF7) into FAQ -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none h-24 w-full sm:h-32 lg:h-36"
+      style="background: linear-gradient(180deg, #0B0B0D 0%, #171618 22%, #474440 48%, #B8B3AA 74%, #ECEAE2 90%, #FAFAF7 100%);"
+    ></div>
+  </div>
+</section>
+
+<style>
+  .bento-glass-card.is-gsap-entering,
+  .bento-related-card.is-gsap-entering {
+    transition: none !important;
+  }
+
+  .bento-glass-card {
+    --mx: 50%;
+    --my: 0%;
+    background: linear-gradient(
+      165deg,
+      rgba(28, 28, 34, 0.92) 0%,
+      rgba(15, 15, 19, 0.96) 48%,
+      rgba(10, 10, 13, 0.99) 100%
+    );
+    backdrop-filter: blur(28px) saturate(145%);
+    -webkit-backdrop-filter: blur(28px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 26px 64px rgba(11, 11, 13, 0.36);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 280ms ease,
+      box-shadow 320ms ease;
+  }
+
+  .bento-glass-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 280ms ease;
+    background: radial-gradient(
+      420px circle at var(--mx) var(--my),
+      rgba(247, 165, 65, 0.16),
+      transparent 52%
+    );
+  }
+
+  .bento-glass-card::after {
+    content: '';
+    position: absolute;
+    inset: 0 12% auto 12%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  }
+
+  .bento-glass-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(255, 213, 149, 0.48);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 213, 149, 0.28),
+      0 34px 76px rgba(11, 11, 13, 0.46),
+      0 0 0 1px rgba(247, 165, 65, 0.16);
+  }
+
+  .bento-glass-card:hover::before {
+    opacity: 1;
+  }
+
+  .bento-glass-card--featured {
+    background:
+      radial-gradient(
+        115% 52% at 50% 0%,
+        rgba(247, 165, 65, 0.26) 0%,
+        rgba(217, 130, 24, 0.08) 42%,
+        transparent 72%
+      ),
+      linear-gradient(
+        165deg,
+        rgba(24, 24, 30, 0.95) 0%,
+        rgba(14, 14, 18, 0.97) 48%,
+        rgba(10, 10, 13, 0.99) 100%
+      );
+    border-color: rgba(255, 213, 149, 0.44);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 213, 149, 0.42),
+      0 30px 72px rgba(11, 11, 13, 0.42),
+      0 0 0 1px rgba(247, 165, 65, 0.18);
+  }
+
+  .bento-glass-card--featured:hover {
+    border-color: rgba(255, 213, 149, 0.7);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 213, 149, 0.54),
+      0 38px 86px rgba(11, 11, 13, 0.5),
+      0 0 36px rgba(247, 165, 65, 0.22);
+  }
+
+  .bento-crown-bar {
+    background: linear-gradient(
+      90deg,
+      transparent 5%,
+      #f7a541 35%,
+      #ffd595 50%,
+      #f7a541 65%,
+      transparent 95%
+    );
+  }
+
+  .bento-related-card {
+    --mx: 50%;
+    --my: 0%;
+    background: linear-gradient(
+      165deg,
+      rgba(32, 32, 38, 0.72) 0%,
+      rgba(16, 16, 20, 0.9) 48%,
+      rgba(11, 11, 14, 0.98) 100%
+    );
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 20px 44px rgba(0, 0, 0, 0.44);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 280ms ease,
+      box-shadow 320ms ease;
+  }
+
+  .bento-related-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 280ms ease;
+    background: radial-gradient(
+      320px circle at var(--mx) var(--my),
+      rgba(247, 165, 65, 0.16),
+      transparent 54%
+    );
+  }
+
+  .bento-related-card::after {
+    content: '';
+    position: absolute;
+    inset: 0 14% auto 14%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  }
+
+  .bento-related-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(247, 165, 65, 0.48);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 213, 149, 0.26),
+      0 28px 56px rgba(0, 0, 0, 0.58),
+      0 0 0 1px rgba(247, 165, 65, 0.14);
+  }
+
+  .bento-related-card:hover::before {
+    opacity: 1;
+  }
+
+  .bento-related-crown {
+    background: linear-gradient(
+      90deg,
+      transparent 10%,
+      #f7a541 42%,
+      #ffd595 50%,
+      #f7a541 58%,
+      transparent 90%
+    );
+  }
+</style>
+
+<script>
+  import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+  import { gsap, initMotion, MOTION } from '../../lib/motion';
+
+  gsap.registerPlugin(DrawSVGPlugin);
+
+  const bentoCards = document.querySelectorAll<HTMLElement>('[data-bento-spotlight]');
+  bentoCards.forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+  });
+
+  const section = document.getElementById('service-bento');
+  if (section) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const heading = section.querySelector<HTMLElement>('#service-bento-heading');
+      const delivBox = section.querySelector<HTMLElement>('[data-bento-deliverables]');
+      const delivItems = gsap.utils.toArray<HTMLElement>('[data-bento-deliverable]', section);
+      const delivIcons = gsap.utils.toArray<HTMLElement>('[data-bento-deliv-icon]', section);
+      const ctaBand = section.querySelector<HTMLElement>('[data-bento-cta-band]');
+      const exampleCard = section.querySelector<HTMLElement>('[data-bento-example]');
+      const exampleMedia = section.querySelector<HTMLElement>('[data-bento-example-media]');
+      const exampleCopy = section.querySelector<HTMLElement>('[data-bento-example-copy]');
+      const amberGrid = section.querySelector<HTMLElement>('[data-bento-amber-grid]');
+      const processCard = section.querySelector<HTMLElement>('[data-bento-process-card]');
+      const plansCard = section.querySelector<HTMLElement>('[data-bento-plans-card]');
+      const stepBadges = gsap.utils.toArray<HTMLElement>('[data-bento-step-badge]', section);
+      const wavePaths = gsap.utils.toArray<SVGPathElement>('[data-bento-wave]', section);
+      const crownBar = section.querySelector<HTMLElement>('.bento-crown-bar');
+      const relatedGrid = section.querySelector<HTMLElement>('[data-bento-related-grid]');
+      const relatedCards = gsap.utils.toArray<HTMLElement>('[data-bento-related-card]', section);
+
+      // Band 1: Deliverables heading + icon stamp wave
+      if (heading) {
+        gsap.fromTo(
+          heading,
+          { clipPath: 'inset(0% 0% 100% 0%)', y: 18 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            y: 0,
+            duration: 0.72,
+            ease: MOTION.ease.reveal,
+            clearProps: 'clipPath,transform,willChange',
+            scrollTrigger: {
+              trigger: heading,
+              start: 'top 72%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      if (delivBox && delivItems.length) {
+        const tl = gsap.timeline({
+          defaults: { ease: MOTION.ease.reveal },
+          scrollTrigger: {
+            trigger: delivBox,
+            start: 'top 70%',
+            once: true,
+          },
+        });
+
+        if (delivIcons.length) {
+          tl.from(
+            delivIcons,
+            {
+              scale: 0,
+              rotation: -16,
+              duration: 0.5,
+              stagger: 0.08,
+              ease: 'back.out(1.7)',
+              clearProps: 'transform,willChange',
+            },
+            0
+          );
+        }
+
+        tl.fromTo(
+          delivItems,
+          { clipPath: 'inset(0% 0% 100% 0%)', y: 16 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            y: 0,
+            duration: 0.66,
+            stagger: 0.08,
+            clearProps: 'clipPath,transform,willChange',
+          },
+          0.04
+        );
+      }
+
+      if (ctaBand) {
+        gsap.fromTo(
+          ctaBand,
+          { clipPath: 'inset(0% 100% 0% 0% round 16px)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 16px)',
+            duration: 0.8,
+            ease: 'power3.out',
+            clearProps: 'clipPath,willChange',
+            scrollTrigger: {
+              trigger: ctaBand,
+              start: 'top 74%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      // Real Client Example split-clamp (when present on the service page)
+      if (exampleCard && exampleMedia && exampleCopy) {
+        if (isDesktop) {
+          const exTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: exampleCard,
+              start: 'top 84%',
+              end: 'top 32%',
+              scrub: 0.5,
+              onLeave: () => gsap.set([exampleMedia, exampleCopy], { clearProps: 'transform,willChange' }),
+            },
+          });
+          exTl
+            .fromTo(exampleMedia, { x: -52, scale: 0.96 }, { x: 0, scale: 1, ease: MOTION.ease.scrub }, 0)
+            .fromTo(exampleCopy, { x: 52 }, { x: 0, ease: MOTION.ease.scrub }, 0);
+        } else {
+          gsap.fromTo(
+            exampleCard,
+            { clipPath: 'inset(12% 0% 0% 0% round 16px)', y: 20 },
+            {
+              clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              y: 0,
+              ease: MOTION.ease.scrub,
+              scrollTrigger: {
+                trigger: exampleCard,
+                start: 'top 84%',
+                end: 'top 40%',
+                scrub: 0.45,
+                onLeave: () => gsap.set(exampleCard, { clearProps: 'clipPath,transform,willChange' }),
+              },
+            }
+          );
+        }
+      }
+
+      // Band 2 (Amber): Scrubbed opposing glass-card assembly + DrawSVG on the existing sine-wave connectors
+      if (amberGrid && processCard && plansCard) {
+        if (isDesktop) {
+          const glassCards = [processCard, plansCard];
+          const pairTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: amberGrid,
+              start: 'top 84%',
+              end: 'top 28%',
+              scrub: 0.55,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                const entering = self.progress < 0.98;
+                glassCards.forEach((c) => c.classList.toggle('is-gsap-entering', entering));
+              },
+              onLeave: () => {
+                glassCards.forEach((c) => {
+                  c.classList.remove('is-gsap-entering');
+                  gsap.set(c, { clearProps: 'transform,willChange' });
+                });
+              },
+            },
+          });
+
+          pairTl
+            .fromTo(processCard, { x: -56, y: 24, rotation: -1 }, { x: 0, y: 0, rotation: 0, ease: MOTION.ease.scrub }, 0)
+            .fromTo(plansCard, { x: 56, y: 24, rotation: 1 }, { x: 0, y: 0, rotation: 0, ease: MOTION.ease.scrub }, 0);
+        } else {
+          [processCard, plansCard].forEach((c) => {
+            gsap.fromTo(
+              c,
+              { y: 34, scale: 0.95 },
+              {
+                y: 0,
+                scale: 1,
+                ease: MOTION.ease.scrub,
+                scrollTrigger: {
+                  trigger: c,
+                  start: 'top 84%',
+                  end: 'top 40%',
+                  scrub: 0.45,
+                  onLeave: () => gsap.set(c, { clearProps: 'transform,willChange' }),
+                },
+              }
+            );
+          });
+        }
+
+        // DrawSVG along the existing amber sine-wave SVG connectors inside the Process timeline
+        if (stepBadges.length || wavePaths.length) {
+          const stepsTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: processCard,
+              start: 'top 62%',
+              once: true,
+            },
+          });
+
+          stepBadges.forEach((badge, idx) => {
+            const t = idx * 0.24;
+            stepsTl.from(
+              badge,
+              { scale: 0.5, duration: 0.42, ease: 'back.out(1.8)', clearProps: 'transform' },
+              t
+            );
+            const wave = wavePaths[idx];
+            if (wave) {
+              stepsTl.from(wave, { drawSVG: '0% 0%', duration: 0.36, ease: 'power2.out' }, t + 0.14);
+            }
+          });
+        }
+
+        if (crownBar) {
+          gsap.from(crownBar, {
+            scaleX: 0,
+            transformOrigin: 'center center',
+            duration: 0.8,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: plansCard,
+              start: 'top 64%',
+              once: true,
+            },
+          });
+        }
+      }
+
+      // Band 3 (Dark Stage): Related Services 3D perspective card stand-up
+      if (relatedGrid && relatedCards.length) {
+        if (isDesktop) {
+          gsap.set(relatedGrid, { perspective: 1200 });
+          gsap.from(relatedCards, {
+            rotationY: -18,
+            y: 36,
+            scale: 0.93,
+            transformOrigin: 'left center',
+            duration: 0.78,
+            stagger: 0.085,
+            ease: 'power3.out',
+            onStart: () => relatedCards.forEach((c) => c.classList.add('is-gsap-entering')),
+            onComplete: () => {
+              relatedCards.forEach((c) => {
+                c.classList.remove('is-gsap-entering');
+                gsap.set(c, { clearProps: 'transform,willChange' });
+              });
+            },
+            scrollTrigger: {
+              trigger: relatedGrid,
+              start: 'top 68%',
+              once: true,
+            },
+          });
+        } else {
+          relatedCards.forEach((card) => {
+            gsap.fromTo(
+              card,
+              { clipPath: 'inset(0% 0% 100% 0% round 22px)', y: 20 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 22px)',
+                y: 0,
+                duration: 0.65,
+                ease: MOTION.ease.reveal,
+                clearProps: 'clipPath,transform,willChange',
+                scrollTrigger: {
+                  trigger: card,
+                  start: 'top 76%',
+                  once: true,
+                },
+              }
+            );
+          });
+        }
+      }
+
+      return () => {
+        processCard?.classList.remove('is-gsap-entering');
+        plansCard?.classList.remove('is-gsap-entering');
+        relatedCards.forEach((c) => c.classList.remove('is-gsap-entering'));
+      };
+    }, section);
+  }
+</script>

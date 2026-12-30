@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ServiceHero from '../../components/services/ServiceHero.astro';
+import ServiceRisingAnswer from '../../components/services/ServiceRisingAnswer.astro';
+import ServiceBento from '../../components/services/ServiceBento.astro';
+import ServiceFaq from '../../components/services/ServiceFaq.astro';
+import { speakerServices, type ServiceDetail } from '../../data/services';
+
+export function getStaticPaths() {
+  return speakerServices.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: ServiceDetail;
+}
+
+const { service } = Astro.props;
+const speakerCalendlyUrl = 'https://calendly.com/stocksuniversity/speak-up';
+const otherServices = speakerServices.filter((item) => item.slug !== service.slug);
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://speakupexpress.com';
+const serviceUrl = `${siteOrigin}/services/${service.slug}`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${serviceUrl}#service`,
+      name: service.title,
+      description: service.seoDescription,
+      url: serviceUrl,
+      provider: {
+        '@type': 'Organization',
+        '@id': `${siteOrigin}/#organization`,
+        name: 'SpeakUp Express',
+        url: siteOrigin,
+      },
+      areaServed: 'Worldwide',
+      audience: {
+        '@type': 'Audience',
+        audienceType: service.audience,
+      },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: `${service.navLabel} Deliverables`,
+        itemListElement: service.deliverables.map((item) => ({
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: item.heading,
+            description: item.detail,
+          },
+        })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin },
+        { '@type': 'ListItem', position: 2, name: 'Services', item: `${siteOrigin}/services` },
+        { '@type': 'ListItem', position: 3, name: service.navLabel, item: serviceUrl },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${serviceUrl}#faq`,
+      mainEntity: service.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.a,
+        },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={service.seoTitle}
+  description={service.seoDescription}
+  canonicalPath={`/services/${service.slug}`}
+  schemaJsonLd={schema}
+>
+  <Header />
+
+  <main id="main-content" class="overflow-x-clip bg-stage text-ink">
+    <div id="service-horizon-bridge" class="relative bg-stage">
+      <ServiceHero service={service} calendlyUrl={speakerCalendlyUrl} />
+      <ServiceRisingAnswer service={service} />
+    </div>
+    <ServiceBento service={service} otherServices={otherServices} calendlyUrl={speakerCalendlyUrl} />
+    <ServiceFaq service={service} calendlyUrl={speakerCalendlyUrl} />
+  </main>
+
+  <Footer
+    calendlyUrl={speakerCalendlyUrl}
+    ctaLead={service.closingCta.leadPhrase}
+    ctaKey={service.closingCta.keyPhrase}
+    ctaPrimaryLabel={service.closingCta.ctaLabel}
+    ctaSecondaryLabel={service.closingCta.secondaryLabel}
+    ctaSecondaryHref={service.closingCta.secondaryHref}
+  />
+</BaseLayout>

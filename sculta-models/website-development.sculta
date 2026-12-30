@@ -1,0 +1,112 @@
+# SpeakUp Express — Speaker Websites & Authority Hubs (Multi-Layer Edition)
+# Cantilevered Architectural Display + 3-Depth Floating UI Planes + Companion Mobile Device
+units("mm")
+
+# 1. Stepped architectural weighted base & swept stand neck
+base_bot = box(78, 42, 5.2, z0=0)
+  | bevel(2.0, select="top_rim")
+  | mat("obsidian", color=(0.025, 0.025, 0.032), metallic=0.75, roughness=0.22)
+
+base_brass = box(72, 36, 2.0, z0=5.0)
+  | bevel(0.6, select="top_rim")
+  | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.95, roughness=0.16)
+
+base_top = box(66, 30, 3.2, z0=6.8)
+  | bevel(1.2, select="top_rim")
+  | mat("slate", color=(0.06, 0.064, 0.078), metallic=0.78, roughness=0.24)
+
+stand_neck = box(28, 12, 17, z0=9)
+  | bevel(1.8, select="vertical")
+  | move(0, 4, 0)
+  | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.80, roughness=0.20)
+
+stand_spine = box(6, 13.5, 16, z0=9.5)
+  | bevel(0.8, select="vertical")
+  | move(0, 4, 0)
+  | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.95, roughness=0.16)
+
+# 2. Deep chamfered architectural monitor chassis with recessed viewport cavity
+_screen_cut = box(106, 9.5, 62) | move(0, -5.8, 56)
+chassis = box(118, 13, 76)
+  | bevel(3.0, select="vertical")
+  | move(0, 0, 58)
+  | cut(_screen_cut)
+  | mat("obsidian", color=(0.025, 0.025, 0.032), metallic=0.76, roughness=0.20)
+
+# Perimeter brushed brass bezel rails (top & bottom frame precision trim)
+bezel_top = box(112, 2.2, 2.0) | bevel(0.5, select="vertical") | move(0, -6.5, 93.8) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.15)
+bezel_bot = box(112, 2.2, 1.8) | bevel(0.5, select="vertical") | move(0, -6.5, 22.2) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.95, roughness=0.16)
+
+# Inner satin screen backplane
+screen_back = box(104, 2.0, 60)
+  | move(0, -0.8, 56)
+  | mat("slate", color=(0.045, 0.048, 0.058), metallic=0.72, roughness=0.26)
+
+# Browser chrome header strip + machined indicator dots + recessed URL pill
+chrome_bar = box(104, 2.6, 7.5)
+  | move(0, -2.5, 83.2)
+  | mat("obsidian", color=(0.025, 0.025, 0.032), metallic=0.78, roughness=0.20)
+
+dot1 = cyl(1.6, 2.8, segs=24) | rot(90, 0, 0) | move(-46, -4.0, 83.2) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.97, roughness=0.12)
+dot2 = cyl(1.6, 2.8, segs=24) | rot(90, 0, 0) | move(-40.8, -4.0, 83.2) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.95, roughness=0.16)
+dot3 = cyl(1.6, 2.8, segs=24) | rot(90, 0, 0) | move(-35.6, -4.0, 83.2) | mat("slate", color=(0.24, 0.25, 0.29), metallic=0.80, roughness=0.24)
+
+url_pill = box(48, 2.2, 3.6)
+  | bevel(0.9, select="vertical")
+  | move(0, -4.0, 83.2)
+  | mat("slate", color=(0.11, 0.115, 0.14), metallic=0.75, roughness=0.24)
+
+nav_cta = box(16, 2.4, 3.6)
+  | bevel(0.9, select="vertical")
+  | move(40, -4.0, 83.2)
+  | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.95, roughness=0.16)
+
+# 3. Mid-depth editorial UI blocks inside the browser viewport
+# Hero left ivory plate with embossed dark headline ribs + raised amber CTA
+hero_panel = box(54, 4.0, 32)
+  | bevel(1.2, select="vertical")
+  | move(-22, -3.2, 60)
+  | mat("paper", color=(0.94, 0.93, 0.89), metallic=0.06, roughness=0.38)
+
+hero_h1_a = box(36, 1.8, 3.2) | move(-28, -5.6, 68.5) | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.65, roughness=0.26)
+hero_h1_b = box(28, 1.8, 3.2) | move(-32, -5.6, 63.5) | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.65, roughness=0.26)
+hero_sub = box(40, 1.4, 1.8) | move(-26, -5.4, 58.2) | mat("slate", color=(0.22, 0.22, 0.26), metallic=0.45, roughness=0.34)
+hero_cta_btn = box(22, 2.8, 5.2)
+  | bevel(1.1, select="vertical")
+  | move(-35, -6.2, 50.5)
+  | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.95, roughness=0.16)
+
+# Hero right dark stage-reel card with concentric camera bezel + curved glass
+reel_panel = box(38, 4.6, 32)
+  | bevel(1.2, select="vertical")
+  | move(28, -3.5, 60)
+  | mat("slate", color=(0.075, 0.078, 0.095), metallic=0.80, roughness=0.22)
+
+reel_ring_o = torus(9.6, 1.35, segs=48) | rot(90, 0, 0) | move(28, -6.4, 60) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.14)
+reel_ring_i = torus(6.2, 0.75, segs=40) | rot(90, 0, 0) | move(28, -6.8, 60) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.97, roughness=0.12)
+reel_glass = sphere(5.8, segs=32) | scale(1.0, 0.3, 1.0) | move(28, -6.1, 60) | mat("glass_dark", color=(0.015, 0.02, 0.03), metallic=0.10, roughness=0.04)
+
+# Three lower recessed bento cards with top trim strips
+tile_1 = box(29, 3.6, 13.5) | bevel(1.0, select="vertical") | move(-34.5, -3.0, 34) | mat("slate", color=(0.07, 0.074, 0.09), metallic=0.78, roughness=0.24)
+tile_2 = box(29, 3.6, 13.5) | bevel(1.0, select="vertical") | move(0, -3.0, 34) | mat("slate", color=(0.07, 0.074, 0.09), metallic=0.78, roughness=0.24)
+tile_3 = box(29, 4.4, 13.5) | bevel(1.0, select="vertical") | move(34.5, -3.5, 34) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.95, roughness=0.16)
+tile_1_trim = box(20, 1.4, 1.6) | move(-38, -5.0, 37.5) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.96, roughness=0.14)
+tile_2_trim = box(20, 1.4, 1.6) | move(-3.5, -5.0, 37.5) | mat("paper", color=(0.92, 0.91, 0.87), metallic=0.12, roughness=0.35)
+
+# 4. Foreground Plane 3: Companion Mobile Speaker Site Frame (offset front-left for true 3D layering)
+_mob_cut = box(21, 3.5, 39) | move(-48, -14.8, 30)
+mob_body = box(25, 5.2, 45)
+  | bevel(2.0, select="vertical")
+  | move(-48, -13.5, 30)
+  | cut(_mob_cut)
+  | mat("obsidian", color=(0.025, 0.025, 0.032), metallic=0.80, roughness=0.18)
+
+mob_rim = box(25.6, 1.6, 45.6)
+  | bevel(0.6, select="vertical")
+  | move(-48, -14.5, 30)
+  | cut(box(22.2, 5, 42.2) | move(-48, -14.5, 30))
+  | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.15)
+
+mob_hero = box(18, 2.0, 16) | bevel(0.6, select="vertical") | move(-48, -14.2, 38) | mat("paper", color=(0.94, 0.93, 0.89), metallic=0.06, roughness=0.38)
+mob_btn = box(14, 2.2, 4.2) | bevel(0.8, select="vertical") | move(-48, -14.6, 25.5) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.97, roughness=0.14)
+mob_card = box(18, 1.8, 9.5) | bevel(0.6, select="vertical") | move(-48, -14.0, 16.5) | mat("slate", color=(0.10, 0.105, 0.13), metallic=0.78, roughness=0.24)

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" width="224" height="224" role="img" aria-label="The Deep Wealth Podcast">
+  <rect width="224" height="224" rx="24" fill="#0D3B2E"/>
+  <rect x="20" y="20" width="184" height="184" rx="16" fill="none" stroke="#D4AF37" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Audio waveform + compass diamond -->
+  <rect x="74" y="64" width="6" height="26" rx="3" fill="#D4AF37"/>
+  <rect x="86" y="52" width="6" height="50" rx="3" fill="#D4AF37"/>
+  <rect x="98" y="60" width="6" height="34" rx="3" fill="#FFFFFF"/>
+  <rect x="110" y="44" width="6" height="66" rx="3" fill="#D4AF37"/>
+  <rect x="122" y="56" width="6" height="42" rx="3" fill="#FFFFFF"/>
+  <rect x="134" y="49" width="6" height="56" rx="3" fill="#D4AF37"/>
+  <rect x="146" y="66" width="6" height="22" rx="3" fill="#D4AF37"/>
+  <!-- Wordmark -->
+  <text x="112" y="136" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="3.5" fill="#D4AF37">THE</text>
+  <text x="112" y="159" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="700" letter-spacing="1.2" fill="#FFFFFF">DEEP WEALTH</text>
+  <line x1="56" y1="169" x2="168" y2="169" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="112" y="190" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="3.8" fill="#D4AF37">PODCAST</text>
+</svg>

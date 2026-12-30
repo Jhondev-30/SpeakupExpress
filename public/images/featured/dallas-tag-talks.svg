@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" width="224" height="224" role="img" aria-label="Dallas TAG Talks">
+  <rect width="224" height="224" rx="24" fill="#B91C1C"/>
+  <rect x="20" y="20" width="184" height="184" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Speech tag emblem -->
+  <path d="M68 48 H134 L158 76 L134 104 H68 Z" fill="#FFFFFF"/>
+  <circle cx="138" cy="76" r="6" fill="#B91C1C"/>
+  <text x="103" y="84" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="900" letter-spacing="1.6" fill="#B91C1C">TAG</text>
+  <!-- Wordmark -->
+  <text x="112" y="142" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="3" fill="#FFFFFF">DALLAS</text>
+  <line x1="60" y1="154" x2="164" y2="154" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="112" y="179" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="18.5" font-weight="800" letter-spacing="2.4" fill="#FEE2E2">TAG TALKS</text>
+</svg>

@@ -1,0 +1,416 @@
+---
+interface Props {
+  id?: string;
+  headingId: string;
+  bleedBottom?: boolean;
+  fullScreen?: boolean;
+}
+
+const {
+  id = 'about-hero',
+  headingId,
+  bleedBottom = true,
+  fullScreen = false,
+} = Astro.props;
+
+// Exact approved SpeakUp Express wordmark glyphs (Bricolage Grotesque 800)
+const wordmarkGlyphs = [
+  {
+    "key": "s",
+    "d": "M58.72 212.24Q50.24 212.24 42.96 210.56Q35.68 208.88 30.32 205.2Q24.96 201.52 22.16 195.36Q19.36 189.2 19.84 180.4L42.4 178.48Q42.72 183.76 44.8 187.2Q46.88 190.64 50.56 192.24Q54.24 193.84 59.52 193.84Q64.48 193.84 68.08 192.16Q71.68 190.48 71.68 186.48Q71.68 184.4 70.4 183.04Q69.12 181.68 65.68 180.48Q62.24 179.28 55.68 177.68Q47.52 175.6 40.96 173.52Q34.4 171.44 29.76 168.56Q25.12 165.68 22.72 161.44Q20.32 157.2 20.32 150.96Q20.32 142.16 25.04 136.0Q29.76 129.84 38.08 126.56Q46.4 123.28 57.28 123.28Q67.04 123.28 75.52 126.32Q84.0 129.36 88.88 136.24Q93.76 143.12 92.48 154.48L70.4 156.56Q70.88 151.92 69.12 148.64Q67.36 145.36 64.0 143.68Q60.64 142.0 55.84 142.0Q50.4 142.0 47.44 144.0Q44.48 146.0 44.48 149.04Q44.48 151.44 46.32 153.12Q48.16 154.8 52.08 156.0Q56.0 157.2 62.24 158.64Q67.68 159.76 73.6 161.52Q79.52 163.28 84.64 166.24Q89.76 169.2 92.96 174.0Q96.16 178.8 96.16 186.16Q96.16 194.0 91.84 199.92Q87.52 205.84 79.2 209.04Q70.88 212.24 58.72 212.24Z"
+  },
+  {
+    "key": "p1",
+    "d": "M99.68 233.68V125.52H122.4V151.6H123.52Q125.28 142.16 128.8 135.84Q132.32 129.52 137.84 126.4Q143.36 123.28 151.2 123.28Q161.12 123.28 168.08 128.32Q175.04 133.36 178.64 143.2Q182.24 153.04 182.24 167.44Q182.24 182.96 178.16 192.88Q174.08 202.8 167.04 207.52Q160.0 212.24 151.04 212.24Q143.84 212.24 138.32 209.2Q132.8 206.16 129.2 199.84Q125.6 193.52 124.16 183.92H122.72Q123.52 188.56 124.16 193.6Q124.8 198.64 125.2 203.52Q125.6 208.4 125.6 212.88V233.68ZM141.28 190.96Q146.4 190.96 149.68 187.76Q152.96 184.56 154.48 179.36Q156.0 174.16 156.0 168.4Q156.0 162.0 154.32 156.8Q152.64 151.6 149.36 148.48Q146.08 145.36 141.28 145.36Q138.24 145.36 135.36 146.72Q132.48 148.08 130.24 150.88Q128.0 153.68 126.64 158.0Q125.28 162.32 125.28 168.4V169.36Q125.28 174.16 126.24 177.68Q127.2 181.2 128.8 183.76Q130.4 186.32 132.48 187.92Q134.56 189.52 136.8 190.24Q139.04 190.96 141.28 190.96Z"
+  },
+  {
+    "key": "e",
+    "d": "M226.88 212.24Q214.88 212.24 206.8 208.8Q198.72 205.36 193.76 199.36Q188.8 193.36 186.64 185.68Q184.48 178.0 184.48 169.52Q184.48 160.4 186.8 152.08Q189.12 143.76 194.0 137.28Q198.88 130.8 206.64 127.04Q214.4 123.28 225.28 123.28Q236.16 123.28 243.92 127.04Q251.68 130.8 256.32 137.52Q260.96 144.24 262.32 153.04Q263.68 161.84 261.92 172.08L200.64 173.04V158.96L242.08 158.16L238.72 166.32Q239.68 158.96 238.48 153.92Q237.28 148.88 234.08 146.24Q230.88 143.6 225.28 143.6Q219.36 143.6 215.84 146.64Q212.32 149.68 210.88 155.2Q209.44 160.72 209.44 168.24Q209.44 181.2 213.76 187.12Q218.08 193.04 227.04 193.04Q230.88 193.04 233.44 192.08Q236.0 191.12 237.6 189.28Q239.2 187.44 239.84 184.8Q240.48 182.16 240.32 178.8L264.0 180.08Q264.48 185.36 262.96 190.96Q261.44 196.56 257.28 201.36Q253.12 206.16 245.68 209.2Q238.24 212.24 226.88 212.24Z"
+  },
+  {
+    "key": "a",
+    "d": "M290.08 212.24Q283.68 212.24 277.92 210.0Q272.16 207.76 268.48 202.72Q264.8 197.68 264.8 189.2Q264.8 181.36 267.84 176.48Q270.88 171.6 276.0 168.64Q281.12 165.68 287.2 164.16Q293.28 162.64 299.2 161.52Q307.52 159.92 311.68 158.96Q315.84 158.0 317.36 156.72Q318.88 155.44 318.88 153.2Q318.88 148.56 315.44 146.16Q312.0 143.76 306.4 143.76Q302.88 143.76 299.36 145.04Q295.84 146.32 293.6 149.6Q291.36 152.88 291.52 158.96L268.48 157.36Q268.16 147.28 271.52 140.64Q274.88 134.0 280.72 130.24Q286.56 126.48 293.52 124.88Q300.48 123.28 307.36 123.28Q320.0 123.28 328.16 128.0Q336.32 132.72 340.24 141.6Q344.16 150.48 344.16 163.12V210.0H321.76V185.84H320.8Q320.16 193.04 316.08 199.04Q312.0 205.04 305.36 208.64Q298.72 212.24 290.08 212.24ZM300.8 193.36Q303.52 193.36 306.64 192.32Q309.76 191.28 312.56 188.88Q315.36 186.48 317.12 182.24Q318.88 178.0 318.88 171.76V167.92L323.2 167.44Q321.92 169.52 318.96 170.8Q316.0 172.08 312.32 172.8Q308.64 173.52 304.88 174.24Q301.12 174.96 297.92 176.16Q294.72 177.36 292.72 179.36Q290.72 181.36 290.72 184.88Q290.72 189.04 293.68 191.2Q296.64 193.36 300.8 193.36Z"
+  },
+  {
+    "key": "k",
+    "d": "M349.92 210.0V98.0H375.2V157.36Q380.64 154.48 384.56 150.8Q388.48 147.12 391.2 142.88Q393.92 138.64 395.6 134.24Q397.28 129.84 398.4 125.52H428.16Q426.4 131.92 423.12 137.92Q419.84 143.92 415.04 149.12Q410.24 154.32 403.92 158.48Q397.6 162.64 389.92 165.36V166.64Q399.84 165.04 406.16 166.24Q412.48 167.44 416.16 170.72Q419.84 174.0 421.84 178.96Q423.84 183.92 424.96 190.0L428.64 210.0H400.64L398.88 195.92Q398.24 190.8 397.12 186.32Q396.0 181.84 392.8 179.04Q389.6 176.24 382.72 176.24H375.2V210.0Z"
+  },
+  {
+    "key": "u",
+    "d": "M457.92 212.24Q444.16 212.24 437.52 202.64Q430.88 193.04 430.88 173.2V125.52H456.8V172.88Q456.8 182.16 459.44 185.84Q462.08 189.52 467.04 189.52Q470.56 189.52 473.52 187.68Q476.48 185.84 478.72 182.08Q480.96 178.32 482.16 172.4Q483.36 166.48 483.36 158.16V125.52H509.28V210.0H487.2V177.04H486.08Q485.12 189.36 481.76 197.12Q478.4 204.88 472.48 208.56Q466.56 212.24 457.92 212.24Z"
+  },
+  {
+    "key": "p2",
+    "d": "M516.0 233.68V125.52H538.72V151.6H539.84Q541.6 142.16 545.12 135.84Q548.64 129.52 554.16 126.4Q559.68 123.28 567.52 123.28Q577.44 123.28 584.4 128.32Q591.36 133.36 594.96 143.2Q598.56 153.04 598.56 167.44Q598.56 182.96 594.48 192.88Q590.4 202.8 583.36 207.52Q576.32 212.24 567.36 212.24Q560.16 212.24 554.64 209.2Q549.12 206.16 545.52 199.84Q541.92 193.52 540.48 183.92H539.04Q539.84 188.56 540.48 193.6Q541.12 198.64 541.52 203.52Q541.92 208.4 541.92 212.88V233.68ZM557.6 190.96Q562.72 190.96 566.0 187.76Q569.28 184.56 570.8 179.36Q572.32 174.16 572.32 168.4Q572.32 162.0 570.64 156.8Q568.96 151.6 565.68 148.48Q562.4 145.36 557.6 145.36Q554.56 145.36 551.68 146.72Q548.8 148.08 546.56 150.88Q544.32 153.68 542.96 158.0Q541.6 162.32 541.6 168.4V169.36Q541.6 174.16 542.56 177.68Q543.52 181.2 545.12 183.76Q546.72 186.32 548.8 187.92Q550.88 189.52 553.12 190.24Q555.36 190.96 557.6 190.96Z"
+  }
+];
+
+const logoExpressPath = "M447.9 274V254.96H460.01V257.93H451.16V262.92H459.25V265.89H451.16V271.03H460.16V274ZM468.32 274L474.04 264.4L468.39 254.96H472.12L476.16 262.08H476.62L480.67 254.96H484.4L478.75 264.4L484.47 274H480.74L476.62 266.72H476.16L472.06 274ZM493.54 274V254.96H501.24Q503.01 254.96 504.38 255.67Q505.75 256.37 506.53 257.66Q507.3 258.95 507.3 260.73V261.1Q507.3 262.86 506.5 264.16Q505.7 265.46 504.33 266.16Q502.96 266.87 501.24 266.87H496.81V274ZM496.81 263.9H500.91Q502.32 263.9 503.18 263.14Q504.04 262.38 504.04 261.05V260.78Q504.04 259.44 503.18 258.69Q502.33 257.93 500.91 257.93H496.81ZM516.47 274V254.96H524.6Q526.39 254.96 527.72 255.58Q529.06 256.2 529.8 257.34Q530.54 258.48 530.54 260.04V260.36Q530.54 262.11 529.7 263.18Q528.87 264.25 527.66 264.71V265.17Q528.73 265.22 529.33 265.89Q529.94 266.57 529.94 267.73V274H526.68V268.19Q526.68 267.5 526.31 267.08Q525.95 266.66 525.13 266.66H519.74V274ZM519.74 263.69H524.25Q525.68 263.69 526.48 262.95Q527.27 262.2 527.27 260.94V260.69Q527.27 259.42 526.49 258.67Q525.71 257.93 524.25 257.93H519.74ZM540.19 274V254.96H552.3V257.93H543.45V262.92H551.54V265.89H543.45V271.03H552.45V274ZM568.38 274.38Q566.21 274.38 564.53 273.6Q562.86 272.83 561.92 271.36Q560.97 269.88 560.97 267.78V267.06H564.19V267.78Q564.19 269.65 565.33 270.58Q566.47 271.51 568.38 271.51Q570.32 271.51 571.3 270.71Q572.27 269.91 572.27 268.67Q572.27 267.82 571.8 267.3Q571.34 266.77 570.46 266.44Q569.58 266.11 568.34 265.83L567.52 265.64Q565.63 265.21 564.26 264.55Q562.89 263.89 562.15 262.82Q561.41 261.75 561.41 260.04Q561.41 258.33 562.23 257.11Q563.06 255.89 564.55 255.24Q566.04 254.58 568.06 254.58Q570.07 254.58 571.64 255.27Q573.22 255.95 574.13 257.31Q575.03 258.66 575.03 260.7V261.6H571.81V260.7Q571.81 259.54 571.35 258.83Q570.89 258.12 570.04 257.78Q569.2 257.45 568.06 257.45Q566.36 257.45 565.5 258.11Q564.63 258.78 564.63 259.95Q564.63 260.74 565.03 261.26Q565.42 261.78 566.2 262.12Q566.97 262.46 568.14 262.72L568.96 262.91Q570.91 263.33 572.37 263.99Q573.84 264.66 574.67 265.76Q575.49 266.86 575.49 268.58Q575.49 270.31 574.62 271.61Q573.75 272.91 572.15 273.65Q570.55 274.38 568.38 274.38ZM591.45 274.38Q589.27 274.38 587.6 273.6Q585.93 272.83 584.98 271.36Q584.03 269.88 584.03 267.78V267.06H587.26V267.78Q587.26 269.65 588.4 270.58Q589.53 271.51 591.45 271.51Q593.39 271.51 594.36 270.71Q595.34 269.91 595.34 268.67Q595.34 267.82 594.87 267.3Q594.4 266.77 593.52 266.44Q592.64 266.11 591.4 265.83L590.58 265.64Q588.7 265.21 587.33 264.55Q585.96 263.89 585.21 262.82Q584.47 261.75 584.47 260.04Q584.47 258.33 585.3 257.11Q586.12 255.89 587.62 255.24Q589.11 254.58 591.12 254.58Q593.13 254.58 594.71 255.27Q596.29 255.95 597.19 257.31Q598.1 258.66 598.1 260.7V261.6H594.88V260.7Q594.88 259.54 594.42 258.83Q593.95 258.12 593.11 257.78Q592.26 257.45 591.12 257.45Q589.43 257.45 588.56 258.11Q587.7 258.78 587.7 259.95Q587.7 260.74 588.09 261.26Q588.49 261.78 589.26 262.12Q590.04 262.46 591.21 262.72L592.03 262.91Q593.97 263.33 595.44 263.99Q596.9 264.66 597.73 265.76Q598.56 266.86 598.56 268.58Q598.56 270.31 597.69 271.61Q596.81 272.91 595.21 273.65Q593.62 274.38 591.45 274.38Z";
+---
+
+<section
+  id={id}
+  data-celestial-hero
+  aria-labelledby={headingId}
+  class:list={[
+    'about-hero relative z-10 flex flex-col items-center justify-end bg-transparent pt-24 text-on-stage sm:pt-28',
+    fullScreen
+      ? 'min-h-[100svh] pb-14 sm:pb-16 lg:pb-20'
+      : 'min-h-[min(92svh,820px)] pb-12 sm:pb-16 lg:pb-16',
+  ]}
+>
+  <!-- Decoupled edge-to-edge ambient atmosphere (opacity-only ignition, zero horizontal scale) -->
+  <div
+    aria-hidden="true"
+    class:list={[
+      'about-hero-atmosphere pointer-events-none absolute -inset-x-[18%] top-[-48px] z-0 will-change-[opacity]',
+      bleedBottom ? 'bottom-[-300px] sm:bottom-[-360px]' : 'bottom-0',
+    ]}
+  >
+    <!-- Wide downward amber radiation wash -->
+    <div
+      class="about-hero-radiation absolute inset-0"
+      style="background: radial-gradient(ellipse 100% 74% at 50% 34%, rgba(247, 165, 65, 0.50) 0%, rgba(224, 125, 22, 0.28) 38%, rgba(168, 76, 12, 0.14) 64%, rgba(11, 11, 13, 0) 88%);"
+    ></div>
+
+    <!-- Wide upper-horizon wrap glow (full inset-0 so gradient never clips at box edges) -->
+    <div
+      class="absolute inset-0"
+      style="background: radial-gradient(ellipse 96% 24% at 50% 4%, rgba(255, 226, 170, 0.34) 0%, rgba(247, 165, 65, 0.20) 42%, rgba(11, 11, 13, 0) 82%);"
+    ></div>
+
+    <!-- Focused lower-pole downward beam (full inset-0 so gradient never clips at top edge) -->
+    <div
+      class="absolute inset-0"
+      style="background: radial-gradient(ellipse 68% 48% at 50% 46%, rgba(255, 218, 152, 0.38) 0%, rgba(247, 165, 65, 0.22) 42%, rgba(185, 86, 14, 0.10) 68%, rgba(11, 11, 13, 0) 90%);"
+    ></div>
+  </div>
+
+  <!-- Inverted Celestial Hemisphere SVG: pure vertical descent & pure vertical float (zero scale, zero SVG blur filters) -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 z-0 flex justify-center">
+    <div class="about-hero-planet-enter flex w-full justify-center will-change-transform">
+      <div class="about-hero-planet-float flex w-full justify-center will-change-transform">
+        <svg
+          viewBox="0 0 1440 760"
+          preserveAspectRatio="xMidYMin slice"
+          class="h-[min(64svh,520px)] w-full min-w-[780px] overflow-visible sm:h-[min(64svh,600px)] lg:h-[min(64svh,610px)]"
+        >
+          <defs>
+            <!-- Concentric GPU-friendly radial corona replacing heavy feGaussianBlur filters -->
+            <radialGradient id={`${id}-corona-radial`} gradientUnits="userSpaceOnUse" cx="720" cy="-220" r="980">
+              <stop offset="0%" stop-color="#0B0B0D" stop-opacity="0" />
+              <stop offset="71%" stop-color="#0B0B0D" stop-opacity="0" />
+              <stop offset="72.4%" stop-color="#FFF7E6" stop-opacity="1" />
+              <stop offset="73.4%" stop-color="#FFE2A8" stop-opacity="0.95" />
+              <stop offset="75.8%" stop-color="#F7A541" stop-opacity="0.56" />
+              <stop offset="81.5%" stop-color="#D97714" stop-opacity="0.24" />
+              <stop offset="90%" stop-color="#8C3B08" stop-opacity="0.08" />
+              <stop offset="100%" stop-color="#0B0B0D" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Tight incandescent rim bloom -->
+            <radialGradient id={`${id}-rim-bloom`} gradientUnits="userSpaceOnUse" cx="720" cy="-220" r="734">
+              <stop offset="0%" stop-color="#FFF7E6" stop-opacity="0" />
+              <stop offset="96%" stop-color="#FFF7E6" stop-opacity="0" />
+              <stop offset="97.8%" stop-color="#FFF7E6" stop-opacity="0.92" />
+              <stop offset="98.8%" stop-color="#FFD89A" stop-opacity="0.52" />
+              <stop offset="100%" stop-color="#F7A541" stop-opacity="0" />
+            </radialGradient>
+
+            <!-- Dimensional inner limb shading so the planet reads solid and backlit -->
+            <radialGradient id={`${id}-core-fill`} gradientUnits="userSpaceOnUse" cx="720" cy="-220" r="716">
+              <stop offset="0%" stop-color="#070709" />
+              <stop offset="68%" stop-color="#0D0B0A" />
+              <stop offset="89%" stop-color="#2A1707" />
+              <stop offset="100%" stop-color="#6A380E" />
+            </radialGradient>
+
+            <linearGradient id={`${id}-rim-grad`} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FFF7E6" stop-opacity="1" />
+              <stop offset="35%" stop-color="#FFD89A" stop-opacity="0.96" />
+              <stop offset="50%" stop-color="#FFF7E6" stop-opacity="1" />
+              <stop offset="65%" stop-color="#FFD89A" stop-opacity="0.96" />
+              <stop offset="100%" stop-color="#FFF7E6" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+
+          <!-- Wide blazing amber corona halo (pulses in lockstep with planet float) -->
+          <circle
+            class="about-hero-corona"
+            cx="720"
+            cy="-220"
+            r="980"
+            fill={`url(#${id}-corona-radial)`}
+            opacity="1"
+          />
+
+          <!-- Tight incandescent rim bloom -->
+          <circle
+            cx="720"
+            cy="-220"
+            r="734"
+            fill={`url(#${id}-rim-bloom)`}
+            opacity="0.96"
+          />
+
+          <!-- Solid shadowed planet body with warm coupled limb shading -->
+          <circle cx="720" cy="-220" r="716" fill={`url(#${id}-core-fill)`} />
+
+          <!-- Razor-sharp warm champagne outer rim hairline -->
+          <circle
+            cx="720"
+            cy="-220"
+            r="716"
+            fill="none"
+            stroke={`url(#${id}-rim-grad)`}
+            stroke-width="2.4"
+          />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Foreground: Official SpeakUp Express wordmark + slotted content -->
+  <div class="about-hero-foreground relative z-20 mx-auto flex w-full max-w-4xl flex-col items-center px-5 text-center sm:px-8">
+    <!-- Official Wordmark SVG (role=img, never H1) -->
+    <div class="about-hero-wordmark-wrap mb-10 w-[min(78vw,380px)] sm:mb-12 sm:w-[min(62vw,450px)] lg:mb-14 lg:w-[min(48vw,490px)]">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 80 618 205"
+        class="block h-auto w-full overflow-visible drop-shadow-[0_12px_34px_rgba(0,0,0,0.65)]"
+        role="img"
+        aria-label="SpeakUp Express"
+      >
+        <defs>
+          <radialGradient id={`${id}-dot-flare`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFE6B5" stop-opacity="0.9" />
+            <stop offset="45%" stop-color="#F7A541" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#F7A541" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Editorial baseline clip mask so letters rise crisply with zero blur/raster bugs -->
+          <clipPath id={`${id}-rise-clip`}>
+            <rect x="0" y="80" width="618" height="162" />
+          </clipPath>
+
+          <!-- Combined wordmark clip for the single warm golden light sheen sweep -->
+          <clipPath id={`${id}-sheen-clip`}>
+            {wordmarkGlyphs.map((g) => (
+              <path d={g.d} />
+            ))}
+          </clipPath>
+
+          <linearGradient id={`${id}-sheen-grad`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FFD595" stop-opacity="0" />
+            <stop offset="48%" stop-color="#FFE8BE" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#FFD595" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        <!-- Soft flare behind amber dot -->
+        <circle class="about-hero-dot-flare" cx="470.1" cy="102.3" r="42" fill={`url(#${id}-dot-flare)`} />
+
+        <!-- 7 independently animated letters rising cleanly from behind an invisible baseline -->
+        <g clip-path={`url(#${id}-rise-clip)`} fill="#F5F4F0">
+          {wordmarkGlyphs.map((g) => (
+            <g class="about-hero-glyph" data-glyph={g.key}>
+              <path d={g.d} />
+            </g>
+          ))}
+        </g>
+
+        <!-- Subtle single-pass warm golden sheen sweeping across the settled wordmark -->
+        <g clip-path={`url(#${id}-sheen-clip)`} aria-hidden="true">
+          <rect
+            class="about-hero-sheen"
+            x="-240"
+            y="80"
+            width="200"
+            height="170"
+            fill={`url(#${id}-sheen-grad)`}
+            opacity="0"
+            transform="skewX(-18)"
+          />
+        </g>
+
+        <!-- Official amber dot over u -->
+        <circle
+          class="about-hero-dot"
+          cx="470.1"
+          cy="102.3"
+          r="13.6"
+          fill="#F7A541"
+        />
+
+        <!-- EXPRESS sub-wordmark -->
+        <path class="about-hero-express" d={logoExpressPath} fill="#F5F4F0" opacity="0.92" />
+      </svg>
+    </div>
+
+    <div class="about-hero-copy flex flex-col items-center">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+
+  const heroes = document.querySelectorAll<HTMLElement>('[data-celestial-hero]');
+
+  heroes.forEach((hero) => {
+    const atmosphere = hero.querySelector<HTMLElement>('.about-hero-atmosphere');
+    const planetEnter = hero.querySelector<HTMLElement>('.about-hero-planet-enter');
+    const planetFloat = hero.querySelector<HTMLElement>('.about-hero-planet-float');
+    const corona = hero.querySelector<SVGElement>('.about-hero-corona');
+    const glyphs = hero.querySelectorAll<SVGElement>('.about-hero-glyph');
+    const sheen = hero.querySelector<SVGElement>('.about-hero-sheen');
+    const dot = hero.querySelector<SVGElement>('.about-hero-dot');
+    const dotFlare = hero.querySelector<SVGElement>('.about-hero-dot-flare');
+    const express = hero.querySelector<SVGElement>('.about-hero-express');
+    const copyItems = hero.querySelectorAll<HTMLElement>('.about-hero-copy > *');
+
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // 1. Living pure vertical float on nested wrapper (zero scale, zero horizontal widening)
+      const floatTween = planetFloat
+        ? gsap.to(planetFloat, {
+            y: 10,
+            duration: 6.5,
+            yoyo: true,
+            repeat: -1,
+            ease: 'sine.inOut',
+            delay: 0.75,
+          })
+        : null;
+
+      const coronaPulseTween = corona
+        ? gsap.to(corona, {
+            opacity: 0.84,
+            duration: 6.5,
+            yoyo: true,
+            repeat: -1,
+            ease: 'sine.inOut',
+            delay: 1.4,
+          })
+        : null;
+
+      // 2. Smooth entrance choreography (~1.55s total: edge-to-edge ignition + pure vertical descent)
+      const introTl = gsap.timeline();
+
+      if (atmosphere) {
+        introTl.fromTo(
+          atmosphere,
+          { opacity: 0.45 },
+          { opacity: 1, duration: 1.45, ease: 'power2.out' },
+          0
+        );
+      }
+
+      if (planetEnter) {
+        introTl.fromTo(
+          planetEnter,
+          { y: -76 },
+          { y: 0, duration: 1.45, ease: 'power3.out' },
+          0
+        );
+      }
+
+      if (corona) {
+        introTl.fromTo(
+          corona,
+          { opacity: 0.5 },
+          { opacity: 1, duration: 1.3, ease: 'power2.out' },
+          0
+        );
+      }
+
+      if (glyphs.length) {
+        introTl.fromTo(
+          glyphs,
+          { y: 26, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.78,
+            stagger: 0.045,
+            ease: 'power4.out',
+          },
+          0.18
+        );
+      }
+
+      if (sheen) {
+        introTl.fromTo(
+          sheen,
+          { x: -240, opacity: 0.85 },
+          {
+            x: 920,
+            opacity: 0,
+            duration: 0.95,
+            ease: 'power2.inOut',
+          },
+          0.48
+        );
+      }
+
+      if (dot) {
+        introTl.fromTo(
+          dot,
+          { y: -14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+          0.62
+        );
+      }
+
+      if (dotFlare) {
+        introTl.fromTo(
+          dotFlare,
+          { opacity: 0 },
+          { opacity: 0.9, duration: 0.7, ease: 'power2.out' },
+          0.62
+        );
+      }
+
+      if (express) {
+        introTl.fromTo(
+          express,
+          { y: 8, opacity: 0 },
+          { y: 0, opacity: 0.92, duration: 0.55, ease: 'power3.out' },
+          0.62
+        );
+      }
+
+      if (copyItems.length) {
+        introTl.fromTo(
+          copyItems,
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.68, stagger: 0.09, ease: 'power3.out' },
+          0.76
+        );
+      }
+
+      return () => {
+        introTl.kill();
+        floatTween?.kill();
+        coronaPulseTween?.kill();
+        gsap.set(
+          [
+            atmosphere,
+            planetEnter,
+            planetFloat,
+            corona,
+            sheen,
+            dot,
+            dotFlare,
+            express,
+            ...Array.from(glyphs),
+            ...Array.from(copyItems),
+          ].filter(Boolean),
+          { clearProps: 'transform,opacity' }
+        );
+      };
+    });
+  });
+</script>

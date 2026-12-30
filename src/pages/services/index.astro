@@ -1,0 +1,499 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import MorphLucide from '../../components/MorphLucide.astro';
+import CtaButton from '../../components/CtaButton.astro';
+import { speakerServices } from '../../data/services';
+
+const buildServices = speakerServices.filter((s) => s.pillar === 'build');
+const growServices = speakerServices.filter((s) => s.pillar === 'grow');
+const speakerCalendlyUrl = 'https://calendly.com/stocksuniversity/speak-up';
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://speakupexpress.com';
+const servicesUrl = `${siteOrigin}/services`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${servicesUrl}#collection`,
+      url: servicesUrl,
+      name: 'SpeakUp Express Services for Founders & Speakers',
+      description:
+        'Explore six modular SpeakUp Express services: signature talk coaching, speaker media kits, landing pages, stage booking, sales funnels, and LinkedIn.',
+    },
+    {
+      '@type': 'ItemList',
+      itemListElement: speakerServices.map((s, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: s.title,
+        url: `${siteOrigin}/services/${s.slug}`,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin },
+        { '@type': 'ListItem', position: 2, name: 'Services', item: servicesUrl },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Speaker Booking, Coaching & Funnels | SpeakUp Express"
+  description="Explore six modular SpeakUp Express services: signature talk coaching, speaker media kits, landing pages, stage booking, sales funnels, and LinkedIn."
+  canonicalPath="/services"
+  schemaJsonLd={schema}
+>
+  <Header />
+
+  <main id="main-content" class="bg-stage text-ink">
+    <!-- Connected Hero -> Rising Paper Curtain for Services Hub -->
+    <div id="services-curtain-bridge" class="relative bg-stage">
+      <!-- Dark Editorial Hero with Warm Amber Atmospheric Glow (sticky while paper catalog rises over it) -->
+      <section
+        id="services-hub-hero"
+        class="sticky top-0 z-10 overflow-hidden bg-stage pb-24 pt-32 text-on-stage sm:pb-28 sm:pt-36"
+      >
+        <div
+          aria-hidden="true"
+          data-services-hero-glow
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-72 opacity-90 will-change-transform"
+          style="background: radial-gradient(ellipse 72% 78% at 50% 100%, rgba(247, 165, 65, 0.32) 0%, rgba(201, 100, 20, 0.12) 52%, transparent 82%);"
+        ></div>
+
+        <div data-services-hero-inner class="relative z-10 mx-auto max-w-7xl px-5 will-change-transform sm:px-8 lg:px-10">
+          <h1 class="max-w-4xl font-poster text-4xl leading-[0.98] tracking-[-0.03em] text-on-stage sm:text-6xl">
+            Speaker representation <span class="font-editorial font-normal">built to get you booked.</span>
+          </h1>
+          <p class="mt-6 max-w-[58ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
+            Six modular disciplines behind Launch, Book, and Convert so you can build your pitch, get pitched onto 80+ stages a month, and turn talks into customers.
+          </p>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <CtaButton
+              href={speakerCalendlyUrl}
+              label="Book a Strategy Call"
+              variant="primary"
+              surface="dark"
+              icon="ArrowUpRight"
+            />
+            <CtaButton
+              href="/pricing"
+              label="Compare Packages"
+              variant="secondary"
+              surface="dark"
+              icon="ArrowRight"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Services Grouped into Two Balanced 3-Card Pillars (Rising Paper Curtain) -->
+      <section
+        id="for-speakers"
+        class="relative z-20 overflow-x-clip bg-transparent text-ink"
+      >
+        <div
+          data-services-sheet
+          class="rounded-t-[32px] bg-paper py-20 shadow-[0_-32px_90px_rgba(0,0,0,0.65)] will-change-transform sm:rounded-t-[44px] sm:py-24"
+        >
+          <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <!-- Pillar 01: Build & Pitch -->
+            <div data-pillar-header class="relative flex flex-col justify-between gap-4 pb-8 md:flex-row md:items-end">
+              <div>
+                <h2 class="font-poster text-3xl text-ink sm:text-4xl">
+                  Build your pitch and booking assets
+                </h2>
+                <p class="mt-2 max-w-[54ch] text-base text-ink-secondary">
+                  One-page offer, signature talk coaching, speaker sheet with free press kit bonus, and stage landing pages built so organizers say yes faster.
+                </p>
+              </div>
+              <a
+                href="/pricing"
+                class="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+              >
+                <span>Compare packages</span>
+                <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2} />
+              </a>
+              <span
+                data-pillar-rule
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-paper-line"
+              ></span>
+            </div>
+
+            <div data-pillar-grid="build" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {buildServices.map((service) => (
+                <a
+                  href={`/services/${service.slug}`}
+                  data-service-card="build"
+                  class="svc-hub-card group flex flex-col justify-between rounded-2xl border border-paper-line bg-white p-7 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-ink/30 sm:p-8"
+                >
+                  <div>
+                    <h3 class="font-poster text-2xl text-ink transition-colors group-hover:text-light-text">
+                      {service.title}
+                    </h3>
+                    <p class="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
+                      {service.summary}
+                    </p>
+                    <ul class="mt-5 space-y-2 border-t border-paper-line pt-4 text-xs font-medium text-ink-secondary">
+                      {service.deliverables.slice(0, 3).map((d) => (
+                        <li class="flex items-center gap-2">
+                          <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-light-dot"></span>
+                          <span>{d.heading}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div class="mt-7 flex items-center justify-between border-t border-paper-line pt-4 text-sm font-semibold text-ink">
+                    <span>Explore service</span>
+                    <MorphLucide
+                      name="ArrowRight"
+                      size={16}
+                      strokeWidth={2.2}
+                      class="transition-transform duration-200 group-hover:translate-x-1"
+                    />
+                  </div>
+                </a>
+              ))}
+            </div>
+
+            <!-- Pillar 02: Book & Convert -->
+            <div data-pillar-header class="relative mt-20 flex flex-col justify-between gap-4 pb-8 md:flex-row md:items-end">
+              <div>
+                <h2 class="font-poster text-3xl text-ink sm:text-4xl">
+                  Book stages and turn talks into customers
+                </h2>
+                <p class="mt-2 max-w-[54ch] text-base text-ink-secondary">
+                  At least 80 tailored pitches a month, stage-to-client QR sales funnels, and an optional LinkedIn content management add-on.
+                </p>
+              </div>
+              <a
+                href="/speakers"
+                class="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+              >
+                <span>See represented speakers</span>
+                <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2} />
+              </a>
+              <span
+                data-pillar-rule
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-paper-line"
+              ></span>
+            </div>
+
+            <div data-pillar-grid="grow" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {growServices.map((service) => (
+                <a
+                  href={`/services/${service.slug}`}
+                  data-service-card="grow"
+                  class="svc-hub-card group flex flex-col justify-between rounded-2xl border border-paper-line bg-white p-7 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-ink/30 sm:p-8"
+                >
+                  <div>
+                    <h3 class="font-poster text-2xl text-ink transition-colors group-hover:text-light-text">
+                      {service.title}
+                    </h3>
+                    <p class="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
+                      {service.summary}
+                    </p>
+                    <ul class="mt-5 space-y-2 border-t border-paper-line pt-4 text-xs font-medium text-ink-secondary">
+                      {service.deliverables.slice(0, 3).map((d) => (
+                        <li class="flex items-center gap-2">
+                          <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-light-dot"></span>
+                          <span>{d.heading}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div class="mt-7 flex items-center justify-between border-t border-paper-line pt-4 text-sm font-semibold text-ink">
+                    <span>Explore service</span>
+                    <MorphLucide
+                      name="ArrowRight"
+                      size={16}
+                      strokeWidth={2.2}
+                      class="transition-transform duration-200 group-hover:translate-x-1"
+                    />
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- For Event Organizers Strip -->
+    <section id="services-organizers-strip" class="relative z-20 border-t border-paper-line bg-paper-subtle py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div
+          data-organizers-card
+          class="grid items-center gap-10 rounded-2xl bg-stage p-8 text-on-stage sm:p-12 lg:grid-cols-[1.2fr_0.8fr]"
+        >
+          <div>
+            <h2 class="font-poster text-3xl text-on-stage sm:text-4xl">
+              Need a vetted keynote speaker, panelist, or podcast guest?
+            </h2>
+            <p class="mt-4 max-w-[54ch] text-sm leading-relaxed text-on-stage-muted sm:text-base">
+              Browse our curated roster or share your audience, format, and date. We send a matched speaker shortlist without agency guesswork.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
+            <CtaButton
+              href="/for-organizers"
+              label="Explore Organizer Booking"
+              variant="primary"
+              surface="dark"
+              icon="ArrowRight"
+            />
+            <CtaButton
+              href="/speakers"
+              label="Browse Vetted Speakers"
+              variant="secondary"
+              surface="dark"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .svc-hub-card.is-gsap-entering {
+    transition: none !important;
+  }
+</style>
+
+<script>
+  import { gsap, initMotion, MOTION } from '../../lib/motion';
+
+  const mainEl = document.getElementById('main-content');
+
+  if (mainEl) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const heroInner = mainEl.querySelector<HTMLElement>('[data-services-hero-inner]');
+      const heroGlow = mainEl.querySelector<HTMLElement>('[data-services-hero-glow]');
+      const speakersSection = mainEl.querySelector<HTMLElement>('#for-speakers');
+      const paperSheet = mainEl.querySelector<HTMLElement>('[data-services-sheet]');
+      const pillarHeaders = gsap.utils.toArray<HTMLElement>('[data-pillar-header]', mainEl);
+      const buildGrid = mainEl.querySelector<HTMLElement>('[data-pillar-grid="build"]');
+      const buildCards = gsap.utils.toArray<HTMLElement>('[data-service-card="build"]', mainEl);
+      const growGrid = mainEl.querySelector<HTMLElement>('[data-pillar-grid="grow"]');
+      const growCards = gsap.utils.toArray<HTMLElement>('[data-service-card="grow"]', mainEl);
+      const orgCard = mainEl.querySelector<HTMLElement>('[data-organizers-card]');
+
+      // 1. Sticky Rising Curtain: Hero recedes in depth while #for-speakers paper sheet lifts over it
+      if (speakersSection && heroInner) {
+        gsap.to(heroInner, {
+          y: isDesktop ? -28 : -14,
+          scale: isDesktop ? 0.91 : 0.95,
+          opacity: 0.2,
+          ease: MOTION.ease.scrub,
+          scrollTrigger: {
+            trigger: speakersSection,
+            start: 'top 95%',
+            end: 'top 14%',
+            scrub: 0.35,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+
+      if (speakersSection && heroGlow) {
+        gsap.to(heroGlow, {
+          scale: 1.12,
+          opacity: 0.45,
+          ease: MOTION.ease.scrub,
+          scrollTrigger: {
+            trigger: speakersSection,
+            start: 'top 95%',
+            end: 'top 18%',
+            scrub: 0.35,
+          },
+        });
+      }
+
+      if (speakersSection && paperSheet) {
+        gsap.fromTo(
+          paperSheet,
+          { scaleX: isDesktop ? 0.945 : 0.975, y: 20 },
+          {
+            scaleX: 1,
+            y: 0,
+            ease: MOTION.ease.scrub,
+            scrollTrigger: {
+              trigger: speakersSection,
+              start: 'top 92%',
+              end: 'top 22%',
+              scrub: 0.35,
+              invalidateOnRefresh: true,
+              onLeave: () => gsap.set(paperSheet, { clearProps: 'transform,willChange' }),
+            },
+          }
+        );
+      }
+
+      // 2. Pillar Headers: vertical clip unmask + hairline divider drawing across
+      pillarHeaders.forEach((header) => {
+        const rule = header.querySelector<HTMLElement>('[data-pillar-rule]');
+        const textEls = header.querySelectorAll('h2, p, a');
+
+        const tl = gsap.timeline({
+          defaults: { ease: MOTION.ease.reveal },
+          scrollTrigger: {
+            trigger: header,
+            start: 'top 72%',
+            once: true,
+          },
+        });
+
+        tl.fromTo(
+          textEls,
+          { clipPath: 'inset(0% 0% 100% 0%)', y: 16 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            y: 0,
+            duration: 0.7,
+            stagger: 0.08,
+            clearProps: 'clipPath,transform,willChange',
+          },
+          0
+        );
+
+        if (rule) {
+          tl.from(rule, { scaleX: 0, duration: 0.82, ease: 'power3.out', clearProps: 'transform' }, 0.14);
+        }
+      });
+
+      // 3. Pillar 01 (Build): 3D perspective tilt-up card deal (NOT a fade)
+      if (buildGrid && buildCards.length) {
+        if (isDesktop) {
+          gsap.set(buildGrid, { perspective: 1200 });
+          gsap.from(buildCards, {
+            rotationX: 16,
+            y: 44,
+            scale: 0.94,
+            transformOrigin: 'top center',
+            duration: 0.78,
+            stagger: 0.11,
+            ease: 'power3.out',
+            onStart: () => buildCards.forEach((c) => c.classList.add('is-gsap-entering')),
+            onComplete: () => {
+              buildCards.forEach((c) => {
+                c.classList.remove('is-gsap-entering');
+                gsap.set(c, { clearProps: 'transform,willChange' });
+              });
+            },
+            scrollTrigger: {
+              trigger: buildGrid,
+              start: 'top 68%',
+              once: true,
+            },
+          });
+        } else {
+          buildCards.forEach((card) => {
+            gsap.fromTo(
+              card,
+              { clipPath: 'inset(0% 0% 100% 0% round 16px)', y: 20 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                y: 0,
+                duration: 0.65,
+                ease: MOTION.ease.reveal,
+                clearProps: 'clipPath,transform,willChange',
+                scrollTrigger: {
+                  trigger: card,
+                  start: 'top 76%',
+                  once: true,
+                },
+              }
+            );
+          });
+        }
+      }
+
+      // 4. Pillar 02 (Book & Convert): Scrubbed converging lateral assembly (left / center / right locking into grid)
+      if (growGrid && growCards.length === 3 && isDesktop) {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: growGrid,
+            start: 'top 84%',
+            end: 'top 30%',
+            scrub: 0.55,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const entering = self.progress < 0.98;
+              growCards.forEach((c) => c.classList.toggle('is-gsap-entering', entering));
+            },
+            onLeave: () => {
+              growCards.forEach((c) => {
+                c.classList.remove('is-gsap-entering');
+                gsap.set(c, { clearProps: 'transform,willChange' });
+              });
+            },
+          },
+        });
+
+        tl.fromTo(growCards[0], { x: -56, y: 24, rotation: -1.4 }, { x: 0, y: 0, rotation: 0, ease: MOTION.ease.scrub }, 0)
+          .fromTo(growCards[1], { y: 64, scale: 0.94 }, { y: 0, scale: 1, ease: MOTION.ease.scrub }, 0)
+          .fromTo(growCards[2], { x: 56, y: 24, rotation: 1.4 }, { x: 0, y: 0, rotation: 0, ease: MOTION.ease.scrub }, 0);
+      } else if (growCards.length) {
+        growCards.forEach((card) => {
+          gsap.fromTo(
+            card,
+            { y: 36, scale: 0.95 },
+            {
+              y: 0,
+              scale: 1,
+              ease: MOTION.ease.scrub,
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 84%',
+                end: 'top 42%',
+                scrub: 0.5,
+                onLeave: () => gsap.set(card, { clearProps: 'transform,willChange' }),
+              },
+            }
+          );
+        });
+      }
+
+      // 5. Event Organizers Dark Strip: scrubbed widescreen iris expansion
+      if (orgCard) {
+        gsap.fromTo(
+          orgCard,
+          { clipPath: 'inset(10% 6% 10% 6% round 16px)', scale: 0.95 },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 16px)',
+            scale: 1,
+            ease: MOTION.ease.scrub,
+            scrollTrigger: {
+              trigger: orgCard,
+              start: 'top 86%',
+              end: 'top 38%',
+              scrub: 0.5,
+              onLeave: () => gsap.set(orgCard, { clearProps: 'clipPath,transform,willChange' }),
+            },
+          }
+        );
+      }
+
+      return () => {
+        [...buildCards, ...growCards].forEach((c) => c.classList.remove('is-gsap-entering'));
+      };
+    }, mainEl);
+  }
+</script>

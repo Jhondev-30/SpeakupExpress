@@ -1,0 +1,180 @@
+---
+// Dual opposing monochromatic grayscale logo marquee (color + pause on hover)
+const row1Logos = [
+  { name: 'United Nations', logo: '/images/featured/united-nations.webp', href: '/about' },
+  { name: 'TED & TEDx', logo: '/images/featured/ted.webp', href: '/speakers/nick-rogers' },
+  { name: '1 Million Cups', logo: '/images/featured/1-million-cups.webp', href: '/speakers/philip-jayhawk-chan' },
+  { name: 'CNTV', logo: '/images/featured/cntv.webp', href: '/speakers' },
+  { name: 'Epic Global Network', logo: '/images/featured/epic-global-network.webp', href: '/speakers' },
+  { name: 'Unstoppable Podcast', logo: '/images/featured/unstoppable-podcast.webp', href: '/speakers' },
+  { name: 'Nova Hub', logo: '/images/featured/nova-hub.webp', href: '/events' },
+];
+
+const row2Logos = [
+  { name: 'All American Speakers', logo: '/images/featured/all-american-speakers.svg', href: '/speakers/dr-phillip-meade' },
+  { name: 'Getting Speakers Booked', logo: '/images/featured/getting-speakers-booked.svg', href: '/speakers' },
+  { name: 'Her Story: The Gathering', logo: '/images/featured/her-story-gathering.svg', href: '/speakers' },
+  { name: 'Lead Empowered TV', logo: '/images/featured/lead-empowered-tv.svg', href: '/speakers' },
+  { name: 'The Deep Wealth Podcast', logo: '/images/featured/deep-wealth-podcast.svg', href: '/speakers/philip-jayhawk-chan' },
+  { name: 'OPEX World Summit', logo: '/images/featured/opex-world-summit.svg', href: '/speakers/dr-phillip-meade' },
+  { name: 'USA AI Summit', logo: '/images/featured/usa-ai-summit.svg', href: '/speakers/dr-phillip-meade' },
+  { name: 'Vistage', logo: '/images/featured/vistage.svg', href: '/speakers/dr-phillip-meade' },
+  { name: 'Dallas TAG Talks', logo: '/images/featured/dallas-tag-talks.svg', href: '/speakers/philip-jayhawk-chan' },
+  { name: 'The Top 100 Magazine', logo: '/images/featured/top-100-magazine.svg', href: '/speakers/philip-jayhawk-chan' },
+  { name: 'HRchat Podcast', logo: '/images/featured/hrchat-podcast.svg', href: '/speakers/dr-phillip-meade' },
+  { name: 'Consistent Speaker Summit', logo: '/images/featured/consistent-speaker-summit.svg', href: '/about' },
+];
+
+const row1Track = [...row1Logos, ...row1Logos];
+const row1Items = [...row1Track, ...row1Track];
+const row2Items = [...row2Logos, ...row2Logos];
+---
+
+<section
+  id="featured-stages"
+  aria-label="Featured stages, podcasts and media platforms"
+  class="sticky top-16 z-10 overflow-hidden bg-stage pb-24 pt-16 text-on-stage sm:pb-28 sm:pt-20 lg:pb-32 lg:pt-24"
+>
+  <div data-sponsors-inner class="origin-top will-change-transform">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <h2
+        data-sponsors-heading
+        class="text-center font-poster text-4xl leading-[1.02] text-on-stage sm:text-5xl lg:text-6xl"
+      >
+        Featured stages &amp; media.
+      </h2>
+      <p
+        data-sponsors-sub
+        class="mx-auto mt-3.5 max-w-[54ch] text-center text-sm leading-relaxed text-on-stage-muted sm:text-base"
+      >
+        Conferences, networks, and podcasts where SpeakUp Express speakers have appeared.
+      </p>
+    </div>
+
+    <!-- Dual opposing grayscale logo marquee (grayscale by default, full color on hover, pause on hover) -->
+    <div
+      data-sponsors-tracks
+      class="stages-marquee-wrap relative mt-9 flex flex-col gap-2 overflow-hidden sm:mt-11 sm:gap-3"
+      style="-webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);"
+    >
+      <div class="stages-row flex w-max items-center">
+        {row1Items.map((item, idx) => (
+          <a
+            href={item.href}
+            aria-label={item.name}
+            aria-hidden={idx >= row1Logos.length ? 'true' : undefined}
+            tabindex={idx >= row1Logos.length ? -1 : undefined}
+            class="group mx-1.5 flex h-20 w-28 shrink-0 items-center justify-center rounded-2xl px-2 py-2 transition-all duration-300 sm:mx-2 sm:h-24 sm:w-36 sm:px-2.5 sm:py-2"
+          >
+            <img
+              src={item.logo}
+              alt={idx < row1Logos.length ? `${item.name} logo` : ''}
+              width="224"
+              height="224"
+              loading="lazy"
+              decoding="async"
+              class="max-h-full max-w-full object-contain opacity-65 grayscale brightness-125 transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0 group-hover:brightness-100"
+            />
+          </a>
+        ))}
+      </div>
+
+      <div class="stages-row-reverse flex w-max items-center">
+        {row2Items.map((item, idx) => (
+          <a
+            href={item.href}
+            aria-label={item.name}
+            aria-hidden={idx >= row2Logos.length ? 'true' : undefined}
+            tabindex={idx >= row2Logos.length ? -1 : undefined}
+            class="group mx-1.5 flex h-20 w-28 shrink-0 items-center justify-center rounded-2xl px-2 py-2 transition-all duration-300 sm:mx-2 sm:h-24 sm:w-36 sm:px-2.5 sm:py-2"
+          >
+            <img
+              src={item.logo}
+              alt={idx < row2Logos.length ? `${item.name} logo` : ''}
+              width="224"
+              height="224"
+              loading="lazy"
+              decoding="async"
+              class="max-h-full max-w-full object-contain opacity-65 grayscale brightness-125 transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0 group-hover:brightness-100"
+            />
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, initMotion, MOTION } from '../lib/motion';
+
+  const section = document.getElementById('featured-stages');
+  if (section) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const inner = section.querySelector<HTMLElement>('[data-sponsors-inner]');
+      const painSection = document.getElementById('pain-points');
+
+      // Connected sticky curtain handoff:
+      // As #pain-points physically rises over the pinned Featured Stages & Media section,
+      // the dark marquee recedes backward in scale & light so the paper surface overtakes it dramatically.
+      if (inner && painSection) {
+        gsap.to(inner, {
+          y: isDesktop ? -28 : -14,
+          scale: isDesktop ? 0.9 : 0.94,
+          opacity: 0.22,
+          ease: MOTION.ease.scrub,
+          scrollTrigger: {
+            trigger: painSection,
+            start: 'top 96%',
+            end: 'top 12%',
+            scrub: 0.35,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+    }, section);
+  }
+</script>
+
+<style>
+  .stages-row {
+    will-change: transform;
+    animation: stagesScrollLeft 42s linear infinite;
+  }
+
+  .stages-row-reverse {
+    will-change: transform;
+    animation: stagesScrollRight 40s linear infinite;
+  }
+
+  .stages-marquee-wrap:hover .stages-row,
+  .stages-marquee-wrap:hover .stages-row-reverse {
+    animation-play-state: paused;
+  }
+
+  @keyframes stagesScrollLeft {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes stagesScrollRight {
+    0% {
+      transform: translate3d(-50%, 0, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stages-row,
+    .stages-row-reverse {
+      animation: none;
+    }
+  }
+</style>

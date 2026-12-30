@@ -1,0 +1,120 @@
+---
+import type { Speaker } from '../data/speakers';
+
+interface Props {
+  speaker: Speaker;
+  eager?: boolean;
+}
+
+const { speaker, eager = false } = Astro.props;
+
+const searchText = [
+  speaker.name,
+  speaker.role,
+  speaker.headline,
+  speaker.category,
+  speaker.location ?? '',
+  speaker.topics.join(' '),
+  speaker.formats.join(' '),
+  speaker.summary,
+  speaker.bio.join(' '),
+  speaker.talks
+    .map((t) => [t.title, t.description ?? '', ...(t.takeaways ?? [])].join(' '))
+    .join(' '),
+  speaker.audiences.map((a) => `${a.title} ${a.detail}`).join(' '),
+  speaker.engagements.map((e) => `${e.name} ${e.detail ?? ''}`).join(' '),
+]
+  .join(' ')
+  .toLowerCase();
+
+const locationKeys: string[] = [];
+if (speaker.location?.includes('Florida')) locationKeys.push('florida');
+if (speaker.location?.includes('Kansas')) locationKeys.push('kansas');
+if (speaker.location?.includes('Texas')) locationKeys.push('texas');
+if (speaker.location?.includes('Worldwide')) locationKeys.push('worldwide');
+if (locationKeys.length === 0) locationKeys.push('on-request');
+
+const normalizedFeeBand =
+  speaker.feeBand === '1500-5000' || speaker.feeBand === 'under-5000'
+    ? 'under-5000'
+    : speaker.feeBand ?? 'on-request';
+
+const DELIVERY_MODES = ['In person', 'Virtual', 'Hybrid'];
+const deliveryModes = speaker.formats.filter((f) => DELIVERY_MODES.includes(f));
+
+const engagementSet = new Set(
+  speaker.formats.filter((f) => !DELIVERY_MODES.includes(f))
+);
+if (
+  (deliveryModes.includes('In person') || deliveryModes.includes('Virtual')) &&
+  speaker.talks.length > 0
+) {
+  engagementSet.add('Keynote');
+}
+const engagementFormats = Array.from(engagementSet);
+
+const primaryTopic = speaker.topics[0] ?? speaker.category;
+const shortLocation = speaker.location?.split(' · ')[0] ?? 'Worldwide';
+const modeSummary =
+  deliveryModes.includes('In person') && deliveryModes.includes('Virtual')
+    ? 'In person & Virtual'
+    : deliveryModes[0] ?? 'Available on request';
+---
+
+<article
+  class="card speaker-card h-full"
+  data-speaker-card
+  data-name={speaker.name}
+  data-featured={speaker.featured ? '1' : '0'}
+  data-category={speaker.category}
+  data-location={locationKeys.join('|')}
+  data-fee={normalizedFeeBand}
+  data-modes={deliveryModes.join('|')}
+  data-engagements={engagementFormats.join('|')}
+  data-formats={speaker.formats.join('|')}
+  data-topics={speaker.topics.join('|')}
+  data-search={searchText}
+>
+  <a
+    href={`/speakers/${speaker.slug}`}
+    class="group flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white text-ink transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-ink/25 hover:shadow-[0_18px_40px_rgba(17,17,20,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-text"
+    aria-label={`View ${speaker.name}'s speaker profile`}
+  >
+    <div class="relative aspect-[4/5] w-full overflow-hidden bg-stage-surface">
+      {speaker.portrait ? (
+        <img
+          src={speaker.portrait}
+          alt={`Portrait of ${speaker.name}`}
+          width="640"
+          height="800"
+          class="h-full w-full object-cover object-[50%_18%] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          style={speaker.portraitPosition ? `object-position: ${speaker.portraitPosition}` : undefined}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      ) : (
+        <div class="flex h-full flex-col justify-between overflow-hidden p-6 text-on-stage" aria-hidden="true">
+          <span class="text-xs font-medium text-on-stage-muted">{speaker.category}</span>
+          <span class="self-center font-poster text-[6.5rem] leading-none text-white/12">
+            {speaker.initials}
+          </span>
+          <span class="border-t border-white/12 pt-3 text-xs font-medium text-on-stage-muted">
+            Profile sheet on request
+          </span>
+        </div>
+      )}
+    </div>
+
+    <div class="p-4 sm:p-5">
+      <h3 class="font-poster text-lg leading-tight text-ink transition-colors duration-200 group-hover:text-light-text sm:text-xl">
+        {speaker.name}
+      </h3>
+      <p class="mt-1 truncate text-xs font-medium text-ink-secondary sm:text-sm">
+        {primaryTopic}
+      </p>
+      <p class="mt-2 truncate text-xs text-ink-muted/90">
+        {shortLocation} · {modeSummary}
+      </p>
+    </div>
+  </a>
+</article>

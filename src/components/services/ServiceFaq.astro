@@ -1,0 +1,31 @@
+---
+import FaqSection from '../FaqSection.astro';
+import type { ServiceDetail } from '../../data/services';
+
+interface Props {
+  service: ServiceDetail;
+  calendlyUrl?: string;
+}
+
+const {
+  service,
+  calendlyUrl = 'https://calendly.com/stocksuniversity/speak-up',
+} = Astro.props;
+---
+
+<FaqSection
+  id="service-faq"
+  heading={`Questions about ${service.navLabel}.`}
+  subtitle="Direct answers on timelines, ownership, founder time commitment, and how this module fits your speaking calendar."
+  items={service.faqs}
+  primaryCta={{
+    label: 'Book a Strategy Call',
+    href: calendlyUrl,
+    icon: 'ArrowUpRight',
+  }}
+  secondaryCta={{
+    label: 'See Full Pricing',
+    href: '/pricing',
+  }}
+  borderTop={false}
+/>

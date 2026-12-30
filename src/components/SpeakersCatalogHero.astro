@@ -1,0 +1,308 @@
+---
+import CtaButton from './CtaButton.astro';
+
+interface Props {
+  organizerCalendlyUrl: string;
+}
+
+const { organizerCalendlyUrl } = Astro.props;
+
+interface HeroRosterFrame {
+  src: string;
+  layout: 'full' | 'left' | 'right' | 'right-wide';
+  position: string;
+}
+
+// Curated rotating roster backdrop (Brandon Pitts intentionally excluded).
+// Portrait/square headshots anchor left or right with smooth horizontal fades into #0B0B0D
+// to prevent head cropping and excessive zoom.
+const heroRosterFrames: HeroRosterFrame[] = [
+  {
+    src: '/images/people/sebastian-uzcategui.jpg',
+    layout: 'full',
+    position: 'object-[68%_18%]',
+  },
+  {
+    src: '/images/people/hugo-hernandez.webp',
+    layout: 'left',
+    position: 'object-top',
+  },
+  {
+    src: '/images/people/philip-jayhawk-chan.webp',
+    layout: 'right',
+    position: 'object-top',
+  },
+  {
+    src: '/images/people/philip-meade.webp',
+    layout: 'right-wide',
+    position: 'object-[42%_20%]',
+  },
+  {
+    src: '/images/people/sam-goodwin.webp',
+    layout: 'left',
+    position: 'object-top',
+  },
+  {
+    src: '/images/people/rick-barker.webp',
+    layout: 'right',
+    position: 'object-top',
+  },
+  {
+    src: '/images/people/nick-rogers.webp',
+    layout: 'left',
+    position: 'object-top',
+  },
+];
+
+// Official SpeakUp Express lockup paths from /logos/w3-bricolage-lockup.svg
+const logoWordmarkPath =
+  'M58.72 212.24Q50.24 212.24 42.96 210.56Q35.68 208.88 30.32 205.2Q24.96 201.52 22.16 195.36Q19.36 189.2 19.84 180.4L42.4 178.48Q42.72 183.76 44.8 187.2Q46.88 190.64 50.56 192.24Q54.24 193.84 59.52 193.84Q64.48 193.84 68.08 192.16Q71.68 190.48 71.68 186.48Q71.68 184.4 70.4 183.04Q69.12 181.68 65.68 180.48Q62.24 179.28 55.68 177.68Q47.52 175.6 40.96 173.52Q34.4 171.44 29.76 168.56Q25.12 165.68 22.72 161.44Q20.32 157.2 20.32 150.96Q20.32 142.16 25.04 136.0Q29.76 129.84 38.08 126.56Q46.4 123.28 57.28 123.28Q67.04 123.28 75.52 126.32Q84.0 129.36 88.88 136.24Q93.76 143.12 92.48 154.48L70.4 156.56Q70.88 151.92 69.12 148.64Q67.36 145.36 64.0 143.68Q60.64 142.0 55.84 142.0Q50.4 142.0 47.44 144.0Q44.48 146.0 44.48 149.04Q44.48 151.44 46.32 153.12Q48.16 154.8 52.08 156.0Q56.0 157.2 62.24 158.64Q67.68 159.76 73.6 161.52Q79.52 163.28 84.64 166.24Q89.76 169.2 92.96 174.0Q96.16 178.8 96.16 186.16Q96.16 194.0 91.84 199.92Q87.52 205.84 79.2 209.04Q70.88 212.24 58.72 212.24ZM99.68 233.68V125.52H122.4V151.6H123.52Q125.28 142.16 128.8 135.84Q132.32 129.52 137.84 126.4Q143.36 123.28 151.2 123.28Q161.12 123.28 168.08 128.32Q175.04 133.36 178.64 143.2Q182.24 153.04 182.24 167.44Q182.24 182.96 178.16 192.88Q174.08 202.8 167.04 207.52Q160.0 212.24 151.04 212.24Q143.84 212.24 138.32 209.2Q132.8 206.16 129.2 199.84Q125.6 193.52 124.16 183.92H122.72Q123.52 188.56 124.16 193.6Q124.8 198.64 125.2 203.52Q125.6 208.4 125.6 212.88V233.68ZM141.28 190.96Q146.4 190.96 149.68 187.76Q152.96 184.56 154.48 179.36Q156.0 174.16 156.0 168.4Q156.0 162.0 154.32 156.8Q152.64 151.6 149.36 148.48Q146.08 145.36 141.28 145.36Q138.24 145.36 135.36 146.72Q132.48 148.08 130.24 150.88Q128.0 153.68 126.64 158.0Q125.28 162.32 125.28 168.4V169.36Q125.28 174.16 126.24 177.68Q127.2 181.2 128.8 183.76Q130.4 186.32 132.48 187.92Q134.56 189.52 136.8 190.24Q139.04 190.96 141.28 190.96ZM226.88 212.24Q214.88 212.24 206.8 208.8Q198.72 205.36 193.76 199.36Q188.8 193.36 186.64 185.68Q184.48 178.0 184.48 169.52Q184.48 160.4 186.8 152.08Q189.12 143.76 194.0 137.28Q198.88 130.8 206.64 127.04Q214.4 123.28 225.28 123.28Q236.16 123.28 243.92 127.04Q251.68 130.8 256.32 137.52Q260.96 144.24 262.32 153.04Q263.68 161.84 261.92 172.08L200.64 173.04V158.96L242.08 158.16L238.72 166.32Q239.68 158.96 238.48 153.92Q237.28 148.88 234.08 146.24Q230.88 143.6 225.28 143.6Q219.36 143.6 215.84 146.64Q212.32 149.68 210.88 155.2Q209.44 160.72 209.44 168.24Q209.44 181.2 213.76 187.12Q218.08 193.04 227.04 193.04Q230.88 193.04 233.44 192.08Q236.0 191.12 237.6 189.28Q239.2 187.44 239.84 184.8Q240.48 182.16 240.32 178.8L264.0 180.08Q264.48 185.36 262.96 190.96Q261.44 196.56 257.28 201.36Q253.12 206.16 245.68 209.2Q238.24 212.24 226.88 212.24ZM290.08 212.24Q283.68 212.24 277.92 210.0Q272.16 207.76 268.48 202.72Q264.8 197.68 264.8 189.2Q264.8 181.36 267.84 176.48Q270.88 171.6 276.0 168.64Q281.12 165.68 287.2 164.16Q293.28 162.64 299.2 161.52Q307.52 159.92 311.68 158.96Q315.84 158.0 317.36 156.72Q318.88 155.44 318.88 153.2Q318.88 148.56 315.44 146.16Q312.0 143.76 306.4 143.76Q302.88 143.76 299.36 145.04Q295.84 146.32 293.6 149.6Q291.36 152.88 291.52 158.96L268.48 157.36Q268.16 147.28 271.52 140.64Q274.88 134.0 280.72 130.24Q286.56 126.48 293.52 124.88Q300.48 123.28 307.36 123.28Q320.0 123.28 328.16 128.0Q336.32 132.72 340.24 141.6Q344.16 150.48 344.16 163.12V210.0H321.76V185.84H320.8Q320.16 193.04 316.08 199.04Q312.0 205.04 305.36 208.64Q298.72 212.24 290.08 212.24ZM300.8 193.36Q303.52 193.36 306.64 192.32Q309.76 191.28 312.56 188.88Q315.36 186.48 317.12 182.24Q318.88 178.0 318.88 171.76V167.92L323.2 167.44Q321.92 169.52 318.96 170.8Q316.0 172.08 312.32 172.8Q308.64 173.52 304.88 174.24Q301.12 174.96 297.92 176.16Q294.72 177.36 292.72 179.36Q290.72 181.36 290.72 184.88Q290.72 189.04 293.68 191.2Q296.64 193.36 300.8 193.36ZM349.92 210.0V98.0H375.2V157.36Q380.64 154.48 384.56 150.8Q388.48 147.12 391.2 142.88Q393.92 138.64 395.6 134.24Q397.28 129.84 398.4 125.52H428.16Q426.4 131.92 423.12 137.92Q419.84 143.92 415.04 149.12Q410.24 154.32 403.92 158.48Q397.6 162.64 389.92 165.36V166.64Q399.84 165.04 406.16 166.24Q412.48 167.44 416.16 170.72Q419.84 174.0 421.84 178.96Q423.84 183.92 424.96 190.0L428.64 210.0H400.64L398.88 195.92Q398.24 190.8 397.12 186.32Q396.0 181.84 392.8 179.04Q389.6 176.24 382.72 176.24H375.2V210.0ZM457.92 212.24Q444.16 212.24 437.52 202.64Q430.88 193.04 430.88 173.2V125.52H456.8V172.88Q456.8 182.16 459.44 185.84Q462.08 189.52 467.04 189.52Q470.56 189.52 473.52 187.68Q476.48 185.84 478.72 182.08Q480.96 178.32 482.16 172.4Q483.36 166.48 483.36 158.16V125.52H509.28V210.0H487.2V177.04H486.08Q485.12 189.36 481.76 197.12Q478.4 204.88 472.48 208.56Q466.56 212.24 457.92 212.24ZM516.0 233.68V125.52H538.72V151.6H539.84Q541.6 142.16 545.12 135.84Q548.64 129.52 554.16 126.4Q559.68 123.28 567.52 123.28Q577.44 123.28 584.4 128.32Q591.36 133.36 594.96 143.2Q598.56 153.04 598.56 167.44Q598.56 182.96 594.48 192.88Q590.4 202.8 583.36 207.52Q576.32 212.24 567.36 212.24Q560.16 212.24 554.64 209.2Q549.12 206.16 545.52 199.84Q541.92 193.52 540.48 183.92H539.04Q539.84 188.56 540.48 193.6Q541.12 198.64 541.52 203.52Q541.92 208.4 541.92 212.88V233.68ZM557.6 190.96Q562.72 190.96 566.0 187.76Q569.28 184.56 570.8 179.36Q572.32 174.16 572.32 168.4Q572.32 162.0 570.64 156.8Q568.96 151.6 565.68 148.48Q562.4 145.36 557.6 145.36Q554.56 145.36 551.68 146.72Q548.8 148.08 546.56 150.88Q544.32 153.68 542.96 158.0Q541.6 162.32 541.6 168.4V169.36Q541.6 174.16 542.56 177.68Q543.52 181.2 545.12 183.76Q546.72 186.32 548.8 187.92Q550.88 189.52 553.12 190.24Q555.36 190.96 557.6 190.96Z';
+
+const logoExpressPath =
+  'M447.9 274V254.96H460.01V257.93H451.16V262.92H459.25V265.89H451.16V271.03H460.16V274ZM468.32 274L474.04 264.4L468.39 254.96H472.12L476.16 262.08H476.62L480.67 254.96H484.4L478.75 264.4L484.47 274H480.74L476.62 266.72H476.16L472.06 274ZM493.54 274V254.96H501.24Q503.01 254.96 504.38 255.67Q505.75 256.37 506.53 257.66Q507.3 258.95 507.3 260.73V261.1Q507.3 262.86 506.5 264.16Q505.7 265.46 504.33 266.16Q502.96 266.87 501.24 266.87H496.81V274ZM496.81 263.9H500.91Q502.32 263.9 503.18 263.14Q504.04 262.38 504.04 261.05V260.78Q504.04 259.44 503.18 258.69Q502.33 257.93 500.91 257.93H496.81ZM516.47 274V254.96H524.6Q526.39 254.96 527.72 255.58Q529.06 256.2 529.8 257.34Q530.54 258.48 530.54 260.04V260.36Q530.54 262.11 529.7 263.18Q528.87 264.25 527.66 264.71V265.17Q528.73 265.22 529.33 265.89Q529.94 266.57 529.94 267.73V274H526.68V268.19Q526.68 267.5 526.31 267.08Q525.95 266.66 525.13 266.66H519.74V274ZM519.74 263.69H524.25Q525.68 263.69 526.48 262.95Q527.27 262.2 527.27 260.94V260.69Q527.27 259.42 526.49 258.67Q525.71 257.93 524.25 257.93H519.74ZM540.19 274V254.96H552.3V257.93H543.45V262.92H551.54V265.89H543.45V271.03H552.45V274ZM568.38 274.38Q566.21 274.38 564.53 273.6Q562.86 272.83 561.92 271.36Q560.97 269.88 560.97 267.78V267.06H564.19V267.78Q564.19 269.65 565.33 270.58Q566.47 271.51 568.38 271.51Q570.32 271.51 571.3 270.71Q572.27 269.91 572.27 268.67Q572.27 267.82 571.8 267.3Q571.34 266.77 570.46 266.44Q569.58 266.11 568.34 265.83L567.52 265.64Q565.63 265.21 564.26 264.55Q562.89 263.89 562.15 262.82Q561.41 261.75 561.41 260.04Q561.41 258.33 562.23 257.11Q563.06 255.89 564.55 255.24Q566.04 254.58 568.06 254.58Q570.07 254.58 571.64 255.27Q573.22 255.95 574.13 257.31Q575.03 258.66 575.03 260.7V261.6H571.81V260.7Q571.81 259.54 571.35 258.83Q570.89 258.12 570.04 257.78Q569.2 257.45 568.06 257.45Q566.36 257.45 565.5 258.11Q564.63 258.78 564.63 259.95Q564.63 260.74 565.03 261.26Q565.42 261.78 566.2 262.12Q566.97 262.46 568.14 262.72L568.96 262.91Q570.91 263.33 572.37 263.99Q573.84 264.66 574.67 265.76Q575.49 266.86 575.49 268.58Q575.49 270.31 574.62 271.61Q573.75 272.91 572.15 273.65Q570.55 274.38 568.38 274.38ZM591.45 274.38Q589.27 274.38 587.6 273.6Q585.93 272.83 584.98 271.36Q584.03 269.88 584.03 267.78V267.06H587.26V267.78Q587.26 269.65 588.4 270.58Q589.53 271.51 591.45 271.51Q593.39 271.51 594.36 270.71Q595.34 269.91 595.34 268.67Q595.34 267.82 594.87 267.3Q594.4 266.77 593.52 266.44Q592.64 266.11 591.4 265.83L590.58 265.64Q588.7 265.21 587.33 264.55Q585.96 263.89 585.21 262.82Q584.47 261.75 584.47 260.04Q584.47 258.33 585.3 257.11Q586.12 255.89 587.62 255.24Q589.11 254.58 591.12 254.58Q593.13 254.58 594.71 255.27Q596.29 255.95 597.19 257.31Q598.1 258.66 598.1 260.7V261.6H594.88V260.7Q594.88 259.54 594.42 258.83Q593.95 258.12 593.11 257.78Q592.26 257.45 591.12 257.45Q589.43 257.45 588.56 258.11Q587.7 258.78 587.7 259.95Q587.7 260.74 588.09 261.26Q588.49 261.78 589.26 262.12Q590.04 262.46 591.21 262.72L592.03 262.91Q593.97 263.33 595.44 263.99Q596.9 264.66 597.73 265.76Q598.56 266.86 598.56 268.58Q598.56 270.31 597.69 271.61Q596.81 272.91 595.21 273.65Q593.62 274.38 591.45 274.38Z';
+---
+
+<!-- Connected Sticky Curtain Bridge: Rotating Roster Hero stays anchored while Post-Hero Wordmark rises over it -->
+<div id="speakers-hero-bridge" class="relative bg-stage">
+<!-- 1. Full-Bleed Editorial Rotating Roster Hero (no overlapping Back button, no AI kicker, original SEO H1 preserved) -->
+<section
+  id="speakers-hero"
+  aria-label="SpeakUp Express Speaker Roster Hero"
+  class="sticky top-0 z-10 flex min-h-svh w-full flex-col justify-center overflow-hidden bg-stage pt-28 pb-16 text-on-stage sm:pt-32 sm:pb-20"
+>
+  <div id="forum-hero-stage" data-speakers-hero-bg class="pointer-events-none absolute inset-0 overflow-hidden bg-stage will-change-transform" aria-hidden="true">
+    {heroRosterFrames.map((frame, index) => (
+      <div
+        data-hero-frame={index}
+        class:list={[
+          'absolute inset-0 bg-stage transition-opacity duration-[1200ms] ease-in-out',
+          index === 0 ? 'opacity-100' : 'opacity-0',
+        ]}
+      >
+        {frame.layout === 'full' ? (
+          <>
+            <img
+              src={frame.src}
+              alt=""
+              width="1400"
+              height="786"
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchpriority={index === 0 ? 'high' : undefined}
+              decoding="async"
+              class:list={['h-full w-full object-cover', frame.position]}
+            />
+            <div
+              class="absolute inset-0"
+              style="background: linear-gradient(to bottom, rgba(11, 11, 13, 0.68) 0%, rgba(11, 11, 13, 0.38) 45%, rgba(11, 11, 13, 0.94) 100%);"
+            ></div>
+          </>
+        ) : frame.layout === 'left' ? (
+          <>
+            <div class="absolute inset-y-0 left-0 w-full overflow-hidden sm:w-[72%] lg:w-[52%] lg:max-w-[780px]">
+              <img
+                src={frame.src}
+                alt=""
+                width="800"
+                height="1000"
+                loading="lazy"
+                decoding="async"
+                class:list={['h-full w-full object-cover', frame.position]}
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(to right, rgba(11, 11, 13, 0.22) 0%, rgba(11, 11, 13, 0.12) 45%, rgba(11, 11, 13, 0.78) 80%, #0B0B0D 100%);"
+              ></div>
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(to bottom, rgba(11, 11, 13, 0.58) 0%, rgba(11, 11, 13, 0.12) 28%, rgba(11, 11, 13, 0.28) 72%, #0B0B0D 100%);"
+              ></div>
+            </div>
+          </>
+        ) : frame.layout === 'right' ? (
+          <>
+            <div class="absolute inset-y-0 right-0 w-full overflow-hidden sm:w-[72%] lg:w-[52%] lg:max-w-[780px]">
+              <img
+                src={frame.src}
+                alt=""
+                width="800"
+                height="1000"
+                loading="lazy"
+                decoding="async"
+                class:list={['h-full w-full object-cover', frame.position]}
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(to left, rgba(11, 11, 13, 0.22) 0%, rgba(11, 11, 13, 0.12) 45%, rgba(11, 11, 13, 0.78) 80%, #0B0B0D 100%);"
+              ></div>
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(to bottom, rgba(11, 11, 13, 0.58) 0%, rgba(11, 11, 13, 0.12) 28%, rgba(11, 11, 13, 0.28) 72%, #0B0B0D 100%);"
+              ></div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div class="absolute inset-y-0 right-0 w-full overflow-hidden lg:w-[72%] lg:max-w-[1080px]">
+              <img
+                src={frame.src}
+                alt=""
+                width="1200"
+                height="800"
+                loading="lazy"
+                decoding="async"
+                class:list={['h-full w-full object-cover', frame.position]}
+              />
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(to left, rgba(11, 11, 13, 0.18) 0%, rgba(11, 11, 13, 0.14) 48%, rgba(11, 11, 13, 0.78) 82%, #0B0B0D 100%);"
+              ></div>
+              <div
+                class="absolute inset-0"
+                style="background: linear-gradient(to bottom, rgba(11, 11, 13, 0.58) 0%, rgba(11, 11, 13, 0.14) 28%, rgba(11, 11, 13, 0.28) 72%, #0B0B0D 100%);"
+              ></div>
+            </div>
+          </>
+        )}
+      </div>
+    ))}
+
+    <!-- Subtle center readability vignette for crisp headline contrast on every slide -->
+    <div
+      class="absolute inset-0"
+      style="background: radial-gradient(ellipse 60% 55% at 50% 52%, rgba(11, 11, 13, 0.52) 0%, rgba(11, 11, 13, 0) 100%);"
+    ></div>
+  </div>
+
+  <!-- Centered headline, copy & CTAs -->
+  <div data-speakers-hero-copy class="relative z-10 mx-auto w-full max-w-[1440px] px-5 will-change-transform sm:px-8 lg:px-10">
+    <div class="mx-auto max-w-4xl text-center">
+      <h1 class="font-poster text-[clamp(2.8rem,7vw,5.6rem)] leading-[1.0] text-on-stage">
+        Find the voice your room will remember.
+      </h1>
+      <p class="mx-auto mt-6 max-w-[48ch] text-base leading-relaxed text-on-stage/90 sm:text-lg">
+        Keynote speakers, leadership advisors, and industry voices backed by SpeakUp Express representation.
+      </p>
+
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+        <CtaButton
+          href="#catalog-bar"
+          label="Explore catalog"
+          variant="primary"
+          surface="dark"
+          size="lg"
+          icon="ArrowDown"
+        />
+
+        <CtaButton
+          href={organizerCalendlyUrl}
+          label="Request recommendations"
+          variant="secondary"
+          surface="dark"
+          size="lg"
+          icon="ArrowUpRight"
+          hoverIcon="CalendarCheck"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Post-Hero Official Wordmark Reveal: Rising Curtain over Sticky Roster Hero -->
+<section
+  id="speakup-catalog-reveal"
+  aria-label="SpeakUp Express"
+  class="relative z-20 overflow-hidden rounded-t-[32px] bg-paper-subtle py-12 text-ink shadow-[0_-32px_90px_rgba(0,0,0,0.68)] sm:rounded-t-[44px] sm:py-16"
+>
+  <div class="relative mx-auto flex max-w-[1440px] justify-center px-4 sm:px-8 lg:px-10">
+    <div id="post-hero-logo-wrap" class="w-full max-w-[580px] sm:max-w-[760px] lg:max-w-[900px]">
+      <svg
+        id="post-hero-logo-svg"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 618 290"
+        class="block h-auto w-full"
+        role="img"
+        aria-label="SpeakUp Express"
+      >
+        <path d={logoWordmarkPath} fill="#111114" />
+        <path d={logoExpressPath} fill="#111114" />
+        <circle cx="470.1" cy="102.3" r="13.6" fill="#F7A541" />
+      </svg>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+  import { gsap, initMotion, MOTION } from '../lib/motion';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frames = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-frame]'));
+
+  // Preserve existing rotating roster backdrop crossfade
+  if (!prefersReducedMotion && frames.length > 1) {
+    let currentIndex = 0;
+
+    setInterval(() => {
+      if (document.hidden) return;
+      const prev = frames[currentIndex];
+      currentIndex = (currentIndex + 1) % frames.length;
+      const next = frames[currentIndex];
+
+      prev.classList.remove('opacity-100');
+      prev.classList.add('opacity-0');
+      next.classList.remove('opacity-0');
+      next.classList.add('opacity-100');
+    }, 4500);
+  }
+
+  const bridge = document.getElementById('speakers-hero-bridge');
+  const heroBg = bridge?.querySelector<HTMLElement>('[data-speakers-hero-bg]');
+  const heroCopy = bridge?.querySelector<HTMLElement>('[data-speakers-hero-copy]');
+  const revealSection = document.getElementById('speakup-catalog-reveal');
+  const logoWrap = document.getElementById('post-hero-logo-wrap');
+
+  if (bridge && revealSection) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      // Sticky rising curtain: Hero copy & stage backdrop recede smoothly as the wordmark paper sheet rises over it
+      const curtainTl = gsap.timeline({
+        defaults: { ease: MOTION.ease.scrub },
+        scrollTrigger: {
+          trigger: revealSection,
+          start: 'top 96%',
+          end: 'top 14%',
+          scrub: 0.4,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      if (heroCopy) {
+        curtainTl.to(heroCopy, { y: isDesktop ? -34 : -18, scale: isDesktop ? 0.9 : 0.94, opacity: 0.16 }, 0);
+      }
+      if (heroBg) {
+        curtainTl.to(heroBg, { scale: 1.06, opacity: 0.35 }, 0);
+      }
+
+      // Preserve existing official wordmark clip-path wipe — timed cleanly in visual focus
+      if (logoWrap) {
+        gsap.fromTo(
+          logoWrap,
+          { clipPath: 'inset(0 100% 0 0)', opacity: 0.2 },
+          {
+            clipPath: 'inset(0 0% 0 0)',
+            opacity: 1,
+            duration: 1.05,
+            ease: 'power3.inOut',
+            clearProps: 'clipPath,opacity',
+            scrollTrigger: {
+              trigger: revealSection,
+              start: 'top 76%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, bridge);
+  }
+</script>

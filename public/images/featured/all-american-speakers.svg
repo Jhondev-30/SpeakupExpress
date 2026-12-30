@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" width="224" height="224" role="img" aria-label="All American Speakers">
+  <rect width="224" height="224" rx="24" fill="#0F2744"/>
+  <rect x="20" y="20" width="184" height="184" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
+  <!-- Shield + star emblem -->
+  <path d="M112 38 L142 49 V78 C142 98 128 112 112 119 C96 112 82 98 82 78 V49 Z" fill="#173861" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M112 52 L117.6 64.5 L131.2 66 L121 75.2 L123.9 88.6 L112 81.8 L100.1 88.6 L103 75.2 L92.8 66 L106.4 64.5 Z" fill="#FFFFFF"/>
+  <!-- Crimson accent bar -->
+  <rect x="46" y="131" width="132" height="4" rx="2" fill="#C81E3A"/>
+  <!-- Wordmark -->
+  <text x="112" y="156" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="1.8" fill="#FFFFFF">ALL AMERICAN</text>
+  <text x="112" y="177" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="800" letter-spacing="3.2" fill="#FFFFFF">SPEAKERS</text>
+  <text x="112" y="196" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="3.5" fill="#F3B5BF">AAE BUREAU</text>
+</svg>

@@ -1,0 +1,392 @@
+---
+import MorphLucide from './MorphLucide.astro';
+import type { LucideIconName } from '../lib/icons';
+
+interface HeadacheItem {
+  id: string;
+  icon: LucideIconName;
+  title: string;
+  body: string;
+  href: string;
+}
+
+const headaches: HeadacheItem[] = [
+  {
+    id: 'pain-visibility',
+    icon: 'EyeOff',
+    title: 'The best kept secret',
+    body: 'You built proven results, yet the conferences and podcasts full of your ideal buyers still do not know you. We pitch your voice to the rooms that matter.',
+    href: '/services/speaker-booking',
+  },
+  {
+    id: 'pain-assets',
+    icon: 'FileText',
+    title: 'No signature talk or booking kit',
+    body: 'Organizers decide fast, and scattered bios cost you invitations. We shape your offer, signature talk, speaker sheet, press kit, and stage landing page so you look ready.',
+    href: '/services/speaker-media-kit',
+  },
+  {
+    id: 'pain-deadlines',
+    icon: 'Clock',
+    title: 'No time to hunt deadlines',
+    body: 'Tracking niche conferences, higher value stages, and verified podcast hosts takes a full time desk. Our booking support runs outreach every month for you.',
+    href: '#phase-02',
+  },
+  {
+    id: 'pain-funnel',
+    icon: 'TrendingUp',
+    title: 'Great talks with zero follow up',
+    body: 'Stepping off stage to applause without a QR call to action, funnel page, or email sequence lets warm listeners walk away. We build the sales system behind your talk.',
+    href: '/services/speaker-sales-funnel',
+  },
+];
+---
+
+<section
+  id="pain-points"
+  aria-labelledby="pain-points-heading"
+  class="relative z-20 scroll-mt-24 overflow-x-clip bg-transparent text-ink"
+>
+  <!-- Rising Editorial Paper Curtain physically overtaking the sticky Featured Stages section -->
+  <div
+    data-pain-sheet
+    class="relative rounded-t-[32px] bg-paper pb-20 pt-20 shadow-[0_-32px_90px_rgba(0,0,0,0.68)] will-change-transform sm:rounded-t-[44px] sm:pb-24 sm:pt-24 lg:pb-28 lg:pt-28"
+  >
+    <div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+      <!-- Clean open header + expressive GSAP Founder-Headache-to-Clarity editorial illustration -->
+      <header class="flex items-end justify-between gap-8">
+        <h2
+          id="pain-points-heading"
+          class="font-display text-4xl leading-[1.03] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[58px]"
+        >
+          <span class="block overflow-hidden pb-1">
+            <span data-pain-line class="block font-bold">Consider these</span>
+          </span>
+          <span class="block overflow-hidden pb-1">
+            <span data-pain-line class="block font-normal">headaches handled</span>
+          </span>
+        </h2>
+
+        <!-- Expressive Editorial Profile Silhouette (existing GSAP doodle preserved untouched) -->
+        <div
+          id="speakup-headache-doodle"
+          class="hidden h-36 w-36 shrink-0 md:block lg:h-44 lg:w-44"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 200 200"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-full w-full overflow-visible"
+          >
+            <!-- Radiating clarity / stress lines outside forehead -->
+            <g class="doodle-rays">
+              <line class="doodle-ray" x1="42" y1="54" x2="26" y2="42" stroke="#111114" stroke-width="5" stroke-linecap="round" />
+              <line class="doodle-ray" x1="56" y1="36" x2="46" y2="18" stroke="#111114" stroke-width="5" stroke-linecap="round" />
+              <line class="doodle-ray" x1="34" y1="74" x2="16" y2="70" stroke="#111114" stroke-width="5" stroke-linecap="round" />
+            </g>
+
+            <!-- Expressive minimalist founder head profile (clean anatomical bezier, bold 5px ink stroke) -->
+            <path
+              d="M150 174 C147 154 146 138 152 124 C164 108 170 88 166 68 C161 40 137 22 108 22 C79 22 57 42 54 68 C53 76 52 84 44 96 C41 101 44 106 50 108 C50 113 51 118 54 121 C53 126 55 131 59 133 C60 144 69 149 82 149 C90 149 95 154 96 164 L96 174"
+              stroke="#111114"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- Phase A: Tangled headache scribble inside the mind (jitters & clears via GSAP) -->
+            <path
+              class="doodle-tangle"
+              d="M90 74 C98 54 128 54 126 74 C124 92 94 94 94 78 C94 64 118 62 122 76 C126 90 106 102 98 92 C92 84 108 70 118 82"
+              stroke="#111114"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- Phase B: Vibrant golden-amber (#F5A623) bold checkmark drawing smoothly inside the profile -->
+            <path
+              class="doodle-check"
+              d="M84 82 L102 100 L138 58"
+              stroke="#F5A623"
+              stroke-width="9.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </header>
+
+      <!-- Open, ultra-scannable 2x2 grid directly on paper (NO boxed cards, NO borders, NO mono tags) -->
+      <ol class="mt-14 grid gap-x-12 gap-y-12 md:grid-cols-2 lg:mt-16 lg:gap-x-16 lg:gap-y-14">
+        {headaches.map((item) => (
+          <li id={item.id}>
+            <article class="pain-item flex h-full flex-col justify-between">
+              <div>
+                <span
+                  class="pain-icon inline-flex h-11 w-11 items-center justify-center rounded-[10px] bg-[#F5A623] text-ink"
+                  aria-hidden="true"
+                >
+                  <MorphLucide name={item.icon} size={20} strokeWidth={1.8} />
+                </span>
+
+                <div data-pain-text>
+                  <h3 class="mt-6 font-display text-[22px] font-semibold leading-snug tracking-[-0.015em] text-ink sm:text-2xl">
+                    <a
+                      href={item.href}
+                      class="transition-colors duration-150 hover:text-light-text"
+                    >
+                      {item.title}
+                    </a>
+                  </h3>
+
+                  <p class="mt-3 max-w-[44ch] text-base leading-relaxed text-ink-secondary">
+                    {item.body}
+                  </p>
+                </div>
+              </div>
+
+              <div data-pain-track class="relative mt-8 h-px w-full origin-left overflow-hidden bg-paper-line" aria-hidden="true">
+                <span class="pain-hairline-fill block h-full w-full origin-left scale-x-0 bg-[#F5A623]"></span>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, initMotion, MOTION } from '../lib/motion';
+
+  const section = document.getElementById('pain-points');
+
+  if (section) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      const sheet = section.querySelector<HTMLElement>('[data-pain-sheet]');
+      const lines = gsap.utils.toArray<HTMLElement>('[data-pain-line]', section);
+      const doodle = section.querySelector<HTMLElement>('#speakup-headache-doodle');
+      const items = gsap.utils.toArray<HTMLElement>('.pain-item', section);
+
+      // 1. Existing doodle animation (preserved intact)
+      if (doodle) {
+        const tangle = doodle.querySelector<SVGPathElement>('.doodle-tangle');
+        const check = doodle.querySelector<SVGPathElement>('.doodle-check');
+        const rays = doodle.querySelectorAll<SVGLineElement>('.doodle-ray');
+
+        if (tangle && check) {
+          const checkLen = check.getTotalLength();
+
+          if (reduceMotion) {
+            gsap.set(tangle, { opacity: 0 });
+            gsap.set(check, { strokeDasharray: checkLen, strokeDashoffset: 0, opacity: 1 });
+            gsap.set(rays, { stroke: '#F5A623', opacity: 1 });
+          } else {
+            gsap.set(check, { strokeDasharray: checkLen, strokeDashoffset: checkLen, opacity: 0 });
+            gsap.set(rays, { stroke: '#111114', transformOrigin: 'center center' });
+
+            const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.45 });
+
+            tl.to(tangle, {
+              rotation: 3.5,
+              x: 1.5,
+              y: -1,
+              duration: 0.11,
+              repeat: 7,
+              yoyo: true,
+              ease: 'sine.inOut',
+              transformOrigin: '50% 50%',
+            })
+              .to(tangle, {
+                opacity: 0,
+                scale: 0.45,
+                rotation: -22,
+                duration: 0.42,
+                ease: 'power2.in',
+                transformOrigin: '50% 50%',
+              })
+              .to(
+                check,
+                {
+                  opacity: 1,
+                  strokeDashoffset: 0,
+                  duration: 0.65,
+                  ease: 'power3.out',
+                },
+                '-=0.08'
+              )
+              .to(
+                rays,
+                {
+                  stroke: '#F5A623',
+                  x: -3,
+                  y: -3,
+                  stagger: 0.07,
+                  duration: 0.35,
+                  ease: 'power2.out',
+                },
+                '-=0.4'
+              )
+              .to({}, { duration: 1.9 })
+              .to(check, {
+                opacity: 0,
+                duration: 0.35,
+                ease: 'power2.in',
+              })
+              .to(
+                rays,
+                {
+                  stroke: '#111114',
+                  x: 0,
+                  y: 0,
+                  duration: 0.35,
+                  ease: 'power2.inOut',
+                },
+                '<'
+              )
+              .set(check, { strokeDashoffset: checkLen })
+              .to(tangle, {
+                opacity: 1,
+                scale: 1,
+                rotation: 0,
+                x: 0,
+                y: 0,
+                duration: 0.42,
+                ease: 'power2.out',
+              });
+          }
+        }
+      }
+
+      if (!reduceMotion) {
+        // 2. Tactile sheet lift: widens gently from slightly inset card to full-width paper as it rises over Featured Stages
+        if (sheet) {
+          gsap.fromTo(
+            sheet,
+            { scaleX: isDesktop ? 0.94 : 0.97, y: 24 },
+            {
+              scaleX: 1,
+              y: 0,
+              ease: MOTION.ease.scrub,
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 92%',
+                end: 'top 22%',
+                scrub: 0.35,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        }
+
+        // 3. Masked Editorial Headline rising when clearly in view (top 68% — not premature)
+        if (lines.length) {
+          gsap.from(lines, {
+            yPercent: 112,
+            duration: 0.82,
+            stagger: 0.12,
+            ease: MOTION.ease.reveal,
+            clearProps: 'transform,willChange',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 68%',
+              once: true,
+            },
+          });
+        }
+
+        // 4. Press-sheet stamp choreography (NOT generic fade):
+        // Amber icon stamps in with slight tilt, editorial text unmasks upward via clipPath, hairline rules across
+        items.forEach((item, idx) => {
+          const icon = item.querySelector<HTMLElement>('.pain-icon');
+          const textWrap = item.querySelector<HTMLElement>('[data-pain-text]');
+          const track = item.querySelector<HTMLElement>('[data-pain-track]');
+
+          const itemTl = gsap.timeline({
+            defaults: { ease: MOTION.ease.reveal },
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 74%',
+              once: true,
+            },
+            delay: isDesktop ? (idx % 2) * 0.12 : 0,
+          });
+
+          if (icon) {
+            itemTl.from(
+              icon,
+              {
+                scale: 0,
+                rotation: -18,
+                duration: 0.52,
+                ease: 'back.out(1.7)',
+                clearProps: 'transform,willChange',
+              },
+              0
+            );
+          }
+
+          if (textWrap) {
+            itemTl.fromTo(
+              textWrap,
+              { clipPath: 'inset(0% 0% 100% 0%)', y: 18 },
+              {
+                clipPath: 'inset(0% 0% 0% 0%)',
+                y: 0,
+                duration: 0.72,
+                clearProps: 'clipPath,transform,willChange',
+              },
+              0.08
+            );
+          }
+
+          if (track) {
+            itemTl.from(
+              track,
+              { scaleX: 0, duration: 0.75, ease: 'power3.out', clearProps: 'transform' },
+              0.18
+            );
+          }
+        });
+      }
+
+      // 6. Existing hover choreography on each headache item (preserved intact)
+      const listeners: Array<() => void> = [];
+      items.forEach((item) => {
+        const line = item.querySelector<HTMLElement>('.pain-hairline-fill');
+        const icon = item.querySelector<HTMLElement>('.pain-icon');
+
+        const onEnter = () => {
+          if (reduceMotion) {
+            if (line) gsap.set(line, { scaleX: 1 });
+            return;
+          }
+          if (line) gsap.to(line, { scaleX: 1, duration: 0.55, ease: 'power3.out', overwrite: true });
+          if (icon) gsap.to(icon, { rotation: -6, scale: 1.06, duration: 0.35, ease: 'power2.out', overwrite: true });
+        };
+
+        const onLeave = () => {
+          if (reduceMotion) {
+            if (line) gsap.set(line, { scaleX: 0 });
+            return;
+          }
+          if (line) gsap.to(line, { scaleX: 0, duration: 0.4, ease: 'power2.inOut', overwrite: true });
+          if (icon) gsap.to(icon, { rotation: 0, scale: 1, duration: 0.35, ease: 'power2.out', overwrite: true });
+        };
+
+        item.addEventListener('pointerenter', onEnter);
+        item.addEventListener('pointerleave', onLeave);
+        listeners.push(() => {
+          item.removeEventListener('pointerenter', onEnter);
+          item.removeEventListener('pointerleave', onLeave);
+        });
+      });
+
+      return () => {
+        listeners.forEach((off) => off());
+      };
+    }, section);
+  }
+</script>

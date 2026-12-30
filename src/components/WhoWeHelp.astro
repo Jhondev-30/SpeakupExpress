@@ -1,0 +1,980 @@
+---
+import MorphLucide from './MorphLucide.astro';
+import type { LucideIconName } from '../lib/icons';
+
+interface AudiencePath {
+  id: 'founders' | 'consultants' | 'authors';
+  title: string;
+  description: string;
+  ctaLabel: string;
+  ctaHref: string;
+  icon: LucideIconName;
+  hoverIcon: LucideIconName;
+  calloutClass: string;
+}
+
+const audiencePaths: AudiencePath[] = [
+  {
+    id: 'founders',
+    title: 'Founders & CEOs',
+    description:
+      'You lead a company, product, or fund. We pitch you onto curated conferences and podcasts every month so decision makers discover your business through authority, not cold outreach.',
+    ctaLabel: 'See the Book package',
+    ctaHref: '/pricing#book',
+    icon: 'Building2',
+    hoverIcon: 'Mic',
+    calloutClass: 'wwh-callout--founders',
+  },
+  {
+    id: 'consultants',
+    title: 'Consultants & Firm Owners',
+    description:
+      'Your firm grows on trust. We pair monthly pitching with a stage QR call to action, funnel pages, and email follow up so engaged rooms turn into qualified client conversations.',
+    ctaLabel: 'See the Convert package',
+    ctaHref: '/pricing#convert',
+    icon: 'Briefcase',
+    hoverIcon: 'TrendingUp',
+    calloutClass: 'wwh-callout--consultants',
+  },
+  {
+    id: 'authors',
+    title: 'Authors & Subject Matter Experts',
+    description:
+      'You have a book, framework, or proven method. We help you shape your one-page offer, signature talk, and speaker assets so you step onto stages ready to get booked.',
+    ctaLabel: 'See the Launch package',
+    ctaHref: '/pricing#launch',
+    icon: 'BookOpen',
+    hoverIcon: 'Award',
+    calloutClass: 'wwh-callout--authors',
+  },
+];
+
+// Official SpeakUp Express "u" letterform + amber spotlight dot from brand wordmark
+const speakupUPath =
+  'M457.92 212.24Q444.16 212.24 437.52 202.64Q430.88 193.04 430.88 173.2V125.52H456.8V172.88Q456.8 182.16 459.44 185.84Q462.08 189.52 467.04 189.52Q470.56 189.52 473.52 187.68Q476.48 185.84 478.72 182.08Q480.96 178.32 482.16 172.4Q483.36 166.48 483.36 158.16V125.52H509.28V210.0H487.2V177.04H486.08Q485.12 189.36 481.76 197.12Q478.4 204.88 472.48 208.56Q466.56 212.24 457.92 212.24Z';
+---
+
+<section
+  id="who-we-help"
+  aria-labelledby="who-we-help-heading"
+  class="wwh-section relative z-10 scroll-mt-24 overflow-x-clip bg-white pb-24 pt-16 text-ink sm:pb-28 sm:pt-20 lg:pb-32 lg:pt-20"
+>
+  <div class="relative mx-auto max-w-[1240px] px-5 sm:px-8">
+    <!-- Globally Centered Header + Editorial Arrow Pointing to Black Statement Card -->
+    <div data-wwh-header class="mx-auto flex max-w-2xl flex-col items-center text-center">
+      <h2
+        id="who-we-help-heading"
+        data-wwh-title
+        class="font-poster text-4xl leading-[1.02] tracking-tight text-ink sm:text-5xl lg:text-[48px]"
+      >
+        Who we help.
+      </h2>
+
+      <!-- Crisp minimal arrow descending from "Who we help." into the dark statement card -->
+      <div class="my-4 flex flex-col items-center text-light-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 32" width="18" height="28" fill="none">
+          <path
+            data-wwh-arrow-shaft
+            d="M12 1v25"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <path
+            data-wwh-arrow-head
+            d="M7 22.5 12 28l5-5.5"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <!-- Borderless Stage-Black Statement Card with Bottom-Only Drop Shadow -->
+      <div
+        data-wwh-statement
+        class="w-full max-w-[580px] rounded-2xl bg-stage px-6 py-4 text-on-stage shadow-[0_18px_28px_-10px_rgba(11,11,13,0.45)]"
+      >
+        <p class="text-[15px] font-medium leading-relaxed text-on-stage sm:text-base">
+          Three paths into one dedicated stage engine, built for leaders with a real business behind the mic.
+        </p>
+      </div>
+    </div>
+
+    <!-- UNIFIED SEMANTIC COMPOSITION (Zero Duplicate DOM: 1 Venn + 3 Articles + 3 Links) -->
+    <div class="wwh-stage-wrap relative mt-12 lg:mt-14 xl:mt-16" data-wwh-root>
+      <!-- Single Responsive Venn Diagram (302px on mobile/tablet -> scaled cleanly at lg/xl) -->
+      <div class="wwh-venn-shell" aria-hidden="true">
+        <div class="wwh-venn-stage">
+          <!-- Backstage Ambient Shadow Behind the Entire 3-Circle Cluster -->
+          <div class="wwh-cluster-shadow"></div>
+
+          <!-- Layer 1: Luminous 3D SpeakUp Orbs (bright amber body, dark corner only) -->
+          {audiencePaths.map((path) => (
+            <div
+              class:list={['wwh-orb', `wwh-orb--${path.id}`]}
+              data-wwh-trigger={path.id}
+              data-wwh-href={path.ctaHref}
+              data-wwh-node={path.id}
+            ></div>
+          ))}
+
+          <!-- Layer 2: Crystal-Transparent Frosted Glass Circles with MorphIcons -->
+          {audiencePaths.map((path) => (
+            <div
+              class:list={['wwh-glass', `wwh-glass--${path.id}`]}
+              data-wwh-trigger={path.id}
+              data-wwh-href={path.ctaHref}
+              data-wwh-glass={path.id}
+            >
+              <span class:list={['wwh-icon-wrap', `wwh-icon-wrap--${path.id}`]}>
+                <MorphLucide
+                  name={path.icon}
+                  hoverName={path.hoverIcon}
+                  size={36}
+                  strokeWidth={1.65}
+                  spring="snappy"
+                  class="wwh-morph-icon text-ink transition-colors duration-200"
+                />
+              </span>
+            </div>
+          ))}
+
+          <!-- Layer 3: Crisp Symmetric Intersecting Glass Rim Rings -->
+          <svg
+            class="pointer-events-none absolute inset-0 z-[4] h-full w-full"
+            viewBox="0 0 520 490"
+            fill="none"
+          >
+            <circle cx="260" cy="182" r="125.5" stroke="rgba(255,255,255,0.94)" stroke-width="1.4" />
+            <circle cx="260" cy="182" r="126.4" stroke="rgba(17,17,20,0.09)" stroke-width="0.85" />
+            <circle cx="186" cy="311" r="125.5" stroke="rgba(255,255,255,0.94)" stroke-width="1.4" />
+            <circle cx="186" cy="311" r="126.4" stroke="rgba(17,17,20,0.09)" stroke-width="0.85" />
+            <circle cx="334" cy="311" r="125.5" stroke="rgba(255,255,255,0.94)" stroke-width="1.4" />
+            <circle cx="334" cy="311" r="126.4" stroke="rgba(17,17,20,0.09)" stroke-width="0.85" />
+          </svg>
+
+          <!-- Center Convergence Mark: Official SpeakUp "u" with Amber Spotlight Dot -->
+          <div class="wwh-center-mark">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="424 82 92 136"
+              class="h-7 w-auto"
+            >
+              <circle cx="470.1" cy="102.3" r="13.6" fill="#F7A541" />
+              <path d={speakupUPath} fill="#111114" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Hairline Connectors -->
+      <div class="wwh-connector wwh-connector--founders" data-wwh-line="founders" aria-hidden="true">
+        <span class="wwh-connector-dot"></span>
+        <span class="wwh-connector-rule"></span>
+      </div>
+      <div class="wwh-connector wwh-connector--consultants" data-wwh-line="consultants" aria-hidden="true">
+        <span class="wwh-connector-rule"></span>
+        <span class="wwh-connector-dot"></span>
+      </div>
+      <div class="wwh-connector wwh-connector--authors" data-wwh-line="authors" aria-hidden="true">
+        <span class="wwh-connector-dot"></span>
+        <span class="wwh-connector-rule"></span>
+      </div>
+
+      <!-- Single Semantic List of 3 Audience Branches (1-col stack on <lg, radial callouts on lg+) -->
+      <div class="wwh-callouts mx-auto mt-10 flex max-w-xl flex-col gap-5 lg:mt-0 lg:block lg:max-w-none">
+        {audiencePaths.map((path) => (
+          <article
+            class:list={[
+              'wwh-callout group rounded-2xl border border-ink/10 bg-white p-6 shadow-[0_14px_34px_rgba(11,11,13,0.06)] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
+              path.calloutClass,
+            ]}
+            data-wwh-trigger={path.id}
+          >
+            <div class="flex items-center gap-4 lg:block">
+              <span
+                class:list={[
+                  'wwh-mobile-badge flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white lg:hidden',
+                  `wwh-swatch--${path.id}`,
+                ]}
+                aria-hidden="true"
+              >
+                <MorphLucide
+                  name={path.icon}
+                  hoverName={path.hoverIcon}
+                  size={20}
+                  strokeWidth={1.9}
+                />
+              </span>
+              <h3 class="min-w-0 flex-1 font-poster text-[22px] leading-[1.15] tracking-tight text-ink xl:text-[25px]">
+                {path.title}
+              </h3>
+            </div>
+
+            <p class="mt-3.5 text-[15px] leading-[1.6] text-ink/80 lg:mt-3">
+              {path.description}
+            </p>
+
+            <a
+              href={path.ctaHref}
+              class="group/btn mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-stage px-5 py-2.5 text-center text-sm font-semibold text-on-stage shadow-[0_10px_24px_rgba(11,11,13,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-light hover:text-ink lg:inline-flex lg:min-h-10 lg:w-auto"
+            >
+              <span>{path.ctaLabel}</span>
+              <MorphLucide
+                name="ArrowRight"
+                hoverName="ArrowUpRight"
+                size={15}
+                strokeWidth={2.2}
+              />
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Responsive Venn Shell: cleanly scaled single diagram across all breakpoints */
+  .wwh-venn-shell {
+    position: relative;
+    margin: 0 auto;
+    width: 302px;
+    height: 285px;
+    max-width: 100%;
+  }
+
+  .wwh-venn-stage {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 520px;
+    height: 490px;
+    transform: translateX(-50%) scale(0.58);
+    transform-origin: top center;
+  }
+
+  @media (min-width: 1024px) {
+    .wwh-stage-wrap {
+      min-height: 540px;
+    }
+
+    .wwh-venn-shell {
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      width: 364px;
+      height: 343px;
+      margin: 0;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .wwh-venn-stage {
+      transform: translateX(-50%) scale(0.70);
+      pointer-events: none;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .wwh-stage-wrap {
+      min-height: 560px;
+    }
+
+    .wwh-venn-shell {
+      top: 12px;
+      width: 448px;
+      height: 422px;
+    }
+
+    .wwh-venn-stage {
+      transform: translateX(-50%) scale(0.86);
+    }
+  }
+
+  .wwh-stage-wrap.is-gsap-entering .wwh-orb,
+  .wwh-stage-wrap.is-gsap-entering .wwh-glass,
+  .wwh-stage-wrap.is-gsap-entering .wwh-callout,
+  .wwh-stage-wrap.is-gsap-entering .wwh-connector-dot,
+  .wwh-stage-wrap.is-gsap-entering .wwh-connector-rule {
+    transition: none !important;
+  }
+
+  /* Backstage ambient shadow directly behind the 3-orb Venn cluster */
+  .wwh-cluster-shadow {
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    width: 470px;
+    height: 430px;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at center,
+      rgba(17, 17, 20, 0.16) 0%,
+      rgba(17, 17, 20, 0.09) 44%,
+      rgba(217, 130, 24, 0.05) 66%,
+      transparent 78%
+    );
+    filter: blur(28px);
+  }
+
+  /* Luminous 3D SpeakUp Orbs: Bright amber across body, deepening to rich dark ONLY in one corner */
+  .wwh-orb {
+    position: absolute;
+    width: 118px;
+    height: 118px;
+    border-radius: 9999px;
+    z-index: 1;
+    pointer-events: auto;
+    cursor: pointer;
+    transition:
+      transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 280ms ease,
+      box-shadow 360ms ease;
+  }
+
+  .wwh-orb--founders {
+    left: 201px;
+    top: 2px;
+    background:
+      radial-gradient(circle at 34% 22%, #FFF3D4 0%, rgba(255, 243, 212, 0) 48%),
+      linear-gradient(155deg, #FFD595 0%, #F7A541 48%, #D98218 76%, #2C1806 100%);
+    box-shadow:
+      inset 0 2px 8px rgba(255, 243, 212, 0.78),
+      0 22px 44px rgba(11, 11, 13, 0.22),
+      0 10px 24px rgba(217, 130, 24, 0.24);
+  }
+
+  .wwh-orb--consultants {
+    left: 22px;
+    top: 312px;
+    background:
+      radial-gradient(circle at 72% 26%, #FFF1CE 0%, rgba(255, 241, 206, 0) 50%),
+      linear-gradient(225deg, #FFD595 0%, #F7A541 48%, #D98218 76%, #1C1208 100%);
+    box-shadow:
+      inset -2px 2px 8px rgba(255, 241, 206, 0.72),
+      -10px 22px 44px rgba(11, 11, 13, 0.24),
+      0 10px 24px rgba(217, 130, 24, 0.22);
+  }
+
+  .wwh-orb--authors {
+    left: 380px;
+    top: 312px;
+    background:
+      radial-gradient(circle at 28% 26%, #FFF1CE 0%, rgba(255, 241, 206, 0) 50%),
+      linear-gradient(135deg, #FFD595 0%, #F7A541 48%, #D98218 76%, #1C1208 100%);
+    box-shadow:
+      inset 2px 2px 8px rgba(255, 241, 206, 0.72),
+      10px 22px 44px rgba(11, 11, 13, 0.24),
+      0 10px 24px rgba(217, 130, 24, 0.22);
+  }
+
+  /* Ultra-Transparent Frosted Glass Circles */
+  .wwh-glass {
+    position: absolute;
+    width: 252px;
+    height: 252px;
+    border-radius: 9999px;
+    z-index: 2;
+    pointer-events: auto;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(
+      120% 120% at 30% 20%,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.14) 62%,
+      rgba(245, 244, 240, 0.06) 100%
+    );
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    box-shadow:
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.94),
+      0 20px 48px rgba(11, 11, 13, 0.08);
+    color: var(--color-ink);
+    transition:
+      transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 360ms ease,
+      opacity 280ms ease;
+  }
+
+  .wwh-glass--founders {
+    left: 134px;
+    top: 56px;
+  }
+
+  .wwh-glass--consultants {
+    left: 60px;
+    top: 185px;
+  }
+
+  .wwh-glass--authors {
+    left: 208px;
+    top: 185px;
+  }
+
+  /* Optical icon centering inside open frosted zone */
+  .wwh-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+  }
+
+  .wwh-icon-wrap--founders {
+    transform: translateY(-16px);
+  }
+
+  .wwh-icon-wrap--consultants {
+    transform: translate(-24px, 14px);
+  }
+
+  .wwh-icon-wrap--authors {
+    transform: translate(24px, 14px);
+  }
+
+  /* Official SpeakUp "u" + Amber Dot Center Convergence Badge */
+  .wwh-center-mark {
+    position: absolute;
+    left: 260px;
+    top: 268px;
+    z-index: 6;
+    transform: translate(-50%, -50%);
+    display: flex;
+    height: 52px;
+    width: 52px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(17, 17, 20, 0.08);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.96),
+      0 12px 28px rgba(11, 11, 13, 0.12);
+    pointer-events: none;
+  }
+
+  /* Desktop Hairline Connectors (hidden on < lg) */
+  .wwh-connector {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .wwh-connector {
+      position: absolute;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      transition: opacity 260ms ease, transform 260ms ease;
+    }
+
+    .wwh-connector-dot {
+      height: 6px;
+      width: 6px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      background: var(--color-ink);
+      transition:
+        background-color 240ms ease,
+        transform 240ms ease;
+    }
+
+    .wwh-connector-rule {
+      height: 1px;
+      flex: 1;
+      background: rgba(17, 17, 20, 0.24);
+      transition: background-color 240ms ease;
+    }
+
+    /* Top connector originates from upper portion of top orange orb */
+    .wwh-connector--founders {
+      top: 32px;
+      left: calc(50% - 3px);
+      right: 260px;
+    }
+
+    .wwh-connector--consultants {
+      top: 264px;
+      left: 260px;
+      right: calc(50% + 104px);
+    }
+
+    .wwh-connector--authors {
+      top: 264px;
+      left: calc(50% + 104px);
+      right: 260px;
+    }
+
+    /* Desktop Callout Positioning: compact enough to read all 3 on a single viewport */
+    .wwh-callout {
+      position: absolute;
+      z-index: 15;
+      width: 244px;
+      text-align: left;
+      transition:
+        opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wwh-callout--founders {
+      top: 16px;
+      right: 0;
+    }
+
+    .wwh-callout--consultants {
+      top: 250px;
+      left: 0;
+    }
+
+    .wwh-callout--authors {
+      top: 250px;
+      right: 0;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .wwh-connector--founders {
+      top: 34px;
+      left: calc(50% - 3px);
+      right: 322px;
+    }
+
+    .wwh-connector--consultants {
+      top: 294px;
+      left: 322px;
+      right: calc(50% + 132px);
+    }
+
+    .wwh-connector--authors {
+      top: 294px;
+      left: calc(50% + 132px);
+      right: 322px;
+    }
+
+    .wwh-callout {
+      width: 298px;
+    }
+
+    .wwh-callout--founders {
+      top: 20px;
+    }
+
+    .wwh-callout--consultants,
+    .wwh-callout--authors {
+      top: 280px;
+    }
+  }
+
+  /* Desktop-Only Focus Isolation on Hover (never hides mobile cards!) */
+  @media (min-width: 1024px) {
+    .wwh-stage-wrap[data-active] .wwh-callout,
+    .wwh-stage-wrap[data-active] .wwh-connector {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+    }
+
+    .wwh-stage-wrap[data-active] .wwh-orb,
+    .wwh-stage-wrap[data-active] .wwh-glass {
+      opacity: 0.14;
+    }
+
+    .wwh-stage-wrap[data-active='founders'] .wwh-orb--founders,
+    .wwh-stage-wrap[data-active='founders'] .wwh-glass--founders,
+    .wwh-stage-wrap[data-active='founders'] .wwh-connector--founders,
+    .wwh-stage-wrap[data-active='founders'] .wwh-callout--founders,
+    .wwh-stage-wrap[data-active='consultants'] .wwh-orb--consultants,
+    .wwh-stage-wrap[data-active='consultants'] .wwh-glass--consultants,
+    .wwh-stage-wrap[data-active='consultants'] .wwh-connector--consultants,
+    .wwh-stage-wrap[data-active='consultants'] .wwh-callout--consultants,
+    .wwh-stage-wrap[data-active='authors'] .wwh-orb--authors,
+    .wwh-stage-wrap[data-active='authors'] .wwh-glass--authors,
+    .wwh-stage-wrap[data-active='authors'] .wwh-connector--authors,
+    .wwh-stage-wrap[data-active='authors'] .wwh-callout--authors {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .wwh-stage-wrap[data-active='founders'] .wwh-connector--founders,
+    .wwh-stage-wrap[data-active='consultants'] .wwh-connector--consultants,
+    .wwh-stage-wrap[data-active='authors'] .wwh-connector--authors {
+      pointer-events: none;
+    }
+
+    .wwh-stage-wrap[data-active='founders'] .wwh-orb--founders,
+    .wwh-stage-wrap[data-active='consultants'] .wwh-orb--consultants,
+    .wwh-stage-wrap[data-active='authors'] .wwh-orb--authors {
+      transform: scale(1.09);
+    }
+
+    .wwh-stage-wrap[data-active='founders'] .wwh-glass--founders,
+    .wwh-stage-wrap[data-active='consultants'] .wwh-glass--consultants,
+    .wwh-stage-wrap[data-active='authors'] .wwh-glass--authors {
+      z-index: 3;
+      transform: scale(1.035);
+      box-shadow:
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.98),
+        0 26px 58px rgba(11, 11, 13, 0.14);
+    }
+
+    .wwh-stage-wrap[data-active='founders'] .wwh-glass--founders .wwh-morph-icon,
+    .wwh-stage-wrap[data-active='consultants'] .wwh-glass--consultants .wwh-morph-icon,
+    .wwh-stage-wrap[data-active='authors'] .wwh-glass--authors .wwh-morph-icon {
+      color: var(--color-light-text);
+    }
+
+    .wwh-stage-wrap[data-active='founders'] .wwh-connector--founders .wwh-connector-dot,
+    .wwh-stage-wrap[data-active='consultants'] .wwh-connector--consultants .wwh-connector-dot,
+    .wwh-stage-wrap[data-active='authors'] .wwh-connector--authors .wwh-connector-dot {
+      background: var(--color-light-dot);
+      transform: scale(1.35);
+    }
+
+    .wwh-stage-wrap[data-active='founders'] .wwh-connector--founders .wwh-connector-rule,
+    .wwh-stage-wrap[data-active='consultants'] .wwh-connector--consultants .wwh-connector-rule,
+    .wwh-stage-wrap[data-active='authors'] .wwh-connector--authors .wwh-connector-rule {
+      background: rgba(217, 130, 24, 0.78);
+    }
+  }
+
+  /* Touch-safe hover polish on mobile/tablet (< lg), never hides cards */
+  @media (max-width: 1023px) and (hover: hover) {
+    .wwh-callout:hover {
+      border-color: rgba(217, 130, 24, 0.3);
+      box-shadow: 0 18px 42px rgba(11, 11, 13, 0.1);
+    }
+  }
+
+  .wwh-mobile-badge {
+    box-shadow:
+      inset 0 1px 4px rgba(255, 243, 212, 0.65),
+      0 8px 18px rgba(11, 11, 13, 0.2);
+  }
+
+  .wwh-swatch--founders {
+    background: linear-gradient(155deg, #FFD595 0%, #F7A541 48%, #D98218 78%, #2C1806 100%);
+  }
+
+  .wwh-swatch--consultants {
+    background: linear-gradient(225deg, #FFD595 0%, #F7A541 48%, #D98218 78%, #1C1208 100%);
+  }
+
+  .wwh-swatch--authors {
+    background: linear-gradient(135deg, #FFD595 0%, #F7A541 48%, #D98218 78%, #1C1208 100%);
+  }
+</style>
+
+<script>
+  import type { MorphIconElement } from 'morphicons/element';
+  import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+  import { LUCIDE_ICONS, type LucideIconName } from '../lib/icons';
+  import { gsap, initMotion, MOTION } from '../lib/motion';
+
+  gsap.registerPlugin(DrawSVGPlugin);
+
+  function initWhoWeHelp() {
+    const section = document.getElementById('who-we-help');
+    const wwhRoot = document.querySelector<HTMLElement>('[data-wwh-root]');
+    if (!section || !wwhRoot || wwhRoot.dataset.wwhBound === '1') return;
+    wwhRoot.dataset.wwhBound = '1';
+
+    const triggers = wwhRoot.querySelectorAll<HTMLElement>('[data-wwh-trigger]');
+    const glassNodes = wwhRoot.querySelectorAll<HTMLElement>('[data-wwh-glass]');
+    const desktopHoverMq = window.matchMedia('(min-width: 1024px) and (hover: hover)');
+    let clearTimer: number | null = null;
+
+    function syncMorphIcons(activeId: string | null) {
+      glassNodes.forEach((glass) => {
+        const id = glass.dataset.wwhGlass;
+        const morphEl = glass.querySelector<MorphIconElement>('morph-icon[data-icon-hover]');
+        if (!morphEl) return;
+        const baseKey = morphEl.dataset.iconBase as LucideIconName | undefined;
+        const hoverKey = morphEl.dataset.iconHover as LucideIconName | undefined;
+        if (!baseKey || !hoverKey) return;
+        const target = id === activeId ? LUCIDE_ICONS[hoverKey] : LUCIDE_ICONS[baseKey];
+        if (target && typeof morphEl.morphTo === 'function') {
+          morphEl.morphTo(target);
+        }
+      });
+    }
+
+    const setActive = (id: string | null) => {
+      if (clearTimer) {
+        window.clearTimeout(clearTimer);
+        clearTimer = null;
+      }
+      if (id && desktopHoverMq.matches) {
+        wwhRoot.setAttribute('data-active', id);
+      } else {
+        wwhRoot.removeAttribute('data-active');
+      }
+      syncMorphIcons(id);
+    };
+
+    const scheduleClear = () => {
+      if (clearTimer) window.clearTimeout(clearTimer);
+      clearTimer = window.setTimeout(() => setActive(null), 90);
+    };
+
+    triggers.forEach((el) => {
+      const id = el.dataset.wwhTrigger ?? null;
+      if (!id) return;
+
+      el.addEventListener('pointerenter', (ev) => {
+        if (ev.pointerType === 'touch') return;
+        setActive(id);
+      });
+      el.addEventListener('pointerleave', (ev) => {
+        if (ev.pointerType === 'touch') return;
+        scheduleClear();
+      });
+      el.addEventListener('focusin', () => setActive(id));
+      el.addEventListener('focusout', (ev) => {
+        const next = ev.relatedTarget as Node | null;
+        if (!next || !wwhRoot.contains(next)) setActive(null);
+      });
+
+      // Clicking a desktop orb or glass disc navigates to that branch's service page
+      const href = el.dataset.wwhHref;
+      if (href) {
+        el.addEventListener('click', () => {
+          window.location.href = href;
+        });
+      }
+    });
+
+    // Connected mechanical GSAP choreography:
+    // DrawSVG original arrow -> horizontal unfurl of black statement banner
+    // -> scrubbed radial Venn convergence -> outward-shooting radial connectors & unmasked callouts
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const header = section.querySelector<HTMLElement>('[data-wwh-header]');
+      const title = section.querySelector<HTMLElement>('[data-wwh-title]');
+      const arrowShaft = section.querySelector<SVGPathElement>('[data-wwh-arrow-shaft]');
+      const arrowHead = section.querySelector<SVGPathElement>('[data-wwh-arrow-head]');
+      const statement = section.querySelector<HTMLElement>('[data-wwh-statement]');
+
+      // Header -> DrawSVG descending arrow -> black statement banner unfurling outward from center
+      if (header) {
+        const introTl = gsap.timeline({
+          defaults: { ease: MOTION.ease.reveal },
+          scrollTrigger: {
+            trigger: header,
+            start: 'top 68%',
+            once: true,
+          },
+        });
+
+        if (title) {
+          introTl.fromTo(
+            title,
+            { clipPath: 'inset(0% 0% 100% 0%)', y: 18 },
+            { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 0.65, clearProps: 'clipPath,transform,willChange' },
+            0
+          );
+        }
+        if (arrowShaft && arrowHead) {
+          introTl
+            .from(arrowShaft, { drawSVG: '0% 0%', duration: 0.45, ease: 'power2.out' }, 0.25)
+            .from(arrowHead, { drawSVG: '50% 50%', duration: 0.3, ease: 'power2.out' }, 0.62);
+        }
+        if (statement) {
+          introTl.fromTo(
+            statement,
+            { clipPath: 'inset(0% 42% 0% 42% round 16px)', y: -10 },
+            {
+              clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              y: 0,
+              duration: 0.68,
+              ease: 'power3.out',
+              clearProps: 'clipPath,transform,willChange',
+            },
+            0.74
+          );
+        }
+      }
+
+      // Scrubbed Venn convergence: visitor watches the 3 separated orbs & glass circles glide together into lock
+      const foundersPair = gsap.utils.toArray<HTMLElement>(
+        '.wwh-orb--founders, .wwh-glass--founders',
+        wwhRoot
+      );
+      const consultantsPair = gsap.utils.toArray<HTMLElement>(
+        '.wwh-orb--consultants, .wwh-glass--consultants',
+        wwhRoot
+      );
+      const authorsPair = gsap.utils.toArray<HTMLElement>(
+        '.wwh-orb--authors, .wwh-glass--authors',
+        wwhRoot
+      );
+      const centerMark = wwhRoot.querySelector<HTMLElement>('.wwh-center-mark');
+      const vennRimSvg = wwhRoot.querySelector<SVGSVGElement>('.wwh-venn-stage > svg');
+
+      const spread = isDesktop ? 82 : 42;
+
+      const vennConvergeTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: wwhRoot,
+          start: 'top 80%',
+          end: isDesktop ? 'top 28%' : 'top 34%',
+          scrub: 0.55,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (self.progress < 0.98) {
+              wwhRoot.classList.add('is-gsap-entering');
+            } else {
+              wwhRoot.classList.remove('is-gsap-entering');
+            }
+          },
+          onLeave: () => {
+            wwhRoot.classList.remove('is-gsap-entering');
+            gsap.set([...foundersPair, ...consultantsPair, ...authorsPair], {
+              clearProps: 'transform,willChange',
+            });
+          },
+          onEnterBack: () => {
+            wwhRoot.classList.add('is-gsap-entering');
+          },
+        },
+      });
+
+      if (foundersPair.length) {
+        vennConvergeTl.fromTo(
+          foundersPair,
+          { y: -spread, scale: 0.84 },
+          { y: 0, scale: 1, ease: MOTION.ease.scrub },
+          0
+        );
+      }
+      if (consultantsPair.length) {
+        vennConvergeTl.fromTo(
+          consultantsPair,
+          { x: -spread, y: spread * 0.65, scale: 0.84 },
+          { x: 0, y: 0, scale: 1, ease: MOTION.ease.scrub },
+          0
+        );
+      }
+      if (authorsPair.length) {
+        vennConvergeTl.fromTo(
+          authorsPair,
+          { x: spread, y: spread * 0.65, scale: 0.84 },
+          { x: 0, y: 0, scale: 1, ease: MOTION.ease.scrub },
+          0
+        );
+      }
+      if (vennRimSvg) {
+        vennConvergeTl.fromTo(vennRimSvg, { opacity: 0.15, scale: 1.08 }, { opacity: 1, scale: 1, ease: MOTION.ease.scrub }, 0.25);
+      }
+      if (centerMark) {
+        vennConvergeTl.fromTo(
+          centerMark,
+          { scale: 0.35, opacity: 0, xPercent: -50, yPercent: -50 },
+          { scale: 1, opacity: 1, xPercent: -50, yPercent: -50, ease: MOTION.ease.scrub },
+          0.45
+        );
+      }
+
+      // Radial connectors shoot outward from the locked Venn right when centered on screen
+      if (isDesktop) {
+        const branches: Array<{ id: string; origin: string; clipFrom: string }> = [
+          { id: 'founders', origin: 'left center', clipFrom: 'inset(0% 100% 0% 0%)' },
+          { id: 'consultants', origin: 'right center', clipFrom: 'inset(0% 0% 0% 100%)' },
+          { id: 'authors', origin: 'left center', clipFrom: 'inset(0% 100% 0% 0%)' },
+        ];
+
+        const connectTl = gsap.timeline({
+          defaults: { ease: MOTION.ease.reveal },
+          scrollTrigger: {
+            trigger: wwhRoot,
+            start: 'top 46%',
+            once: true,
+          },
+        });
+
+        branches.forEach((branch, idx) => {
+          const lineWrap = wwhRoot.querySelector<HTMLElement>(`[data-wwh-line="${branch.id}"]`);
+          const dot = lineWrap?.querySelector<HTMLElement>('.wwh-connector-dot');
+          const rule = lineWrap?.querySelector<HTMLElement>('.wwh-connector-rule');
+          const callout = wwhRoot.querySelector<HTMLElement>(`.wwh-callout--${branch.id}`);
+          const startAt = idx * 0.16;
+
+          if (dot) {
+            connectTl.from(
+              dot,
+              { scale: 0, duration: 0.3, ease: 'back.out(2)', clearProps: 'transform' },
+              startAt
+            );
+          }
+          if (rule) {
+            connectTl.from(
+              rule,
+              {
+                scaleX: 0,
+                transformOrigin: branch.origin,
+                duration: 0.5,
+                ease: 'power3.out',
+                clearProps: 'transform',
+              },
+              startAt + 0.08
+            );
+          }
+          if (callout) {
+            connectTl.fromTo(
+              callout,
+              { clipPath: branch.clipFrom },
+              {
+                clipPath: 'inset(0% 0% 0% 0%)',
+                duration: 0.62,
+                ease: 'power3.out',
+                clearProps: 'clipPath,transform,opacity,visibility,willChange',
+              },
+              startAt + 0.24
+            );
+          }
+        });
+      } else {
+        // Mobile: crisp card unmasking triggered when clearly in view
+        const mobileCallouts = gsap.utils.toArray<HTMLElement>('.wwh-callout', wwhRoot);
+        mobileCallouts.forEach((card) => {
+          gsap.fromTo(
+            card,
+            { clipPath: 'inset(0% 0% 100% 0% round 16px)', y: 20 },
+            {
+              clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              y: 0,
+              duration: 0.66,
+              ease: MOTION.ease.reveal,
+              clearProps: 'clipPath,transform,willChange',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 76%',
+                once: true,
+              },
+            }
+          );
+        });
+      }
+
+      return () => {
+        wwhRoot.classList.remove('is-gsap-entering');
+      };
+    }, section);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initWhoWeHelp, { once: true });
+  } else {
+    initWhoWeHelp();
+  }
+</script>

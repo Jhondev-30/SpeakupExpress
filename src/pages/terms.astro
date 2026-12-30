@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../data/site';
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.fallbackOrigin;
+
+const termsSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Service', item: `${siteOrigin}/terms` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Terms of Service | SpeakUp Express"
+  description="Terms governing SpeakUp Express website use, client approvals on events and deliverables, Launch, Book, and Convert packages, estimates, and third-party costs."
+  canonicalPath="/terms"
+  schemaJsonLd={termsSchema}
+>
+  <Header />
+
+  <main id="main-content" class="bg-paper text-ink">
+    <section class="bg-stage pb-16 pt-32 text-on-stage sm:pb-20 sm:pt-36">
+      <div class="mx-auto max-w-4xl px-5 sm:px-8">
+        <h1 class="font-poster text-4xl leading-[1.02] tracking-[-0.025em] text-on-stage sm:text-5xl">
+          Terms of Service
+        </h1>
+        <p class="mt-4 text-sm text-on-stage-muted">
+          Last updated December 2026 · SpeakUp Express
+        </p>
+      </div>
+    </section>
+
+    <section class="py-16 sm:py-24">
+      <article class="mx-auto max-w-4xl divide-y divide-paper-line border-t border-paper-line px-5 text-base leading-relaxed text-ink-secondary sm:px-8">
+        <div class="py-8 sm:py-10">
+          <h2 class="font-poster text-2xl leading-tight text-ink">Website information &amp; scope</h2>
+          <p class="mt-3 max-w-[68ch]">
+            This website provides an overview of SpeakUp Express speaker packages (Launch, Book, and Convert), optional LinkedIn content management, modular services, featured speaker profiles, and live online events. Final scope, timelines, and deliverables are confirmed in writing in each client&rsquo;s signed service agreement before any engagement begins.
+          </p>
+        </div>
+
+        <div class="py-8 sm:py-10">
+          <h2 class="font-poster text-2xl leading-tight text-ink">Client approval on events &amp; deliverables</h2>
+          <p class="mt-3 max-w-[68ch]">
+            SpeakUp Express does not confirm any speaking engagement, conference appearance, or podcast booking, and does not publish client-facing assets (including speaker sheets, press kits, speaker reels, landing or funnel pages, email sequences, or social content), without the client&rsquo;s prior approval.
+          </p>
+          <p class="mt-3 max-w-[68ch]">
+            Clients are responsible for reviewing and approving proposed opportunities and deliverables within agreed timelines. Delays in feedback or declined opportunities may affect scheduling and monthly pacing.
+          </p>
+        </div>
+
+        <div class="py-8 sm:py-10">
+          <h2 class="font-poster text-2xl leading-tight text-ink">Packages, estimates &amp; third-party costs</h2>
+          <p class="mt-3 max-w-[68ch]">
+            Package terms (Launch as a 3-month program; Book and Convert with a 3-month minimum, then monthly, plus the one-time setup fee for Convert), custom modular selections, and cancellation terms are governed exclusively by each client&rsquo;s signed service agreement.
+          </p>
+          <p class="mt-3 max-w-[68ch]">
+            Stated booking ranges are estimates only. SpeakUp Express does not promise or guarantee bookings, leads, sales, or revenue. Free one-time press kit and speaker reel bonuses add nothing to package price, total value, or savings, and the speaker reel requires usable footage from the client. Stated 3-month total values and savings apply to full packages only, not custom modular selections. Third-party costs (software, hosting, advertising, travel, and event fees) are extra.
+          </p>
+        </div>
+
+        <div class="py-8 sm:py-10">
+          <h2 class="font-poster text-2xl leading-tight text-ink">Event organizer inquiries &amp; live events</h2>
+          <p class="mt-3 max-w-[68ch]">
+            Speaker availability, indicative fee ranges, and event logistics listed on speaker profiles are subject to direct confirmation for each specific date, format, and location. Live online events hosted through external platforms such as Eventbrite are also subject to those platforms&rsquo; terms of service.
+          </p>
+        </div>
+
+        <div class="py-8 sm:py-10">
+          <h2 class="font-poster text-2xl leading-tight text-ink">Client materials &amp; intellectual property</h2>
+          <p class="mt-3 max-w-[68ch]">
+            Clients retain ownership of their brand, talk content, and provided media. By supplying approved materials, clients grant SpeakUp Express permission to use them for event pitching, representation, and portfolio display as specified in their signed service agreement.
+          </p>
+        </div>
+
+        <div class="py-8 sm:py-10">
+          <h2 class="font-poster text-2xl leading-tight text-ink">Contact</h2>
+          <p class="mt-3 max-w-[68ch]">
+            For questions regarding these terms or program agreements,{' '}
+            {SITE.contact.email && SITE.contact.emailHref ? (
+              <>
+                contact{' '}
+                <a href={SITE.contact.emailHref} class="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                  {SITE.contact.email}
+                </a>
+                {SITE.contact.phoneDisplay && SITE.contact.phoneHref && (
+                  <>
+                    {' '}or call <a href={SITE.contact.phoneHref} class="font-mono text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">{SITE.contact.phoneDisplay}</a>
+                  </>
+                )}
+                .
+              </>
+            ) : (
+              <>
+                reach out via our{' '}
+                <a href="/contact" class="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                  Contact page
+                </a>
+                {SITE.contact.phoneDisplay && SITE.contact.phoneHref && (
+                  <>
+                    {' '}or call <a href={SITE.contact.phoneHref} class="font-mono text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">{SITE.contact.phoneDisplay}</a>
+                  </>
+                )}
+                .
+              </>
+            )}
+          </p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

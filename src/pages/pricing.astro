@@ -1,0 +1,1410 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CtaButton from '../components/CtaButton.astro';
+import FaqSection from '../components/FaqSection.astro';
+import { SITE } from '../data/site';
+
+const speakerCalendlyUrl = SITE.calendly.speaker;
+const organizerCalendlyUrl = SITE.calendly.organizer;
+
+interface PlanMetric {
+  value: string;
+  label: string;
+}
+
+interface PlanPackage {
+  id: 'launch' | 'book' | 'convert';
+  name: string;
+  headline: string;
+  bestFor: string;
+  price: string;
+  numericPrice: string;
+  cadence: string;
+  term: string;
+  setupFee: string;
+  setupNote?: string;
+  withSocialPrice: string;
+  roadmap?: string[];
+  metrics: PlanMetric[];
+  metricFooter?: string;
+  includesPrevious?: string;
+  featured: boolean;
+  highlights: string[];
+}
+
+const packages: PlanPackage[] = [
+  {
+    id: 'launch',
+    name: 'Launch',
+    headline: 'Build your pitch',
+    bestFor: 'New speakers who need an offer and a talk',
+    price: '$700',
+    numericPrice: '700',
+    cadence: '/mo',
+    term: '3-month program · 3 payments of $700',
+    setupFee: 'None',
+    withSocialPrice: '$1,300/mo',
+    roadmap: ['M1 Build', 'M2 Practice', 'M3 Go live'],
+    metrics: [
+      { value: '10', label: 'podcast pitches' },
+      { value: '6', label: 'coaching sessions' },
+    ],
+    featured: false,
+    highlights: [
+      'Strategy session & one-page offer',
+      'Signature talk, slide outline & closing pitch',
+      'Speaker sheet + FREE one-time press kit*',
+      'Stage call to action with QR code',
+      'Landing page, tracking & 3 follow-up email templates',
+    ],
+  },
+  {
+    id: 'book',
+    name: 'Book',
+    headline: 'Get on stage',
+    bestFor: 'Speakers ready to be booked',
+    price: '$1,500',
+    numericPrice: '1500',
+    cadence: '/mo',
+    term: '3-month minimum, then monthly',
+    setupFee: 'None',
+    withSocialPrice: '$2,100/mo',
+    metrics: [
+      { value: '80+', label: 'pitches / month' },
+      { value: '2-5', label: 'est. bookings / mo' },
+    ],
+    featured: true,
+    highlights: [
+      'Monthly coaching session & debrief',
+      'Speaker sheet + FREE one-time press kit & reel*',
+      'Stage call to action with QR code',
+      'Agent support & personal assistance',
+      'Calendar management & event briefings',
+      'Monthly performance report',
+    ],
+  },
+  {
+    id: 'convert',
+    name: 'Convert',
+    headline: 'Turn talks into customers',
+    bestFor: 'Speakers who want a sales system behind their talks',
+    price: '$2,000',
+    numericPrice: '2000',
+    cadence: '/mo',
+    term: '3-month minimum, then monthly',
+    setupFee: '$2,000 one-time',
+    setupNote: '+ $2,000 one-time setup',
+    withSocialPrice: '$2,600/mo',
+    metrics: [
+      { value: '80+', label: 'pitches / month' },
+      { value: '2-5', label: 'est. bookings / mo' },
+    ],
+    metricFooter: 'Includes full stage-to-client sales funnel & monthly upkeep',
+    includesPrevious: 'Everything in Book, plus:',
+    featured: false,
+    highlights: [
+      '10 pitches/mo to higher-value stages',
+      'Dedicated sales funnel pages',
+      'Sales funnel with 5 follow-up emails',
+      'Sales dashboard with monthly review',
+      'Monthly funnel fixes & one improvement',
+    ],
+  },
+];
+
+type CellValue = boolean | string;
+
+interface ComparisonRow {
+  label: string;
+  tooltip?: string;
+  highlightRow?: boolean;
+  launch: CellValue;
+  book: CellValue;
+  convert: CellValue;
+}
+
+interface ComparisonCategory {
+  id: string;
+  title: string;
+  rows: ComparisonRow[];
+}
+
+const comparisonCategories: ComparisonCategory[] = [
+  {
+    id: 'overview-terms',
+    title: 'Overview & Terms',
+    rows: [
+      {
+        label: 'Best for',
+        launch: 'New speakers who need an offer and a talk',
+        book: 'Speakers ready to be booked',
+        convert: 'Speakers who want a sales system behind their talks',
+      },
+      {
+        label: 'Program term',
+        launch: '3-month program (Month 1 Build, Month 2 Practice, Month 3 Go live)',
+        book: '3-month minimum, then monthly',
+        convert: '3-month minimum, then monthly',
+      },
+      {
+        label: 'Setup fee',
+        launch: 'None',
+        book: 'None',
+        convert: '$2,000 one-time',
+      },
+      {
+        label: 'With LinkedIn add-on (+$600/mo)',
+        tooltip: 'Optional $600/month add-on covering content editing and LinkedIn management (4 to 8 posts a month).',
+        launch: '$1,300/month',
+        book: '$2,100/month',
+        convert: '$2,600/month',
+      },
+    ],
+  },
+  {
+    id: 'pitching-coaching',
+    title: 'Pitching, Coaching & Speaker Assets',
+    rows: [
+      {
+        label: 'Event pitching',
+        launch: '10 podcast pitches in Month 3, with debrief',
+        book: 'At least 80 pitches a month',
+        convert: 'At least 80 a month, 10 to higher-value stages',
+      },
+      {
+        label: 'Estimated bookings (not guaranteed)',
+        tooltip: 'Estimates only. SpeakUp Express does not promise bookings, leads, sales, or revenue.',
+        launch: false,
+        book: '2 to 5 events or podcasts a month',
+        convert: '2 to 5 events or podcasts a month',
+      },
+      {
+        label: 'Speaker coaching',
+        launch: 'Six 60-min sessions, end-of-month check & 1 recorded group practice stage in Month 3',
+        book: 'Monthly session and debrief',
+        convert: 'Monthly session and debrief',
+      },
+      {
+        label: 'Strategy and offer',
+        launch: 'Strategy session and one-page offer',
+        book: false,
+        convert: false,
+      },
+      {
+        label: 'Signature talk',
+        launch: 'Talk, slide outline and closing pitch',
+        book: false,
+        convert: false,
+      },
+      {
+        label: 'Speaker assets',
+        tooltip: 'Press kit and speaker reel are free one-time bonuses adding $0 to price, value, or savings. Reel requires usable footage from the client.',
+        launch: 'Speaker sheet + FREE one-time press kit',
+        book: 'Speaker sheet + FREE one-time press kit & speaker reel*',
+        convert: 'Speaker sheet + FREE one-time press kit & speaker reel*',
+      },
+    ],
+  },
+  {
+    id: 'funnel-conversion',
+    title: 'Stage-to-Sales Funnel & Tracking',
+    rows: [
+      {
+        label: 'Stage call to action with QR code',
+        launch: true,
+        book: true,
+        convert: true,
+      },
+      {
+        label: 'Lead follow-up',
+        launch: 'Three email templates',
+        book: false,
+        convert: 'Sales funnel with five emails',
+      },
+      {
+        label: 'Landing page and tracking',
+        launch: true,
+        book: false,
+        convert: 'Funnel pages',
+      },
+      {
+        label: 'Sales dashboard',
+        launch: false,
+        book: false,
+        convert: 'Included with monthly review',
+      },
+      {
+        label: 'Funnel upkeep',
+        launch: false,
+        book: false,
+        convert: 'Monthly fixes and one improvement',
+      },
+    ],
+  },
+  {
+    id: 'operations-reporting',
+    title: 'Operations & Monthly Reporting',
+    rows: [
+      {
+        label: 'Agent support',
+        launch: false,
+        book: true,
+        convert: true,
+      },
+      {
+        label: 'Calendar management',
+        launch: false,
+        book: true,
+        convert: true,
+      },
+      {
+        label: 'Personal assistance',
+        launch: false,
+        book: true,
+        convert: true,
+      },
+      {
+        label: 'Event briefings',
+        launch: false,
+        book: true,
+        convert: true,
+      },
+      {
+        label: 'Performance report',
+        launch: false,
+        book: 'Monthly',
+        convert: 'Monthly',
+      },
+    ],
+  },
+];
+
+const faqs = [
+  {
+    q: 'Are bookings, leads, sales, or revenue guaranteed?',
+    a: 'No. We never promise bookings, leads, sales, or revenue. In Book and Convert, we commit to sending at least 80 tailored pitches a month (including 10 to higher-value stages in Convert), with an estimated 2 to 5 events or podcasts a month depending on topic fit and organizer calendars.',
+  },
+  {
+    q: 'How is the 3-month Launch program structured?',
+    a: 'Launch is a structured 3-month program billed in 3 monthly payments of $700: Month 1 Build (strategy, one-page offer, signature talk, assets, landing page), Month 2 Practice (coaching, slide outline, closing pitch), and Month 3 Go live (recorded group practice stage plus 10 podcast pitches with debrief).',
+  },
+  {
+    q: 'How do the free press kit and speaker reel bonuses work?',
+    a: 'All three packages include a speaker sheet plus a free one-time press kit bonus. Book and Convert also include a free one-time speaker reel bonus once you provide usable footage. These bonuses add nothing to your package price, total value, or savings.',
+  },
+  {
+    q: 'Can I customize my package or add LinkedIn management?',
+    a: 'Yes. You can add content editing and LinkedIn management (4 to 8 posts a month) to any package for $600/month. All services are modular so you can pick and choose what fits you, with flexible pricing based on your selection. Note that 3-month total values and savings apply to full packages only.',
+  },
+  {
+    q: 'Are third-party tools, hosting, travel, or event fees included?',
+    a: 'No. Third-party costs such as software, hosting, advertising, travel, and event fees are extra and paid directly by the client.',
+  },
+];
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.fallbackOrigin;
+const pricingUrl = `${siteOrigin}/pricing`;
+const pricingSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteOrigin}/#organization`,
+      name: SITE.name,
+      url: siteOrigin,
+      ...(SITE.contact.email ? { email: SITE.contact.email } : {}),
+      ...(SITE.contact.phone ? { telephone: SITE.contact.phone } : {}),
+      sameAs: SITE.organizationSameAs,
+      logo: {
+        '@type': 'ImageObject',
+        url: new URL('/logos/w3-bricolage-lockup.svg', siteOrigin).toString(),
+      },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${pricingUrl}#webpage`,
+      url: pricingUrl,
+      name: 'Speaker Booking & Representation Pricing | SpeakUp Express',
+      description:
+        'Compare SpeakUp Express Launch ($700/mo), Book ($1,500/mo), and Convert ($2,000/mo) speaker coaching, stage pitching, and funnel packages plus LinkedIn add-on.',
+      isPartOf: { '@id': `${siteOrigin}/#website` },
+      about: { '@id': `${pricingUrl}#service` },
+      inLanguage: 'en-US',
+    },
+    {
+      '@type': 'Service',
+      '@id': `${pricingUrl}#service`,
+      name: 'SpeakUp Express Speaker Packages',
+      serviceType:
+        'Speaker coaching, signature talk creation, monthly event pitching, stage-to-client sales funnels, and LinkedIn content management',
+      provider: { '@id': `${siteOrigin}/#organization` },
+      areaServed: 'Worldwide',
+      audience: {
+        '@type': 'Audience',
+        audienceType: 'Founders, executives, consultants, authors, and speakers',
+      },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'SpeakUp Express Packages (Launch, Book, Convert & LinkedIn Add-On)',
+        itemListElement: [
+          ...packages.map((pkg) => ({
+            '@type': 'Offer',
+            name: `${pkg.name} Package`,
+            url: `${pricingUrl}#${pkg.id}`,
+            description: `${pkg.bestFor}. ${pkg.term}. Setup fee: ${pkg.setupFee}.`,
+            priceSpecification:
+              pkg.id === 'convert'
+                ? [
+                    {
+                      '@type': 'UnitPriceSpecification',
+                      name: 'Monthly package fee',
+                      price: pkg.numericPrice,
+                      priceCurrency: 'USD',
+                      billingDuration: 1,
+                      unitCode: 'MON',
+                    },
+                    {
+                      '@type': 'UnitPriceSpecification',
+                      name: 'One-time setup fee',
+                      price: '2000',
+                      priceCurrency: 'USD',
+                    },
+                  ]
+                : {
+                    '@type': 'UnitPriceSpecification',
+                    price: pkg.numericPrice,
+                    priceCurrency: 'USD',
+                    billingDuration: 1,
+                    unitCode: 'MON',
+                  },
+          })),
+          {
+            '@type': 'Offer',
+            name: 'Content Editing & LinkedIn Management Add-On',
+            url: `${pricingUrl}#linkedin-addon`,
+            description:
+              'Optional add-on for any package: content editing and LinkedIn management with 4 to 8 posts per month.',
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price: '600',
+              priceCurrency: 'USD',
+              billingDuration: 1,
+              unitCode: 'MON',
+            },
+          },
+        ],
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin },
+        { '@type': 'ListItem', position: 2, name: 'Pricing', item: pricingUrl },
+      ],
+    },
+  ],
+};
+
+function valueToKey(val: CellValue): string {
+  if (val === true) return 'bool:true';
+  if (val === false) return 'bool:false';
+  return val;
+}
+---
+
+<BaseLayout
+  title="Speaker Booking Pricing & Packages | SpeakUp Express"
+  description="Compare SpeakUp Express Launch ($700/mo), Book ($1,500/mo), and Convert ($2,000/mo) speaker coaching, stage pitching, and funnel packages plus LinkedIn add-on."
+  canonicalPath="/pricing"
+  schemaJsonLd={pricingSchema}
+>
+  <Header />
+
+  <main id="main-content" class="bg-stage text-ink">
+    <!-- Mini-Hero with Scroll-Down Parallax "Pricing" Behind Frosted Glass Cards -->
+    <section
+      id="pricing-hero-section"
+      class="relative overflow-x-clip bg-stage pb-8 pt-20 text-on-stage sm:pb-10 sm:pt-24"
+    >
+      <!-- Ambient warm amber glow behind the middle column -->
+      <div
+        class="pointer-events-none absolute inset-x-0 top-20 mx-auto h-[480px] max-w-4xl rounded-full blur-3xl"
+        style="background: radial-gradient(ellipse at center, rgba(247, 165, 65, 0.14) 0%, rgba(217, 130, 24, 0.04) 45%, transparent 72%);"
+        aria-hidden="true"
+      ></div>
+
+      <div class="relative mx-auto max-w-6xl px-5 sm:px-8">
+        <h1 class="sr-only">SpeakUp Express Packages &amp; Pricing: Launch, Book, and Convert</h1>
+
+        <!-- Giant backdrop word sitting higher at start and gliding DOWN behind the frosted glass cards on scroll -->
+        <div
+          id="pricing-hero-word"
+          aria-hidden="true"
+          class="pricing-backdrop-word relative z-0 select-none text-center font-poster will-change-transform"
+        >
+          Pricing
+        </div>
+
+        <!-- 3 Living Glassmorphic Package Cards -->
+        <div data-pricing-cards class="relative z-10 mt-4 grid gap-6 sm:mt-6 lg:mt-8 lg:grid-cols-3 lg:items-stretch">
+          {packages.map((pkg) => (
+            <article
+              id={pkg.id}
+              data-spotlight-card
+              class:list={[
+                'pricing-glass-card group/card relative flex flex-col justify-between overflow-hidden rounded-[26px] p-7 sm:p-8',
+                pkg.featured && 'pricing-glass-card--featured lg:-translate-y-3',
+              ]}
+            >
+              {pkg.featured && (
+                <>
+                  <div class="pricing-crown-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden="true"></div>
+                  <span class="absolute right-0 top-0 z-20 rounded-bl-2xl bg-light px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-ink">
+                    Most Popular
+                  </span>
+                </>
+              )}
+
+              <div class="relative z-10">
+                <div class="border-b border-white/10 pb-5">
+                  <h2 class="text-base font-semibold tracking-tight text-on-stage">{pkg.name}</h2>
+                  <p class="mt-1 text-xs leading-relaxed text-on-stage-muted">{pkg.bestFor}</p>
+
+                  <!-- Clean Price Display (#1 Focal Point) -->
+                  <div class="mt-4 flex items-baseline gap-1.5">
+                    <span class="font-poster text-4xl text-on-stage tabular-nums sm:text-5xl">
+                      {pkg.price}
+                    </span>
+                    <span class="font-poster text-lg text-on-stage-muted sm:text-xl">
+                      {pkg.cadence}
+                    </span>
+                  </div>
+
+                  {pkg.setupNote && (
+                    <p class="mt-2 font-mono text-[11px] text-light/85">
+                      {pkg.setupNote}
+                    </p>
+                  )}
+                </div>
+
+                <!-- Integrated Hairline Outreach & Estimated Bookings Strip (#2 Focal Point) -->
+                <div class="border-b border-white/10 py-4">
+                  <div class="grid grid-cols-2 divide-x divide-white/10">
+                    {pkg.metrics.map((metric, mIdx) => (
+                      <div class:list={[mIdx === 0 ? 'pr-4' : 'pl-4']}>
+                        <span class="block font-poster text-xl leading-none text-on-stage tabular-nums">
+                          {metric.value}
+                        </span>
+                        <span class="mt-1.5 block text-xs leading-tight text-on-stage-muted">
+                          {metric.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {pkg.includesPrevious && (
+                  <p class="mt-5 text-xs font-medium text-light/90">
+                    {pkg.includesPrevious}
+                  </p>
+                )}
+
+                <ul class:list={['space-y-3', pkg.includesPrevious ? 'mt-3' : 'mt-5']}>
+                  {pkg.highlights.map((feat) => (
+                    <li class="flex items-start gap-3 text-sm leading-snug text-on-stage/85 transition-colors duration-200 group-hover/card:text-on-stage">
+                      <span
+                        class:list={[
+                          'mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all duration-200',
+                          pkg.featured
+                            ? 'border-light/45 bg-light/18 text-light group-hover/card:bg-light group-hover/card:text-ink'
+                            : 'border-white/15 bg-white/[0.05] text-on-stage/85 group-hover/card:border-light/45 group-hover/card:bg-light/12 group-hover/card:text-light',
+                        ]}
+                        aria-hidden="true"
+                      >
+                        <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M2.5 6.2 4.9 8.6 9.5 3.6" />
+                        </svg>
+                      </span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <CtaButton
+                href={speakerCalendlyUrl}
+                label="Book a call"
+                variant={pkg.featured ? 'primary' : 'secondary'}
+                surface="dark"
+                size="lg"
+                fullWidth={true}
+                icon="ArrowUpRight"
+                hoverIcon="CalendarCheck"
+                class="relative z-10 mt-9"
+              />
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Connected Sticky Curtain Bridge: Add-On & Modular Panel stays anchored while SpeakUp Amber Matrix rises over it -->
+    <div id="pricing-curtain-bridge" class="relative bg-stage">
+      <div
+        id="pricing-addon-band"
+        class="sticky top-16 z-10 bg-stage pb-20 pt-2 text-on-stage sm:pb-28 sm:pt-4"
+      >
+        <div data-addon-inner class="relative mx-auto max-w-6xl origin-top px-5 will-change-transform sm:px-8">
+          <!-- Dedicated Horizontal Glass Panel for Social Media Add-on & Modular System (distinct from the 3 packages) -->
+          <div
+            id="linkedin-addon"
+            data-spotlight-card
+            class="pricing-addon-panel relative z-10 overflow-hidden rounded-[24px] px-6 pb-6 pt-12 sm:px-8 sm:pb-8 sm:pt-12"
+          >
+            <span class="absolute left-0 top-0 z-20 rounded-br-2xl bg-light px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-ink">
+              Optional Add-On
+            </span>
+
+            <h2 class="sr-only">Social Media Add-On and Modular System</h2>
+            <div class="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
+              <!-- Left: LinkedIn Social Media Add-on -->
+              <div class="lg:col-span-7">
+                <h3 class="font-poster text-xl text-on-stage sm:text-2xl">
+                  Content editing &amp; LinkedIn management
+                </h3>
+
+                <div class="mt-2.5 flex items-baseline gap-1.5">
+                  <span class="font-poster text-3xl text-on-stage tabular-nums sm:text-4xl">
+                    +$600
+                  </span>
+                  <span class="font-poster text-base text-on-stage-muted sm:text-lg">
+                    /mo
+                  </span>
+                </div>
+
+                <p class="mt-2.5 max-w-[54ch] text-sm leading-relaxed text-on-stage-muted">
+                  Add content editing and social media (LinkedIn) management to any package for $600/month (4 to 8 posts a month).{' '}
+                  <a href="/services/linkedin-content-growth" class="font-medium text-on-stage underline decoration-white/30 underline-offset-4 transition-colors hover:text-light hover:decoration-light">
+                    See LinkedIn service details
+                  </a>.
+                </p>
+
+                <!-- Enclosed 3-column grid for combined package + social pricing -->
+                <div class="mt-5 grid grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-white/[0.025]">
+                  {packages.map((pkg) => (
+                    <div class="px-3 py-3 sm:px-4">
+                      <span class="block text-[11px] font-medium text-on-stage-muted">
+                        {pkg.name} + Social
+                      </span>
+                      <span class="mt-1 block font-poster text-base text-on-stage tabular-nums sm:text-lg">
+                        {pkg.withSocialPrice}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Right: Modular Flexibility -->
+              <div class="border-t border-white/10 pt-6 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                <h3 class="font-poster text-xl text-on-stage sm:text-2xl">
+                  Modular system
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-on-stage-muted">
+                  All services are modular: pick and choose what fits you. All prices are flexible, and your total changes with your selection.
+                </p>
+                <a
+                  href={speakerCalendlyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-light transition-colors hover:text-light-core"
+                >
+                  <span>Build a custom selection on a call →</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compliance Footnotes & Internal Links -->
+          <div class="relative z-10 mt-6 flex flex-col items-start justify-between gap-3 text-xs leading-relaxed text-on-stage-muted sm:flex-row sm:items-end">
+            <p class="max-w-3xl">
+              *Press kit and speaker reel are free one-time bonuses adding nothing to price, value, or savings; reel requires usable footage from the client. Bookings are estimates only and never guaranteed. 3-month values and savings apply to full packages only. Third-party costs (software, hosting, advertising, travel, event fees) are extra.{' '}
+              <a href="/terms" class="underline decoration-white/25 underline-offset-4 transition-colors hover:text-on-stage">
+                Review program terms
+              </a>.
+            </p>
+            <div class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+              <a href="/services" class="font-medium text-on-stage/80 transition-colors hover:text-on-stage">
+                Explore all services →
+              </a>
+              <a href="/for-organizers" class="font-semibold text-light transition-colors hover:text-light-core">
+                Book a speaker for your event →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Proton-Style Comparison Matrix on SpeakUp Amber (Rising Curtain over Add-On Band; NO overflow-hidden or ancestor transform so sticky thead works 100%) -->
+      <section
+        id="pricing-matrix"
+        class="relative z-20 rounded-t-[32px] bg-light py-20 text-ink shadow-[0_-32px_90px_rgba(0,0,0,0.62)] sm:rounded-t-[44px] sm:py-24"
+      >
+        <div class="mx-auto max-w-5xl px-5 sm:px-8">
+          <div data-matrix-header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 class="font-poster text-3xl text-ink sm:text-5xl">Compare our packages.</h2>
+              <p class="mt-2 max-w-[54ch] text-sm leading-relaxed text-ink/80 sm:text-base">
+                Every deliverable and program term across Launch, Book, and Convert side by side.
+              </p>
+            </div>
+            <p class="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-ink/70">
+              Click any category to expand or collapse
+            </p>
+          </div>
+
+        <!-- Desktop Matrix (compact 4 columns, sticky header, highlighted middle column) -->
+        <div class="mt-8 hidden rounded-2xl border border-ink/15 bg-white shadow-[0_28px_70px_rgba(11,11,13,0.16)] md:block">
+          <table class="w-full table-fixed border-separate border-spacing-0 text-left">
+            <thead class="sticky top-16 z-20 bg-white">
+              <tr>
+                <th class="w-[34%] rounded-tl-2xl border-b border-paper-line bg-white px-5 pb-4 pt-6 align-bottom">
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                    Deliverables
+                  </span>
+                </th>
+                {packages.map((pkg, idx) => (
+                  <th
+                    class:list={[
+                      'w-[22%] border-b border-l border-paper-line px-4 pb-4 pt-5 align-top',
+                      pkg.featured ? 'bg-[#FDF3E1]' : 'bg-white',
+                      idx === packages.length - 1 && 'rounded-tr-2xl',
+                    ]}
+                  >
+                    <div class="flex flex-col gap-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-poster text-lg text-ink">{pkg.name}</span>
+                        {pkg.featured && (
+                          <span class="rounded-full bg-light px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-ink">
+                            Popular
+                          </span>
+                        )}
+                      </div>
+                      <div class="mt-1 flex items-baseline gap-1">
+                        <span class="font-poster text-2xl text-ink tabular-nums">{pkg.price}</span>
+                        <span class="text-xs font-medium text-ink-muted">{pkg.cadence}</span>
+                      </div>
+                      <span class="min-h-[14px] font-mono text-[10px] text-ink-muted">
+                        {pkg.setupNote ?? 'No setup fee'}
+                      </span>
+                      <a
+                        href={speakerCalendlyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class:list={[
+                          'mt-2 inline-flex min-h-9 w-full items-center justify-center rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:translate-y-px',
+                          pkg.featured
+                            ? 'bg-light text-ink hover:bg-light-core'
+                            : 'border-2 border-ink/20 bg-transparent text-ink hover:border-light hover:bg-light hover:text-ink',
+                        ]}
+                      >
+                        Book a call
+                      </a>
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+
+            <tbody>
+              {comparisonCategories.map((cat, catIdx) => {
+                const isLastCategory = catIdx === comparisonCategories.length - 1;
+                return (
+                  <>
+                    <tr class="relative bg-paper-subtle">
+                      <td colspan="4" class="border-b border-paper-line p-0">
+                        <button
+                          type="button"
+                          data-cat-toggle={cat.id}
+                          aria-expanded="true"
+                          class="flex w-full cursor-pointer items-center justify-between px-5 py-3 text-left transition-colors hover:bg-paper-line/50"
+                        >
+                          <span class="font-poster text-sm text-ink sm:text-[15px]">{cat.title}</span>
+                          <span
+                            data-cat-indicator={cat.id}
+                            class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-ink/15 bg-white text-sm font-semibold leading-none text-ink"
+                            aria-hidden="true"
+                          >
+                            −
+                          </span>
+                        </button>
+                      </td>
+                    </tr>
+
+                    {cat.rows.map((row, rowIdx) => {
+                      const isVeryLastRow = isLastCategory && rowIdx === cat.rows.length - 1;
+                      return (
+                        <tr
+                          data-cat-row={cat.id}
+                          class:list={[
+                            'group/row transition-colors',
+                            row.highlightRow ? 'bg-[#FFFBF2]' : 'bg-white hover:bg-paper/60',
+                          ]}
+                        >
+                          <td
+                            class:list={[
+                              'border-b border-paper-line px-5 py-3.5 text-sm text-ink',
+                              row.highlightRow ? 'font-bold' : 'font-medium',
+                              isVeryLastRow && 'rounded-bl-2xl border-b-0',
+                            ]}
+                          >
+                            {row.tooltip ? (
+                              <span
+                                tabindex="0"
+                                class="group/tip relative inline-block cursor-help border-b border-dotted border-ink/45 pb-px outline-none"
+                              >
+                                <span>{row.label}</span>
+                                <span
+                                  role="tooltip"
+                                  class="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-2 w-64 rounded-lg bg-stage px-3 py-2 text-xs font-normal leading-relaxed text-on-stage opacity-0 shadow-xl transition-opacity duration-150 group-hover/tip:visible group-hover/tip:opacity-100 group-focus/tip:visible group-focus/tip:opacity-100"
+                                >
+                                  {row.tooltip}
+                                </span>
+                              </span>
+                            ) : (
+                              <span>{row.label}</span>
+                            )}
+                          </td>
+
+                          {[row.launch, row.book, row.convert].map((val, colIdx) => {
+                            const isFeaturedCol = colIdx === 1;
+                            const isBottomRight = isVeryLastRow && colIdx === 2;
+                            return (
+                              <td
+                                class:list={[
+                                  'border-b border-l border-paper-line/85 px-3.5 py-3.5 text-center text-xs leading-snug transition-colors sm:text-[13px]',
+                                  isFeaturedCol && !row.highlightRow && 'bg-[#FDF3E1] group-hover/row:bg-[#FAF0DC]',
+                                  isFeaturedCol && row.highlightRow && 'bg-[#FAEBD0]',
+                                  isVeryLastRow && 'border-b-0',
+                                  isBottomRight && 'rounded-br-2xl',
+                                ]}
+                              >
+                                {val === true ? (
+                                  <span
+                                    class="mx-auto inline-flex h-6 w-6 items-center justify-center rounded-full bg-light text-ink"
+                                    aria-label="Included"
+                                  >
+                                    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                      <path d="M2.5 6.2 4.9 8.6 9.5 3.6" />
+                                    </svg>
+                                  </span>
+                                ) : val === false ? (
+                                  <span class="mx-auto inline-flex h-6 w-6 items-center justify-center text-ink-muted/60" aria-label="Not included">
+                                    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                      <path d="M2.5 6h7" />
+                                    </svg>
+                                  </span>
+                                ) : (
+                                  <span class={isFeaturedCol ? 'font-semibold text-ink' : 'text-ink-secondary'}>
+                                    {val}
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile 2-Plan Side-by-Side Comparison -->
+        <div class="mt-8 space-y-4 md:hidden">
+          <div class="grid grid-cols-2 gap-3 rounded-2xl border border-ink/15 bg-white p-3 shadow-lg">
+            <div class="flex flex-col gap-2">
+              <label for="mobile-plan-a" class="sr-only">First package</label>
+              <select
+                id="mobile-plan-a"
+                data-mobile-plan-select="a"
+                class="w-full rounded-xl border border-ink/15 bg-paper px-3 py-2 text-xs font-semibold text-ink"
+              >
+                {packages.map((pkg, i) => (
+                  <option value={String(i)} selected={i === 0}>{pkg.name}</option>
+                ))}
+              </select>
+              <div class="flex items-baseline gap-1 px-1">
+                <span data-mobile-price="a" class="font-poster text-xl text-ink tabular-nums">{packages[0].price}</span>
+                <span class="text-[11px] text-ink-muted">/mo</span>
+              </div>
+              <a
+                href={speakerCalendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-9 w-full items-center justify-center rounded-full border-2 border-ink/20 px-3 text-xs font-semibold text-ink"
+              >
+                Book a call
+              </a>
+            </div>
+
+            <div class="flex flex-col gap-2 rounded-xl bg-[#FDF3E1] p-2">
+              <label for="mobile-plan-b" class="sr-only">Second package</label>
+              <select
+                id="mobile-plan-b"
+                data-mobile-plan-select="b"
+                class="w-full rounded-xl border border-ink/15 bg-white px-3 py-2 text-xs font-semibold text-ink"
+              >
+                {packages.map((pkg, i) => (
+                  <option value={String(i)} selected={i === 1}>{pkg.name}</option>
+                ))}
+              </select>
+              <div class="flex items-baseline gap-1 px-1">
+                <span data-mobile-price="b" class="font-poster text-xl text-ink tabular-nums">{packages[1].price}</span>
+                <span class="text-[11px] text-ink-muted">/mo</span>
+              </div>
+              <a
+                href={speakerCalendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-light px-3 text-xs font-semibold text-ink transition-colors hover:bg-light-core"
+              >
+                Book a call
+              </a>
+            </div>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-ink/15 bg-white shadow-lg">
+            {comparisonCategories.map((cat, catIdx) => (
+              <div class:list={[catIdx > 0 && 'border-t border-paper-line']}>
+                <button
+                  type="button"
+                  data-mobile-cat-toggle={cat.id}
+                  aria-expanded="true"
+                  class="flex w-full cursor-pointer items-center justify-between bg-paper-subtle/80 px-4 py-3 text-left"
+                >
+                  <span class="font-poster text-sm text-ink">{cat.title}</span>
+                  <span
+                    data-mobile-cat-indicator={cat.id}
+                    class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-ink/15 bg-white text-sm font-semibold leading-none text-ink"
+                  >
+                    −
+                  </span>
+                </button>
+
+                <div data-mobile-cat-body={cat.id} class="divide-y divide-paper-line">
+                  {cat.rows.map((row) => (
+                    <div
+                      data-mobile-row
+                      data-val-0={valueToKey(row.launch)}
+                      data-val-1={valueToKey(row.book)}
+                      data-val-2={valueToKey(row.convert)}
+                      class="px-4 py-3"
+                    >
+                      <p class="text-center text-xs font-semibold text-ink">{row.label}</p>
+                      <div class="mt-2.5 grid grid-cols-2 divide-x divide-paper-line text-center text-xs">
+                        <div data-mobile-cell="a" class="flex items-center justify-center px-2 py-0.5 text-ink-secondary">
+                          {row.launch === true ? (
+                            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-light text-ink" aria-label="Included">
+                              <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 4.9 8.6 9.5 3.6" /></svg>
+                            </span>
+                          ) : row.launch === false ? (
+                            <span class="inline-flex h-5 w-5 items-center justify-center text-ink-muted/60" aria-label="Not included"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 6h7" /></svg></span>
+                          ) : (
+                            <span>{row.launch}</span>
+                          )}
+                        </div>
+                        <div data-mobile-cell="b" class="flex items-center justify-center bg-[#FDF3E1] px-2 py-0.5 font-semibold text-ink">
+                          {row.book === true ? (
+                            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-light text-ink" aria-label="Included">
+                              <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 4.9 8.6 9.5 3.6" /></svg>
+                            </span>
+                          ) : row.book === false ? (
+                            <span class="inline-flex h-5 w-5 items-center justify-center text-ink-muted/60" aria-label="Not included"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 6h7" /></svg></span>
+                          ) : (
+                            <span>{row.book}</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- Unified Paper White FAQ -->
+    <FaqSection
+      id="pricing-faq"
+      heading="Questions before you book a call."
+      subtitle="Clear answers on Launch, Book, Convert, free bonuses, modular options, and third-party costs."
+      items={faqs}
+      openFirst={false}
+      primaryCta={{
+        label: 'Book a Strategy Call',
+        href: speakerCalendlyUrl,
+        icon: 'ArrowUpRight',
+      }}
+      secondaryCta={{
+        label: 'Book a speaker for your event',
+        href: organizerCalendlyUrl,
+        icon: 'ArrowUpRight',
+      }}
+    />
+  </main>
+
+  <Footer calendlyUrl={speakerCalendlyUrl} organizerCalendlyUrl={organizerCalendlyUrl} />
+</BaseLayout>
+
+<style>
+  .pricing-backdrop-word {
+    font-size: clamp(4.75rem, 16vw, 13.5rem);
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    color: var(--color-on-stage);
+  }
+
+  .pricing-glass-card.is-gsap-entering,
+  .pricing-addon-panel.is-gsap-entering {
+    transition: none !important;
+  }
+
+  .pricing-glass-card,
+  .pricing-addon-panel {
+    --mx: 50%;
+    --my: 0%;
+    background: linear-gradient(
+      165deg,
+      rgba(32, 32, 38, 0.66) 0%,
+      rgba(16, 16, 20, 0.86) 45%,
+      rgba(11, 11, 14, 0.95) 100%
+    );
+    backdrop-filter: blur(28px) saturate(145%);
+    -webkit-backdrop-filter: blur(28px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 24px 60px rgba(0, 0, 0, 0.48);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 280ms ease,
+      box-shadow 320ms ease;
+  }
+
+  .pricing-addon-panel {
+    background: linear-gradient(
+      115deg,
+      rgba(247, 165, 65, 0.08) 0%,
+      rgba(22, 22, 27, 0.84) 36%,
+      rgba(13, 13, 16, 0.94) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.13);
+  }
+
+  .pricing-glass-card::before,
+  .pricing-addon-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 280ms ease;
+    background: radial-gradient(
+      420px circle at var(--mx) var(--my),
+      rgba(247, 165, 65, 0.14),
+      transparent 52%
+    );
+  }
+
+  .pricing-glass-card::after {
+    content: '';
+    position: absolute;
+    inset: 0 12% auto 12%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  }
+
+  .pricing-glass-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(247, 165, 65, 0.42);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 213, 149, 0.24),
+      0 32px 72px rgba(0, 0, 0, 0.62),
+      0 0 0 1px rgba(247, 165, 65, 0.12);
+  }
+
+  .pricing-addon-panel:hover {
+    border-color: rgba(247, 165, 65, 0.35);
+  }
+
+  .pricing-glass-card:hover::before,
+  .pricing-addon-panel:hover::before {
+    opacity: 1;
+  }
+
+  .pricing-glass-card--featured {
+    background:
+      radial-gradient(
+        115% 58% at 50% 0%,
+        rgba(247, 165, 65, 0.3) 0%,
+        rgba(217, 130, 24, 0.1) 42%,
+        rgba(14, 14, 18, 0.94) 100%
+      );
+    border-color: rgba(247, 165, 65, 0.45);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 213, 149, 0.38),
+      0 30px 76px rgba(0, 0, 0, 0.62),
+      0 0 0 1px rgba(247, 165, 65, 0.16);
+  }
+
+  .pricing-glass-card--featured:hover {
+    border-color: rgba(255, 213, 149, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 213, 149, 0.5),
+      0 38px 88px rgba(0, 0, 0, 0.7),
+      0 0 38px rgba(247, 165, 65, 0.18);
+  }
+
+  @media (min-width: 1024px) {
+    .pricing-glass-card--featured:hover {
+      transform: translateY(-20px);
+    }
+  }
+
+  .pricing-crown-bar {
+    background: linear-gradient(
+      90deg,
+      transparent 5%,
+      #f7a541 35%,
+      #ffd595 50%,
+      #f7a541 65%,
+      transparent 95%
+    );
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, initMotion, MOTION } from '../lib/motion';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mainEl = document.getElementById('main-content');
+
+  if (mainEl) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const heroSection = document.getElementById('pricing-hero-section');
+      const heroWord = document.getElementById('pricing-hero-word');
+      const cardsWrap = mainEl.querySelector<HTMLElement>('[data-pricing-cards]');
+      const tierCards = gsap.utils.toArray<HTMLElement>('.pricing-glass-card', mainEl);
+      const crownBar = mainEl.querySelector<HTMLElement>('.pricing-crown-bar');
+      const addonInner = mainEl.querySelector<HTMLElement>('[data-addon-inner]');
+      const addonPanel = document.getElementById('linkedin-addon');
+      const matrixSection = document.getElementById('pricing-matrix');
+      const matrixHeader = mainEl.querySelector<HTMLElement>('[data-matrix-header]');
+      const matrixRows = gsap.utils.toArray<HTMLTableRowElement>('#pricing-matrix tbody tr', mainEl);
+
+      // 1. Preserve existing giant "Pricing" scroll-down parallax gliding behind frosted glass cards
+      if (heroSection && heroWord) {
+        gsap.to(heroWord, {
+          y: isDesktop ? 260 : 140,
+          scale: 0.94,
+          opacity: 0.9,
+          ease: MOTION.ease.scrub,
+          scrollTrigger: {
+            trigger: heroSection,
+            start: 'top top',
+            end: 'bottom center',
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+
+      // 2. Above-the-fold architectural lift on the 3 glass cards (LCP-safe: no opacity: 0 hide) + crown sweep
+      if (cardsWrap && tierCards.length) {
+        const enterTl = gsap.timeline({
+          defaults: { ease: 'power3.out' },
+          onStart: () => tierCards.forEach((c) => c.classList.add('is-gsap-entering')),
+          onComplete: () => {
+            tierCards.forEach((c) => {
+              c.classList.remove('is-gsap-entering');
+              gsap.set(c, { clearProps: 'transform,willChange' });
+            });
+          },
+        });
+
+        enterTl.from(
+          tierCards,
+          {
+            y: isDesktop ? 36 : 22,
+            scale: 0.97,
+            duration: 0.72,
+            stagger: { each: 0.08, from: 'center' },
+          },
+          0.04
+        );
+
+        if (crownBar) {
+          enterTl.from(
+            crownBar,
+            { scaleX: 0, transformOrigin: 'center center', duration: 0.75, clearProps: 'transform' },
+            0.22
+          );
+        }
+      }
+
+      // 3. LinkedIn Add-On panel horizontal unmask when entering visual focus
+      if (addonPanel) {
+        gsap.fromTo(
+          addonPanel,
+          { clipPath: 'inset(0% 100% 0% 0% round 24px)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 24px)',
+            duration: 0.85,
+            ease: 'power3.out',
+            clearProps: 'clipPath,willChange',
+            scrollTrigger: {
+              trigger: addonPanel,
+              start: 'top 74%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      // 4. Sticky Rising Curtain: #pricing-addon-band stays anchored while SpeakUp Amber Matrix rises over it
+      if (addonInner && matrixSection) {
+        gsap.to(addonInner, {
+          y: isDesktop ? -26 : -14,
+          scale: isDesktop ? 0.91 : 0.95,
+          opacity: 0.2,
+          ease: MOTION.ease.scrub,
+          scrollTrigger: {
+            trigger: matrixSection,
+            start: 'top 95%',
+            end: 'top 14%',
+            scrub: 0.35,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+
+      // 5. Matrix Header unmask + progressive check-badge stamp (keeps table container transform-free for sticky thead!)
+      if (matrixHeader) {
+        gsap.fromTo(
+          matrixHeader,
+          { clipPath: 'inset(0% 0% 100% 0%)', y: 18 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            y: 0,
+            duration: 0.7,
+            ease: MOTION.ease.reveal,
+            clearProps: 'clipPath,transform,willChange',
+            scrollTrigger: {
+              trigger: matrixHeader,
+              start: 'top 70%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      if (isDesktop && matrixRows.length) {
+        const checkBadges = gsap.utils.toArray<HTMLElement>(
+          '#pricing-matrix tbody td span[aria-label="Included"]',
+          mainEl
+        );
+        if (checkBadges.length) {
+          ScrollTrigger.batch(checkBadges, {
+            interval: 0.08,
+            batchMax: 6,
+            start: 'top 78%',
+            once: true,
+            onEnter: (batch) => {
+              gsap.from(batch, {
+                scale: 0,
+                rotation: -20,
+                duration: 0.42,
+                stagger: 0.04,
+                ease: 'back.out(1.8)',
+                clearProps: 'transform',
+              });
+            },
+          });
+        }
+      }
+
+      return () => {
+        tierCards.forEach((c) => c.classList.remove('is-gsap-entering'));
+      };
+    }, mainEl);
+  }
+
+  // 2. Interactive cursor-tracking spotlight on glass cards and add-on panel
+  const cards = document.querySelectorAll<HTMLElement>('[data-spotlight-card]');
+  cards.forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+  });
+
+  // 3. Collapsible category headers (desktop & mobile) with smooth GSAP reveal + ScrollTrigger.refresh()
+  const collapsedCats = new Set<string>();
+
+  function syncDesktopRows(toggledCatId?: string) {
+    const newlyShown: HTMLTableRowElement[] = [];
+    document.querySelectorAll<HTMLTableRowElement>('[data-cat-row]').forEach((row) => {
+      const catId = row.dataset.catRow ?? '';
+      const shouldHide = collapsedCats.has(catId);
+      const wasHidden = row.hidden;
+      row.hidden = shouldHide;
+      if (catId === toggledCatId && wasHidden && !shouldHide) {
+        newlyShown.push(row);
+      }
+    });
+
+    if (!prefersReducedMotion && newlyShown.length) {
+      gsap.fromTo(
+        newlyShown,
+        { autoAlpha: 0, y: -8 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.28,
+          stagger: 0.03,
+          ease: MOTION.ease.reveal,
+          clearProps: 'transform,opacity,visibility',
+        }
+      );
+    }
+  }
+
+  function syncMobileRows(toggledCatId?: string) {
+    document.querySelectorAll<HTMLElement>('[data-mobile-cat-body]').forEach((body) => {
+      const catId = body.dataset.mobileCatBody ?? '';
+      const shouldHide = collapsedCats.has(catId);
+      const wasHidden = body.hidden;
+      body.hidden = shouldHide;
+      if (!prefersReducedMotion && catId === toggledCatId && wasHidden && !shouldHide) {
+        gsap.fromTo(
+          body,
+          { autoAlpha: 0, y: -8 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.3,
+            ease: MOTION.ease.reveal,
+            clearProps: 'transform,opacity,visibility',
+          }
+        );
+      }
+    });
+  }
+
+  function toggleCategory(catId: string) {
+    if (collapsedCats.has(catId)) {
+      collapsedCats.delete(catId);
+    } else {
+      collapsedCats.add(catId);
+    }
+    const expanded = !collapsedCats.has(catId);
+    document.querySelectorAll(`[data-cat-toggle="${catId}"]`).forEach((btn) => {
+      btn.setAttribute('aria-expanded', String(expanded));
+    });
+    document.querySelectorAll<HTMLElement>(`[data-cat-indicator="${catId}"]`).forEach((el) => {
+      el.textContent = expanded ? '−' : '+';
+      if (!prefersReducedMotion) {
+        gsap.fromTo(el, { rotation: expanded ? -90 : 90, scale: 0.85 }, { rotation: 0, scale: 1, duration: 0.28, ease: 'power2.out', clearProps: 'transform' });
+      }
+    });
+    document.querySelectorAll(`[data-mobile-cat-toggle="${catId}"]`).forEach((btn) => {
+      btn.setAttribute('aria-expanded', String(expanded));
+    });
+    document.querySelectorAll<HTMLElement>(`[data-mobile-cat-indicator="${catId}"]`).forEach((el) => {
+      el.textContent = expanded ? '−' : '+';
+      if (!prefersReducedMotion) {
+        gsap.fromTo(el, { rotation: expanded ? -90 : 90, scale: 0.85 }, { rotation: 0, scale: 1, duration: 0.28, ease: 'power2.out', clearProps: 'transform' });
+      }
+    });
+    syncDesktopRows(catId);
+    syncMobileRows(catId);
+    ScrollTrigger.refresh();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-cat-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => toggleCategory(btn.dataset.catToggle ?? ''));
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-mobile-cat-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => toggleCategory(btn.dataset.mobileCatToggle ?? ''));
+  });
+
+  // 4. Mobile 2-plan side-by-side selector with subtle swap feedback
+  const mobilePrices = ['$700', '$1,500', '$2,000'];
+  const checkIconHtml =
+    '<span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-light text-ink" aria-label="Included"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 4.9 8.6 9.5 3.6" /></svg></span>';
+  const dashHtml =
+    '<span class="inline-flex h-5 w-5 items-center justify-center text-ink-muted/60" aria-label="Not included"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 6h7" /></svg></span>';
+
+  function renderMobileCell(el: HTMLElement, raw: string) {
+    if (raw === 'bool:true') {
+      el.innerHTML = checkIconHtml;
+    } else if (raw === 'bool:false') {
+      el.innerHTML = dashHtml;
+    } else {
+      el.textContent = raw;
+    }
+  }
+
+  document.querySelectorAll<HTMLSelectElement>('[data-mobile-plan-select]').forEach((select) => {
+    select.addEventListener('change', () => {
+      const slot = select.dataset.mobilePlanSelect ?? 'a';
+      const idx = Number(select.value);
+      const priceEl = document.querySelector<HTMLElement>(`[data-mobile-price="${slot}"]`);
+      if (priceEl && mobilePrices[idx]) {
+        priceEl.textContent = mobilePrices[idx];
+        if (!prefersReducedMotion) {
+          gsap.fromTo(priceEl, { y: -6, autoAlpha: 0.4 }, { y: 0, autoAlpha: 1, duration: 0.25, ease: 'power2.out', clearProps: 'transform,opacity,visibility' });
+        }
+      }
+      const updatedCells: HTMLElement[] = [];
+      document.querySelectorAll<HTMLElement>('[data-mobile-row]').forEach((row) => {
+        const cell = row.querySelector<HTMLElement>(`[data-mobile-cell="${slot}"]`);
+        const raw = row.dataset[`val${idx}`] ?? '';
+        if (cell) {
+          renderMobileCell(cell, raw);
+          updatedCells.push(cell);
+        }
+      });
+      if (!prefersReducedMotion && updatedCells.length) {
+        gsap.fromTo(
+          updatedCells,
+          { y: -4, autoAlpha: 0.45 },
+          { y: 0, autoAlpha: 1, duration: 0.24, stagger: 0.012, ease: 'power2.out', clearProps: 'transform,opacity,visibility' }
+        );
+      }
+    });
+  });
+</script>

@@ -1,0 +1,161 @@
+---
+import CtaButton from '../CtaButton.astro';
+import type { ServiceDetail } from '../../data/services';
+
+interface Props {
+  service: ServiceDetail;
+  calendlyUrl?: string;
+}
+
+const {
+  service,
+  calendlyUrl = 'https://calendly.com/stocksuniversity/speak-up',
+} = Astro.props;
+
+const isSecondaryExternal = service.hero.secondaryHref.startsWith('http');
+---
+
+<section
+  id="service-hero"
+  aria-labelledby="service-hero-heading"
+  class="service-hero sticky top-0 z-10 flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-stage pb-[clamp(170px,24svh,220px)] pt-24 text-on-stage sm:pb-[clamp(220px,30svh,290px)] sm:pt-[108px] lg:pb-[clamp(240px,33svh,320px)] lg:pt-[116px]"
+>
+  <!-- Tall, rich warm SpeakUp amber atmospheric dome rising smoothly from frame 0 (existing CSS keyframes preserved) -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0">
+    <div class="service-hero-glow-enter absolute inset-0 will-change-[transform,opacity]">
+      <div
+        class="service-hero-dome absolute inset-0"
+        style="background: radial-gradient(ellipse 78% 64% at 50% 56%, rgba(247, 165, 65, 0.36) 0%, rgba(224, 130, 22, 0.21) 34%, rgba(168, 76, 12, 0.08) 58%, rgba(11, 11, 13, 0) 78%);"
+      ></div>
+
+      <div
+        class="service-hero-glow absolute bottom-[16svh] left-1/2 h-[440px] w-[min(126vw,1320px)] -translate-x-1/2 rounded-full sm:bottom-[19svh] sm:h-[520px]"
+        style="background: radial-gradient(ellipse 56% 52% at 50% 52%, rgba(255, 218, 158, 0.44) 0%, rgba(247, 165, 65, 0.32) 32%, rgba(204, 102, 18, 0.13) 58%, rgba(11, 11, 13, 0) 78%);"
+      ></div>
+    </div>
+  </div>
+
+  <!-- Centered Editorial Headline, Subtitle & Dual CTAs -->
+  <div class="service-hero-copy relative z-20 mx-auto w-full max-w-4xl px-5 text-center will-change-transform sm:px-8">
+    <h1
+      id="service-hero-heading"
+      class="mx-auto max-w-4xl text-[32px] leading-[1.02] tracking-[-0.03em] text-on-stage sm:text-5xl lg:text-[clamp(52px,5.2vw,72px)]"
+    >
+      <span class="font-poster block font-bold">{service.hero.titlePrimary}</span>
+      <span class="font-editorial block font-normal text-on-stage">{service.hero.titleItalic}</span>
+    </h1>
+
+    <p class="mx-auto mt-4 max-w-[54ch] text-[15px] leading-relaxed text-on-stage-muted sm:mt-5 sm:text-[17px]">
+      {service.hero.subtitle}
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
+      <CtaButton
+        href={calendlyUrl}
+        label={service.hero.primaryCta}
+        variant="primary"
+        surface="dark"
+        icon="ArrowUpRight"
+      />
+
+      <CtaButton
+        href={service.hero.secondaryHref}
+        label={service.hero.secondaryCta}
+        variant="secondary"
+        surface="dark"
+        external={isSecondaryExternal}
+        icon={service.hero.secondaryHref.startsWith('#') ? 'ArrowDown' : isSecondaryExternal ? 'ArrowUpRight' : null}
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  @keyframes serviceGlowRise {
+    from {
+      transform: translate3d(0, 32px, 0);
+      opacity: 0.45;
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+  }
+
+  .service-hero-glow-enter {
+    animation: serviceGlowRise 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-hero-glow-enter {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, initMotion, MOTION } from '../../lib/motion';
+
+  const hero = document.getElementById('service-hero');
+  const answer = document.getElementById('service-answer');
+
+  if (hero) {
+    const copy = hero.querySelector<HTMLElement>('.service-hero-copy');
+    const glow = hero.querySelector<HTMLElement>('.service-hero-glow');
+    const dome = hero.querySelector<HTMLElement>('.service-hero-dome');
+
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      // Connected sticky eclipse: as #service-answer's obsidian planet horizon rises up over the sticky hero,
+      // the hero headline recedes into depth while the warm amber sun blooms behind the rising horizon.
+      const triggerEl = answer ?? hero;
+      const tl = gsap.timeline({
+        defaults: { ease: MOTION.ease.scrub },
+        scrollTrigger: {
+          trigger: triggerEl,
+          start: answer ? 'top 82%' : 'top top',
+          end: answer ? 'top 8%' : 'bottom top',
+          scrub: 0.4,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      if (copy) {
+        tl.to(copy, { y: isDesktop ? 36 : 20, scale: isDesktop ? 0.9 : 0.94, opacity: 0.14 }, 0);
+      }
+      if (glow) {
+        tl.to(glow, { y: -42, scale: 1.08 }, 0);
+      }
+      if (dome) {
+        tl.to(dome, { opacity: 0.55 }, 0);
+      }
+
+      // Preserve existing smooth pointer-tracking glow on fine pointers
+      let cleanupPointer: (() => void) | null = null;
+      if (glow && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const qGlow = gsap.quickTo(glow, 'x', { duration: 1.0, ease: 'power3.out' });
+        const onMove = (e: PointerEvent) => {
+          const rect = hero.getBoundingClientRect();
+          if (!rect.width) return;
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+          qGlow(nx * 75);
+        };
+        const onLeave = () => qGlow(0);
+        hero.addEventListener('pointermove', onMove, { passive: true });
+        hero.addEventListener('pointerleave', onLeave, { passive: true });
+        cleanupPointer = () => {
+          hero.removeEventListener('pointermove', onMove);
+          hero.removeEventListener('pointerleave', onLeave);
+        };
+      }
+
+      return () => {
+        cleanupPointer?.();
+        if (copy) gsap.set(copy, { clearProps: 'transform,opacity' });
+        if (glow) gsap.set(glow, { clearProps: 'transform' });
+        if (dome) gsap.set(dome, { clearProps: 'opacity' });
+      };
+    }, hero);
+  }
+</script>

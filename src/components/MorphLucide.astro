@@ -1,0 +1,90 @@
+---
+import MorphIcon from 'morphicons/astro';
+import { LUCIDE_ICONS, type LucideIconName } from '../lib/icons';
+
+interface Props {
+  name: LucideIconName;
+  hoverName?: LucideIconName;
+  size?: number;
+  strokeWidth?: number;
+  spring?: 'snappy' | 'smooth' | 'bouncy';
+  class?: string;
+  id?: string;
+  label?: string;
+}
+
+const {
+  name,
+  hoverName,
+  size = 16,
+  strokeWidth = 2,
+  spring = 'snappy',
+  class: className = '',
+  id,
+  label,
+} = Astro.props;
+
+const baseIcon = LUCIDE_ICONS[name];
+---
+
+<span class:list={['inline-flex shrink-0 items-center justify-center', className]}>
+  <MorphIcon
+    id={id}
+    icon={baseIcon}
+    size={size}
+    strokeWidth={strokeWidth}
+    spring={spring}
+    label={label}
+    data-morph-icon
+    data-icon-base={name}
+    data-icon-hover={hoverName}
+  />
+</span>
+
+<script>
+  import type { MorphIconElement } from 'morphicons/element';
+  import { LUCIDE_ICONS, type LucideIconName } from '../lib/icons';
+
+  function bindHoverMorphs() {
+    const morphNodes = document.querySelectorAll<MorphIconElement>(
+      'morph-icon[data-icon-hover]'
+    );
+
+    morphNodes.forEach((el) => {
+      if (el.dataset.morphBound === '1') return;
+      el.dataset.morphBound = '1';
+
+      const baseKey = el.dataset.iconBase as LucideIconName | undefined;
+      const hoverKey = el.dataset.iconHover as LucideIconName | undefined;
+      if (!baseKey || !hoverKey) return;
+
+      const baseIcon = LUCIDE_ICONS[baseKey];
+      const hoverIcon = LUCIDE_ICONS[hoverKey];
+      if (!baseIcon || !hoverIcon) return;
+
+      const trigger = el.closest('a, button, .group') ?? el.parentElement;
+      if (!trigger) return;
+
+      const toHover = () => {
+        if (el.dataset.morphLocked === '1') return;
+        el.morphTo?.(hoverIcon);
+      };
+
+      const toBase = () => {
+        if (el.dataset.morphLocked === '1') return;
+        el.morphTo?.(baseIcon);
+      };
+
+      trigger.addEventListener('pointerenter', toHover);
+      trigger.addEventListener('pointerleave', toBase);
+      trigger.addEventListener('focus', toHover);
+      trigger.addEventListener('blur', toBase);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindHoverMorphs, { once: true });
+  } else {
+    bindHoverMorphs();
+  }
+</script>

@@ -1,0 +1,354 @@
+---
+import CtaButton from './CtaButton.astro';
+
+interface Props {
+  leadPhrase?: string;
+  keyPhrase?: string;
+  primaryLabel?: string;
+  primaryHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  organizerNote?: boolean;
+}
+
+const {
+  leadPhrase = 'Your expertise belongs',
+  keyPhrase = 'on bigger stages.',
+  primaryLabel = 'Book a Strategy Call',
+  primaryHref = 'https://calendly.com/stocksuniversity/speak-up',
+  secondaryLabel = 'Compare monthly plans',
+  secondaryHref = '/pricing',
+  organizerNote = false,
+} = Astro.props;
+
+const isPrimaryExternal = primaryHref.startsWith('http');
+const isSecondaryExternal = secondaryHref.startsWith('http');
+---
+
+<!--
+  Site-wide scroll-driven "Light-Flood" closing CTA:
+  Starts on warm paper (#FAFAF7) with crisp obsidian lead phrase,
+  rises through a smooth golden-amber sun wave into solid SpeakUp Amber (#F5A623)
+  matching the monumental cropped wordmark directly below with zero seam.
+-->
+<section
+  id="closing-light-flood"
+  aria-labelledby="closing-light-flood-heading"
+  class="lf-section relative z-10"
+>
+  <div class="lf-stage">
+    <!-- Ground layers: Paper (#FAFAF7) -> Flat solid SpeakUp Amber (#F5A623) for seamless handoff -->
+    <div class="lf-ground lf-ground--day" aria-hidden="true"></div>
+    <div class="lf-ground lf-ground--amber" aria-hidden="true"></div>
+
+    <!-- Rising Warm Amber Radial Sun (smoothly fills viewport from bottom edge upward) -->
+    <div class="lf-sun" aria-hidden="true">
+      <div class="lf-halo"></div>
+      <div class="lf-core"></div>
+    </div>
+
+    <!-- Crisp Semantic Closing Statement + Amber-Adapted High-Contrast Actions -->
+    <div class="lf-content mx-auto flex w-full max-w-6xl flex-col items-center px-5 text-center sm:px-8">
+      <h2 id="closing-light-flood-heading" class="lf-line">
+        <span class="lf-lead">{leadPhrase}</span>
+        <span class="lf-key">{keyPhrase}</span>
+      </h2>
+
+      <div class="lf-actions mt-8 flex flex-col items-center gap-4 sm:mt-10">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <CtaButton
+            href={primaryHref}
+            label={primaryLabel}
+            variant="primary"
+            surface="amber"
+            size="lg"
+            icon="ArrowUpRight"
+            external={isPrimaryExternal}
+          />
+
+          <CtaButton
+            href={secondaryHref}
+            label={secondaryLabel}
+            variant="secondary"
+            surface="amber"
+            size="lg"
+            external={isSecondaryExternal}
+          />
+        </div>
+
+        {organizerNote && (
+          <p class="text-xs font-medium text-ink/80">
+            Organizing a conference or podcast?{' '}
+            <a
+              href="/for-organizers"
+              class="font-bold text-ink underline decoration-ink/40 underline-offset-4 transition-colors hover:decoration-ink"
+            >
+              Invite a speaker from our roster
+            </a>
+          </p>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lf-section {
+    --lf-day: #FAFAF7;
+    --lf-amber: #F5A623;
+    --lf-ink: #111114;
+    background: var(--lf-day);
+  }
+
+  .lf-section.is-live {
+    height: 195svh;
+  }
+
+  @media (max-width: 767px) {
+    .lf-section.is-live {
+      height: 170svh;
+    }
+  }
+
+  .lf-stage {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    overflow: clip;
+    container-type: inline-size;
+    isolation: isolate;
+  }
+
+  .lf-section.is-live .lf-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .lf-ground {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .lf-ground--day {
+    background: var(--lf-day);
+  }
+
+  /* Flat #F5A623 end ground matches the cropped wordmark band below with zero seam */
+  .lf-ground--amber {
+    background: var(--lf-amber);
+    opacity: 0;
+  }
+
+  .lf-sun {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 140cqw;
+    height: 140cqw;
+    max-width: 1900px;
+    max-height: 1900px;
+    margin-left: min(-70cqw, -950px);
+    margin-top: min(-70cqw, -950px);
+    z-index: 1;
+    pointer-events: none;
+    transform: translate3d(0, 16svh, 0) scale(0.42);
+    will-change: transform, opacity;
+  }
+
+  .lf-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(255, 210, 112, 0.92) 0%,
+      rgba(245, 166, 35, 0.78) 44%,
+      rgba(245, 166, 35, 0) 72%
+    );
+    filter: blur(3.6cqw);
+  }
+
+  .lf-core {
+    position: absolute;
+    inset: 16%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      #F7B13E 0%,
+      #F5A623 58%,
+      rgba(245, 166, 35, 0) 80%
+    );
+    filter: blur(2.2cqw);
+  }
+
+  .lf-content {
+    position: relative;
+    z-index: 4;
+  }
+
+  .lf-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1em;
+    text-align: center;
+    line-height: 1.0;
+    letter-spacing: -0.035em;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .lf-lead {
+    font-size: clamp(1.9rem, min(4.8cqw, 9svh), 4.6rem);
+    color: var(--lf-ink);
+    display: block;
+    will-change: transform, opacity;
+  }
+
+  .lf-key {
+    font-size: clamp(2.35rem, min(6.5cqw, 11.5svh), 6.1rem);
+    color: var(--lf-ink);
+    display: block;
+    will-change: transform, opacity;
+  }
+
+  .lf-actions {
+    will-change: transform, opacity;
+  }
+
+  /* Static / reduced-motion fallback settles cleanly on flat SpeakUp Amber (#F5A623) */
+  .lf-section:not(.is-live) {
+    background: var(--lf-amber);
+  }
+  .lf-section:not(.is-live) .lf-ground--amber {
+    opacity: 1;
+  }
+  .lf-section:not(.is-live) .lf-sun {
+    display: none;
+  }
+  .lf-section:not(.is-live) .lf-lead {
+    color: rgba(17, 17, 20, 0.7);
+  }
+
+  @media (prefers-reduced-motion: reduce), (max-height: 360px) {
+    .lf-section.is-live {
+      height: auto !important;
+      background: var(--lf-amber);
+    }
+    .lf-section.is-live .lf-stage {
+      position: relative !important;
+      min-height: 360px;
+      height: auto !important;
+      padding: 4rem 0;
+    }
+    .lf-section.is-live .lf-ground--amber {
+      opacity: 1 !important;
+    }
+    .lf-section.is-live .lf-sun {
+      display: none !important;
+    }
+    .lf-section.is-live .lf-lead {
+      opacity: 0.72 !important;
+      transform: none !important;
+    }
+    .lf-section.is-live .lf-key,
+    .lf-section.is-live .lf-actions {
+      opacity: 1 !important;
+      transform: none !important;
+      pointer-events: auto !important;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.getElementById('closing-light-flood');
+
+  if (section) {
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference) and (min-height: 361px)', () => {
+      section.classList.add('is-live');
+
+      const groundAmber = section.querySelector<HTMLElement>('.lf-ground--amber');
+      const sun = section.querySelector<HTMLElement>('.lf-sun');
+      const lead = section.querySelector<HTMLElement>('.lf-lead');
+      const key = section.querySelector<HTMLElement>('.lf-key');
+      const actions = section.querySelector<HTMLElement>('.lf-actions');
+
+      if (!groundAmber || !sun || !lead || !key || !actions) {
+        return;
+      }
+
+      // Clean initial state: only lead phrase sits centered over warm paper (#FAFAF7), zero muddy ghosting
+      gsap.set(lead, { y: () => key.offsetHeight * 0.44, opacity: 1, scale: 1 });
+      gsap.set(key, { y: 34, opacity: 0, scale: 0.96 });
+      gsap.set(actions, { y: 26, opacity: 0, pointerEvents: 'none' });
+      gsap.set(sun, { scale: 0.42, yPercent: 16, opacity: 1 });
+      gsap.set(groundAmber, { opacity: 0 });
+
+      const syncPointerEvents = (progress: number) => {
+        actions.style.pointerEvents = progress >= 0.42 ? 'auto' : 'none';
+      };
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.35,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => syncPointerEvents(self.progress),
+          onRefresh: (self) => syncPointerEvents(self.progress),
+        },
+      });
+
+      // Phase 1 (0.00 -> 0.38): Warm golden sun rises and smoothly floods the screen into solid #F5A623
+      tl.to(sun, { scale: 1.15, yPercent: -10, duration: 0.19, ease: 'power1.out' }, 0.0);
+      tl.to(sun, { scale: 3.1, duration: 0.19, ease: 'power2.in' }, 0.17);
+      tl.to(groundAmber, { opacity: 1, duration: 0.14, ease: 'sine.inOut' }, 0.24);
+      tl.to(sun, { opacity: 0, duration: 0.12 }, 0.38);
+
+      // Phase 2 (0.14 -> 0.38): Lead glides up to top slot while key phrase emerges cleanly as amber meets center
+      tl.to(lead, { y: 0, duration: 0.20, ease: 'power2.out' }, 0.14);
+      tl.to(key, { y: 0, opacity: 1, scale: 1, duration: 0.20, ease: 'power2.out' }, 0.18);
+
+      // Phase 3 (0.40 -> 0.60): Lead dissolves cleanly upward; key phrase centers & buttons rise in immediately clickable
+      tl.to(lead, { y: -26, opacity: 0, scale: 0.96, duration: 0.14, ease: 'power1.in' }, 0.40);
+      tl.to(key, { y: () => -(lead.offsetHeight * 0.44), duration: 0.18, ease: 'power2.inOut' }, 0.42);
+      tl.to(actions, { y: () => -(lead.offsetHeight * 0.34), opacity: 1, duration: 0.16, ease: 'power2.out' }, 0.44);
+
+      // Phase 4 (0.60 -> 1.00): Calm clickable resting hold on solid #F5A623 before scrolling into the cropped wordmark
+      tl.to({}, { duration: 0.40 }, 0.60);
+
+      // Keyboard accessibility: tabbing into CTA scrolls straight to final revealed amber state
+      const onFocusIn = (e: FocusEvent) => {
+        const target = e.target as HTMLElement | null;
+        if (!target?.matches(':focus-visible')) return;
+        const rect = section.getBoundingClientRect();
+        const targetY = window.scrollY + rect.top + (section.offsetHeight - window.innerHeight);
+        if (window.scrollY < targetY - 80) {
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
+      };
+      actions.addEventListener('focusin', onFocusIn);
+
+      return () => {
+        actions.removeEventListener('focusin', onFocusIn);
+        tl.scrollTrigger?.kill();
+        tl.kill();
+        section.classList.remove('is-live');
+        gsap.set([groundAmber, sun, lead, key, actions], { clearProps: 'all' });
+      };
+    });
+  }
+</script>

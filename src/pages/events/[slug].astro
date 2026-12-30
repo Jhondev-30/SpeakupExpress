@@ -1,0 +1,200 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import CtaButton from '../../components/CtaButton.astro';
+import MorphLucide from '../../components/MorphLucide.astro';
+import { speakUpEvents, type SpeakUpEvent } from '../../data/events';
+import { SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return speakUpEvents.map((ev) => ({
+    params: { slug: ev.slug },
+    props: { event: ev },
+  }));
+}
+
+interface Props {
+  event: SpeakUpEvent;
+}
+
+const { event: ev } = Astro.props;
+
+const isComingSoon = ev.status === 'tba' || !ev.startDateIso;
+
+const speakerCalendlyUrl = SITE.calendly.speaker;
+const organizerCalendlyUrl = SITE.calendly.organizer;
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.fallbackOrigin;
+const pageUrl = `${siteOrigin}/events/${ev.slug}`;
+
+const pageTitle = `${ev.title} | SpeakUp Express`;
+const pageDescription = `Coming soon: ${ev.title} hosted by SpeakUp Express. Dates, speaker lineup, and Eventbrite registration are being finalized.`;
+
+const categoryAccents: Record<SpeakUpEvent['category'], { hex: string; glow: string }> = {
+  Finance: { hex: '#34D399', glow: 'rgba(52, 211, 153, 0.24)' },
+  Leadership: { hex: '#38BDF8', glow: 'rgba(56, 189, 248, 0.24)' },
+  Mindset: { hex: '#A78BFA', glow: 'rgba(167, 139, 250, 0.24)' },
+  Health: { hex: '#FB7185', glow: 'rgba(251, 113, 133, 0.24)' },
+  Faith: { hex: '#F7A541', glow: 'rgba(247, 165, 65, 0.28)' },
+};
+
+const accent = categoryAccents[ev.category];
+
+const detailSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteOrigin}/#organization`,
+      name: SITE.name,
+      url: siteOrigin,
+      ...(SITE.contact.phone ? { telephone: SITE.contact.phone } : {}),
+      sameAs: SITE.organizationSameAs,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteOrigin}/logos/w3-bricolage-lockup.svg`,
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteOrigin}/#website`,
+      url: siteOrigin,
+      name: SITE.name,
+      publisher: { '@id': `${siteOrigin}/#organization` },
+      inLanguage: 'en-US',
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: pageTitle,
+      description: pageDescription,
+      isPartOf: { '@id': `${siteOrigin}/#website` },
+      about: { '@id': `${pageUrl}#event` },
+      inLanguage: 'en-US',
+    },
+    {
+      '@type': 'EventSeries',
+      '@id': `${pageUrl}#event`,
+      name: `SpeakUp ${ev.title}`,
+      description: pageDescription,
+      url: pageUrl,
+      image: `${siteOrigin}${ev.poster}`,
+      eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+      organizer: { '@id': `${siteOrigin}/#organization` },
+      location: {
+        '@type': 'VirtualLocation',
+        url: ev.eventbriteUrl ?? pageUrl,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin },
+        { '@type': 'ListItem', position: 2, name: 'Events', item: `${siteOrigin}/events` },
+        { '@type': 'ListItem', position: 3, name: ev.title, item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={`/events/${ev.slug}`}
+  ogImage={ev.poster}
+  ogImageAlt={ev.posterAlt}
+  ogImageWidth={800}
+  ogImageHeight={1200}
+  preloadImage={ev.poster}
+  noindex={isComingSoon}
+  schemaJsonLd={detailSchema}
+>
+  <Header />
+
+  <main id="main-content" class="bg-stage text-on-stage">
+    <section
+      aria-labelledby="event-coming-soon-heading"
+      class="relative flex min-h-[calc(100svh-5rem)] items-center overflow-hidden bg-stage pb-20 pt-28 sm:pb-24 sm:pt-32 lg:pb-28 lg:pt-36"
+    >
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-24 right-0 h-[520px] w-[520px] rounded-full blur-3xl"
+        style={`background: radial-gradient(circle, ${accent.glow} 0%, transparent 70%);`}
+      ></div>
+
+      <div class="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+        <nav aria-label="Breadcrumb" class="mb-10">
+          <a
+            href="/events"
+            class="inline-flex items-center gap-2 text-sm font-medium text-on-stage-muted transition-colors duration-200 hover:text-light"
+          >
+            <MorphLucide name="ArrowLeft" size={15} strokeWidth={2} />
+            <span>Back to all events</span>
+          </a>
+        </nav>
+
+        <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <div class="lg:col-span-7">
+            <p
+              class="text-xs font-semibold uppercase tracking-[0.14em]"
+              style={`color: ${accent.hex};`}
+            >
+              SpeakUp {ev.title}
+            </p>
+
+            <h1
+              id="event-coming-soon-heading"
+              class="mt-4 font-poster text-[clamp(3.2rem,7vw,5.75rem)] leading-[0.96] tracking-[-0.035em] text-on-stage"
+            >
+              Coming soon.
+            </h1>
+
+            <p class="mt-5 max-w-[46ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
+              Dates, speaker lineup, and Eventbrite registration for the {ev.title} are being finalized for our next release.
+            </p>
+
+            <div class="mt-9 flex flex-wrap items-center gap-3.5">
+              <CtaButton
+                href="/events"
+                label="Back to events"
+                variant="primary"
+                surface="dark"
+                size="lg"
+                icon="ArrowLeft"
+              />
+              <CtaButton
+                href={speakerCalendlyUrl}
+                label="Apply to speak"
+                variant="secondary"
+                surface="dark"
+                size="lg"
+                icon="ArrowUpRight"
+              />
+            </div>
+          </div>
+
+          <div class="mx-auto w-full max-w-[320px] lg:col-span-5 lg:max-w-[350px] lg:justify-self-end">
+            <div
+              class="overflow-hidden rounded-2xl border border-white/15 bg-[#111115]"
+              style={`box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 60px ${accent.glow};`}
+            >
+              <img
+                src={ev.poster}
+                alt={ev.posterAlt}
+                width="800"
+                height="1200"
+                loading="eager"
+                decoding="async"
+                class="aspect-[2/3] w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer calendlyUrl={speakerCalendlyUrl} organizerCalendlyUrl={organizerCalendlyUrl} />
+</BaseLayout>

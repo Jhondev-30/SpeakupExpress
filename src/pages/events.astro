@@ -1,0 +1,790 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CtaButton from '../components/CtaButton.astro';
+import MorphLucide from '../components/MorphLucide.astro';
+import FaqSection from '../components/FaqSection.astro';
+import { SITE } from '../data/site';
+import {
+  speakUpEvents,
+  eventPassModes,
+  eventFormatPillars,
+  eventsFaqItems,
+  type SpeakUpEvent,
+} from '../data/events';
+
+const speakerCalendlyUrl = SITE.calendly.speaker;
+const organizerCalendlyUrl = SITE.calendly.organizer;
+const freeMasterclassUrl = SITE.calendly.freeMasterclass;
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.fallbackOrigin;
+const pageUrl = `${siteOrigin}/events`;
+const pageTitle = 'Virtual Summits & Live Online Events | SpeakUp Express';
+const pageDescription =
+  'Join SpeakUp Express Virtual Summits across Finance, Leadership, Mindset, Health, and Faith. See upcoming dates, past recaps, and live speaker rooms.';
+
+const liveEvents = speakUpEvents.filter((ev) => ev.status === 'live');
+const upcomingDatedEvents = speakUpEvents.filter(
+  (ev) => ev.status === 'upcoming' && Boolean(ev.startDateIso)
+);
+const pastEvents = speakUpEvents.filter((ev) => ev.status === 'past');
+
+function buildEventSchemaNode(ev: SpeakUpEvent) {
+  const url = `${siteOrigin}/events/${ev.slug}`;
+  const isDated = Boolean(ev.startDateIso);
+
+  if (!isDated) {
+    return {
+      '@type': 'EventSeries',
+      name: `SpeakUp ${ev.title}`,
+      description: ev.summary,
+      url,
+      image: `${siteOrigin}${ev.poster}`,
+      eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+      location: {
+        '@type': 'VirtualLocation',
+        url: ev.eventbriteUrl ?? url,
+      },
+      organizer: { '@id': `${siteOrigin}/#organization` },
+    };
+  }
+
+  return {
+    '@type': 'Event',
+    name: `SpeakUp ${ev.title}`,
+    description: ev.summary,
+    url,
+    image: `${siteOrigin}${ev.poster}`,
+    startDate: ev.startDateIso,
+    ...(ev.endDateIso ? { endDate: ev.endDateIso } : {}),
+    eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+    eventStatus: 'https://schema.org/EventScheduled',
+    location: {
+      '@type': 'VirtualLocation',
+      url: ev.eventbriteUrl ?? url,
+    },
+    organizer: { '@id': `${siteOrigin}/#organization` },
+    ...(ev.priceUsd !== null && ev.priceUsd !== undefined
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price: String(ev.priceUsd),
+            priceCurrency: 'USD',
+            availability:
+              ev.status === 'past'
+                ? 'https://schema.org/SoldOut'
+                : 'https://schema.org/InStock',
+            url: ev.eventbriteUrl ?? url,
+          },
+        }
+      : {}),
+  };
+}
+
+const eventsSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteOrigin}/#organization`,
+      name: SITE.name,
+      url: siteOrigin,
+      ...(SITE.contact.phone ? { telephone: SITE.contact.phone } : {}),
+      sameAs: SITE.organizationSameAs,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteOrigin}/logos/w3-bricolage-lockup.svg`,
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteOrigin}/#website`,
+      url: siteOrigin,
+      name: SITE.name,
+      publisher: { '@id': `${siteOrigin}/#organization` },
+      inLanguage: 'en-US',
+    },
+    {
+      '@type': 'CollectionPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: pageTitle,
+      description: pageDescription,
+      isPartOf: { '@id': `${siteOrigin}/#website` },
+      about: { '@id': `${siteOrigin}/#organization` },
+      mainEntity: { '@id': `${pageUrl}#event-list` },
+      inLanguage: 'en-US',
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${pageUrl}#event-list`,
+      name: 'SpeakUp Express Virtual Summits',
+      numberOfItems: speakUpEvents.length,
+      itemListElement: speakUpEvents.map((ev, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `${siteOrigin}/events/${ev.slug}`,
+        item: buildEventSchemaNode(ev),
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      mainEntity: eventsFaqItems.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin },
+        { '@type': 'ListItem', position: 2, name: 'Events', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/events"
+  ogImage="/images/events/banner.webp"
+  ogImageAlt="SpeakUp Express Live Virtual Summits built for founders, leaders, and big ideas"
+  ogImageWidth={1920}
+  ogImageHeight={1080}
+  preloadImage="/images/events/hero-stage.webp"
+  schemaJsonLd={eventsSchema}
+>
+  <Header />
+
+  <main id="main-content" class="bg-stage text-on-stage">
+    <!-- HERO: Editorial Speaker-to-Audience Stage Illustration -->
+    <section
+      aria-labelledby="events-hero-heading"
+      class="relative overflow-x-clip bg-stage pb-8 pt-24 sm:pt-28 lg:h-[min(86svh,840px)] lg:min-h-[680px] lg:pb-16 lg:pt-32"
+    >
+      <!-- Desktop full-bleed background illustration (speaker bottom-left, waves/audience right) -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block"
+      >
+        <div class="relative mx-auto h-full w-full max-w-[1680px]">
+          <img
+            src="/images/events/hero-stage.webp"
+            width="1920"
+            height="1080"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            alt="Editorial illustration of a speaker projecting warm amber soundwaves toward an attentive live audience"
+            class="h-full w-full object-cover object-right-bottom"
+          />
+          <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-stage via-stage/60 to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-stage via-stage/55 to-transparent"></div>
+          <div class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-stage to-transparent"></div>
+          <div class="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-stage to-transparent"></div>
+        </div>
+      </div>
+
+      <!-- Foreground copy anchored in the top-left dark negative space -->
+      <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div class="max-w-xl lg:max-w-[540px]">
+          <h1
+            id="events-hero-heading"
+            class="font-poster text-[clamp(2.35rem,4.6vw,4rem)] leading-[1.01] tracking-[-0.03em] text-on-stage"
+          >
+            Live Virtual Stages Built for Leaders
+          </h1>
+          <p class="mt-4 max-w-[44ch] text-sm leading-relaxed text-on-stage-muted sm:text-base">
+            Step into SpeakUp Express Virtual Summits. Connect your message with decision-makers, join live Q&amp;A rooms, or take the microphone yourself.
+          </p>
+
+          <div class="mt-7 flex items-center">
+            <CtaButton
+              href="#summits"
+              label="Explore events"
+              variant="primary"
+              surface="dark"
+              size="lg"
+              icon="ArrowDown"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile & Tablet uncropped 16:9 illustration below the copy -->
+      <div class="relative mt-8 aspect-[16/9] w-full overflow-hidden lg:hidden">
+        <img
+          src="/images/events/hero-stage-sm.webp"
+          srcset="/images/events/hero-stage-sm.webp 960w, /images/events/hero-stage.webp 1920w"
+          sizes="100vw"
+          width="960"
+          height="540"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          alt="Editorial illustration of a speaker projecting warm amber soundwaves toward an attentive live audience"
+          class="h-full w-full object-cover object-center"
+        />
+        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-stage to-transparent"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-stage to-transparent"></div>
+      </div>
+    </section>
+
+    <!-- LIVE NOW BANNER (Auto-renders whenever an edition in events.ts has status: 'live') -->
+    {liveEvents.length > 0 && (
+      <section aria-label="Live event happening now" class="pb-6">
+        <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          {liveEvents.map((ev) => (
+            <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-light/45 bg-[#191510] px-6 py-4">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex h-2.5 w-2.5 rounded-full bg-light" aria-hidden="true"></span>
+                <p class="text-sm font-semibold text-on-stage">
+                  Live now: <span class="text-light">SpeakUp {ev.title}</span>
+                  {ev.dateDisplay && (
+                    <time datetime={ev.startDateIso} class="ml-2 font-normal text-on-stage-muted">
+                      {ev.dateDisplay}
+                    </time>
+                  )}
+                </p>
+              </div>
+              <CtaButton
+                href={ev.eventbriteUrl ?? `/events/${ev.slug}`}
+                label="Join live room"
+                variant="primary"
+                surface="dark"
+                icon="ArrowUpRight"
+                external={Boolean(ev.eventbriteUrl)}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- BLOCK 1: Scalable Virtual Summits Grid -->
+    <section
+      id="summits"
+      aria-labelledby="summits-heading"
+      class="scroll-mt-24 pb-10 pt-2 sm:pb-14"
+    >
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <h2
+            id="summits-heading"
+            class="font-poster text-3xl tracking-[-0.025em] text-on-stage sm:text-4xl"
+          >
+            Virtual Summits
+          </h2>
+          <a
+            href="#schedule"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-on-stage-muted transition-colors hover:text-light"
+          >
+            <span>Schedule &amp; upcoming dates</span>
+            <MorphLucide name="ArrowDown" size={14} strokeWidth={2} />
+          </a>
+        </div>
+
+        <div
+          id="events-grid"
+          class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+        >
+          {speakUpEvents.map((ev) => (
+            <article class="group flex flex-col">
+              <a
+                href={`/events/${ev.slug}`}
+                class="flex h-full flex-col focus-visible:outline-none"
+                aria-label={`${ev.title}: ${ev.tagline}`}
+              >
+                <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#111115] transition-[transform,border-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:border-white/28">
+                  <img
+                    src={ev.poster}
+                    alt={ev.posterAlt}
+                    width="800"
+                    height="1200"
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-[2/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+
+                <div class="mt-3.5 flex items-baseline justify-between gap-2 px-0.5">
+                  <h3 class="font-poster text-base leading-snug text-on-stage transition-colors duration-200 group-hover:text-light">
+                    {ev.title}
+                  </h3>
+                  <MorphLucide
+                    name="ArrowRight"
+                    size={14}
+                    strokeWidth={2}
+                    class="shrink-0 text-on-stage-muted transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-light"
+                  />
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 2: Panoramic SpeakUp Statement Banner (Full 16:9 Uncropped Art + Live HTML SEO Copy) -->
+    <section
+      aria-labelledby="events-statement-heading"
+      class="py-6 sm:py-8"
+    >
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div class="banner-statement relative overflow-hidden rounded-2xl border border-white/10 bg-[#0B0B0D]">
+          <img
+            src="/images/events/banner.webp"
+            alt="SpeakUp Express illuminated microphone surrounded by concentric amber and indigo sound waves"
+            width="1920"
+            height="1080"
+            loading="lazy"
+            decoding="async"
+            class="block aspect-video w-full"
+          />
+
+          <!-- Real Indexable SEO Heading & Subtitle positioned cleanly beneath the speakup wordmark -->
+          <div class="banner-statement-copy absolute inset-x-0 top-[44.5%] z-10 mx-auto flex flex-col items-center px-[6cqi] text-center">
+            <h2
+              id="events-statement-heading"
+              class="banner-statement-title max-w-[20ch] font-poster text-[#F5F4F0]"
+            >
+              Live virtual summits built for founders, leaders, and big ideas.
+            </h2>
+            <p class="banner-statement-sub mt-[1.5cqi] max-w-[46ch] text-[#D8D8E0]">
+              Five thematic stages where real business leaders teach live, answer unfiltered questions, and turn authority into opportunity.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 3: Stage Access Coming Soon Card (Left) + Full-Bleed Dynamic Lanyard Badge (Right) -->
+    <section
+      id="stage-access"
+      aria-labelledby="stage-access-heading"
+      class="py-6 sm:py-8"
+    >
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
+          <!-- Left: Clear Segmented Pass Preview + Coming Soon State -->
+          <div class="event-role-card flex flex-col justify-between rounded-2xl border border-white/12 p-7 sm:p-9 lg:col-span-6 lg:h-[550px] lg:p-10">
+            <div>
+              <div class="space-y-3">
+                <p class="text-xs font-medium text-on-stage-muted">
+                  Preview pass on the badge
+                </p>
+
+                <div
+                  class="grid grid-cols-3 gap-1 rounded-xl border border-white/12 bg-white/[0.05] p-1"
+                  role="tablist"
+                  aria-label="Preview SpeakUp Virtual Summit badge by role"
+                >
+                  {eventPassModes.map((mode, idx) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`pass-tab-${mode.id}`}
+                      aria-selected={idx === 0 ? 'true' : 'false'}
+                      data-pass-tab={mode.id}
+                      data-badge-eyebrow={mode.badgeEyebrow}
+                      data-badge-line1={mode.badgeLine1}
+                      data-badge-line2={mode.badgeLine2}
+                      class:list={[
+                        'inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold transition-colors duration-200 sm:px-3 sm:text-[13px]',
+                        idx === 0
+                          ? 'bg-light text-ink'
+                          : 'bg-transparent text-on-stage/80 hover:bg-white/[0.06] hover:text-on-stage',
+                      ]}
+                    >
+                      <span class="hidden sm:inline-flex" aria-hidden="true">
+                        <MorphLucide name={mode.icon} size={14} strokeWidth={2.2} class="shrink-0" />
+                      </span>
+                      <span>{mode.shortLabel}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div class="mt-9 lg:mt-11">
+                <h2
+                  id="stage-access-heading"
+                  class="font-poster text-[clamp(2.4rem,4.6vw,3.9rem)] leading-[0.98] tracking-[-0.03em] text-on-stage"
+                >
+                  Coming soon
+                </h2>
+                <p class="mt-4 max-w-[44ch] text-base leading-relaxed text-on-stage-muted">
+                  Speaker slots, organizer previews, and attendee passes for SpeakUp Virtual Summits will open here with Eventbrite registration.
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-wrap items-center gap-4 border-t border-white/10 pt-6">
+              <CtaButton
+                href="/contact"
+                label="Get notified"
+                variant="primary"
+                surface="dark"
+                size="lg"
+                icon="ArrowUpRight"
+              />
+              <CtaButton
+                href={speakerCalendlyUrl}
+                label="Book a Strategy Call"
+                variant="secondary"
+                surface="dark"
+                size="lg"
+                icon="CalendarCheck"
+              />
+            </div>
+          </div>
+
+          <!-- Right: Compact Full-Height Seamless Dynamic SpeakUp Lanyard Badge -->
+          <div class="badge-stage-card relative flex items-center justify-center overflow-hidden rounded-2xl border border-white/12 lg:col-span-6 lg:h-[550px]">
+            <div class="badge-container relative mx-auto h-full w-full max-w-[440px] aspect-[1000/1251] select-none overflow-hidden lg:w-auto lg:max-w-none">
+              <img
+                src="/images/events/gafete-blank.webp"
+                alt="SpeakUp Express Virtual Summit Stage Access Lanyard Badge"
+                width="1000"
+                height="1251"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover"
+              />
+
+              <div
+                id="dynamic-badge-overlay"
+                aria-live="polite"
+                class="badge-overlay pointer-events-none absolute flex flex-col items-center justify-center text-center transition-[opacity,transform] duration-200"
+              >
+                <span data-badge-out-eyebrow class="badge-eyebrow font-sans font-bold uppercase text-light">
+                  SPEAKER
+                </span>
+                <span class="badge-title mt-[1.3cqi] block font-poster uppercase text-[#F5F4F0]">
+                  <span data-badge-out-line1 class="block">STAGE</span>
+                  <span data-badge-out-line2 class="block">ACCESS</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 4: Unified 4-Column Tonal Formats Strip -->
+    <section
+      aria-labelledby="event-formats-heading"
+      class="py-6 sm:py-8"
+    >
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <h2 id="event-formats-heading" class="sr-only">
+          SpeakUp Express live event formats
+        </h2>
+
+        <div class="grid overflow-hidden rounded-2xl border border-white/12 sm:grid-cols-2 lg:grid-cols-4">
+          {eventFormatPillars.map((band) => {
+            const isLightSurface = band.surface === 'amber' || band.surface === 'paper';
+            const surfaceClass =
+              band.surface === 'obsidian'
+                ? 'bg-[#141418] text-on-stage border-white/10'
+                : band.surface === 'indigo'
+                  ? 'bg-[#1B1A28] text-on-stage border-white/10'
+                  : band.surface === 'amber'
+                    ? 'bg-light text-ink border-ink/15'
+                    : 'bg-paper text-ink border-paper-line';
+
+            const descClass = isLightSurface ? 'text-ink/80' : 'text-on-stage-muted';
+            const metaClass = isLightSurface ? 'text-ink/70' : 'text-on-stage-muted';
+
+            return (
+              <article
+                class:list={[
+                  'flex flex-col justify-between border-b p-7 sm:border-r sm:last:border-r-0 lg:border-b-0 sm:p-8',
+                  surfaceClass,
+                ]}
+              >
+                <div>
+                  <h3 class="font-poster text-2xl leading-tight tracking-[-0.02em]">
+                    {band.title}
+                  </h3>
+                  <p class:list={['mt-3 text-sm leading-relaxed', descClass]}>
+                    {band.description}
+                  </p>
+                </div>
+
+                <div class="mt-8 border-t border-current/12 pt-4">
+                  {'href' in band && band.href === 'freeMasterclass' ? (
+                    <a
+                      href={freeMasterclassUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/40 hover:decoration-ink"
+                    >
+                      <span>{band.meta}</span>
+                      <MorphLucide name="ArrowUpRight" size={14} strokeWidth={2.2} />
+                    </a>
+                  ) : (
+                    <p class:list={['text-xs font-medium tracking-[0.02em]', metaClass]}>
+                      {band.meta}
+                    </p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 5: SEO Event Schedule & Archive -->
+    <section
+      id="schedule"
+      aria-labelledby="schedule-heading"
+      class="scroll-mt-24 pb-16 pt-6 sm:pb-20 sm:pt-8 lg:pb-24"
+    >
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div class="rounded-2xl border border-white/12 bg-[#111115] p-7 sm:p-10">
+          <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+            <div>
+              <h2
+                id="schedule-heading"
+                class="font-poster text-2xl tracking-[-0.02em] text-on-stage sm:text-3xl"
+              >
+                Upcoming Dates &amp; Past Editions
+              </h2>
+              <p class="mt-2 max-w-[58ch] text-sm leading-relaxed text-on-stage-muted">
+                Every confirmed Virtual Summit edition publishes here with live dates, timezone details, and direct Eventbrite registration. Completed editions stay archived with speaker links.
+              </p>
+            </div>
+            <CtaButton
+              href="/contact"
+              label="Get event date alerts"
+              variant="secondary"
+              surface="dark"
+              icon="ArrowUpRight"
+            />
+          </div>
+
+          {upcomingDatedEvents.length > 0 ? (
+            <ul class="mt-6 divide-y divide-white/10">
+              {upcomingDatedEvents.map((ev) => (
+                <li class="flex flex-wrap items-center justify-between gap-4 py-4">
+                  <div>
+                    <a
+                      href={`/events/${ev.slug}`}
+                      class="font-poster text-lg text-on-stage transition-colors hover:text-light"
+                    >
+                      SpeakUp {ev.title}
+                    </a>
+                    {ev.dateDisplay && (
+                      <p class="mt-1 text-sm text-on-stage-muted">
+                        <time datetime={ev.startDateIso}>{ev.dateDisplay}</time> · {ev.formatLabel}
+                      </p>
+                    )}
+                  </div>
+                  <CtaButton
+                    href={ev.eventbriteUrl ?? `/events/${ev.slug}`}
+                    label={ev.eventbriteUrl ? 'Register on Eventbrite' : 'View details'}
+                    variant="primary"
+                    surface="dark"
+                    icon="ArrowUpRight"
+                    external={Boolean(ev.eventbriteUrl)}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-6 py-2">
+              <div>
+                <p class="font-poster text-2xl text-light sm:text-3xl">
+                  New event dates coming soon
+                </p>
+                <p class="mt-2 max-w-[56ch] text-sm leading-relaxed text-on-stage-muted">
+                  Our upcoming Virtual Summit dates and past edition archive will go live here soon with Eventbrite registration. In the meantime, seats are open for the Free Speaking Masterclass.
+                </p>
+              </div>
+              <a
+                href={freeMasterclassUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-on-stage transition-colors hover:text-light"
+              >
+                <span>Free Speaking Masterclass</span>
+                <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2.2} />
+              </a>
+            </div>
+          )}
+
+          {pastEvents.length > 0 && (
+            <div class="mt-8 border-t border-white/10 pt-6">
+              <h3 class="font-poster text-lg text-on-stage">Past Editions Archive</h3>
+              <ul class="mt-4 divide-y divide-white/10">
+                {pastEvents.map((ev) => (
+                  <li class="flex flex-wrap items-center justify-between gap-4 py-3.5">
+                    <div>
+                      <a
+                        href={`/events/${ev.slug}`}
+                        class="font-semibold text-on-stage transition-colors hover:text-light"
+                      >
+                        SpeakUp {ev.title}
+                      </a>
+                      {ev.dateDisplay && (
+                        <p class="text-xs text-on-stage-muted">
+                          Held <time datetime={ev.startDateIso}>{ev.dateDisplay}</time>
+                        </p>
+                      )}
+                    </div>
+                    <a
+                      href={`/events/${ev.slug}`}
+                      class="inline-flex items-center gap-1.5 text-sm font-medium text-on-stage-muted transition-colors hover:text-light"
+                    >
+                      <span>{ev.replayUrl ? 'View recap & replay' : 'View recap'}</span>
+                      <MorphLucide name="ArrowRight" size={14} strokeWidth={2} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- Smooth Dark Stage to Editorial Paper Transition -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none h-24 w-full sm:h-32"
+      style="background: linear-gradient(180deg, #0B0B0D 0%, #171618 22%, #474440 48%, #B8B3AA 74%, #ECEAE2 90%, #FAFAF7 100%);"
+    ></div>
+
+    <!-- BLOCK 6: Events FAQ -->
+    <FaqSection
+      id="events-faq"
+      heading="Questions about SpeakUp Virtual Summits."
+      subtitle="Everything founders, attendees, and event organizers ask before joining a live session or stepping onto a SpeakUp stage."
+      items={eventsFaqItems}
+      primaryCta={{
+        label: 'Book a Strategy Call',
+        href: speakerCalendlyUrl,
+        icon: 'ArrowUpRight',
+        external: true,
+      }}
+      secondaryCta={{
+        label: 'Meet our speakers',
+        href: '/speakers',
+        icon: 'ArrowRight',
+      }}
+      openFirst={false}
+      borderTop={false}
+    />
+  </main>
+
+  <Footer calendlyUrl={speakerCalendlyUrl} organizerCalendlyUrl={organizerCalendlyUrl} />
+</BaseLayout>
+
+<style>
+  .banner-statement {
+    container-type: inline-size;
+  }
+
+  .banner-statement-title {
+    font-size: clamp(0.95rem, 3.85cqi, 3.15rem);
+    line-height: 1.09;
+    letter-spacing: -0.025em;
+  }
+
+  .banner-statement-sub {
+    font-size: clamp(0.65rem, 1.42cqi, 1.08rem);
+    line-height: 1.48;
+  }
+
+  .event-role-card {
+    background:
+      radial-gradient(
+        100% 65% at 90% 8%,
+        rgba(92, 84, 214, 0.2) 0%,
+        rgba(247, 165, 65, 0.06) 44%,
+        transparent 74%
+      ),
+      linear-gradient(165deg, #171720 0%, #111116 58%, #0c0c0f 100%);
+  }
+
+  .badge-stage-card {
+    background: radial-gradient(65% 58% at 50% 52%, #18181a 0%, #111113 72%, #0e0e10 100%);
+  }
+
+  .badge-container {
+    container-type: inline-size;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  }
+
+  .badge-overlay {
+    top: 57.5%;
+    left: 29%;
+    width: 42%;
+    height: 21%;
+  }
+
+  .badge-eyebrow {
+    font-size: 2.95cqi;
+    letter-spacing: 0.16em;
+    line-height: 1.1;
+  }
+
+  .badge-title {
+    font-size: 7.9cqi;
+    line-height: 0.94;
+    letter-spacing: -0.025em;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  .badge-overlay.is-swapping {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+</style>
+
+<script>
+  // Role selector segmented control synced to the dynamic SpeakUp Lanyard Badge
+  const passTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pass-tab]'));
+  const badgeOverlay = document.getElementById('dynamic-badge-overlay');
+  const outEyebrow = document.querySelector<HTMLElement>('[data-badge-out-eyebrow]');
+  const outLine1 = document.querySelector<HTMLElement>('[data-badge-out-line1]');
+  const outLine2 = document.querySelector<HTMLElement>('[data-badge-out-line2]');
+
+  let swapTimer: number | undefined;
+
+  passTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      passTabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        t.classList.toggle('bg-light', active);
+        t.classList.toggle('text-ink', active);
+        t.classList.toggle('bg-transparent', !active);
+        t.classList.toggle('text-on-stage/80', !active);
+        t.classList.toggle('hover:bg-white/[0.06]', !active);
+        t.classList.toggle('hover:text-on-stage', !active);
+      });
+
+      if (badgeOverlay && outEyebrow && outLine1 && outLine2) {
+        window.clearTimeout(swapTimer);
+        badgeOverlay.classList.add('is-swapping');
+        swapTimer = window.setTimeout(() => {
+          outEyebrow.textContent = tab.dataset.badgeEyebrow ?? 'SPEAKER';
+          outLine1.textContent = tab.dataset.badgeLine1 ?? 'STAGE';
+          outLine2.textContent = tab.dataset.badgeLine2 ?? 'ACCESS';
+          badgeOverlay.classList.remove('is-swapping');
+        }, 150);
+      }
+    });
+  });
+</script>

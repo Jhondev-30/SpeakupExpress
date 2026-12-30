@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" width="224" height="224" role="img" aria-label="Consistent Speaker Summit">
+  <rect width="224" height="224" rx="24" fill="#142952"/>
+  <rect x="20" y="20" width="184" height="184" rx="16" fill="none" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- Stage spotlight beam emblem -->
+  <polygon points="112,38 72,102 152,102" fill="#F59E0B" fill-opacity="0.22"/>
+  <circle cx="112" cy="44" r="7" fill="#F59E0B"/>
+  <line x1="112" y1="54" x2="112" y2="94" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+  <rect x="64" y="98" width="96" height="6" rx="3" fill="#FFFFFF"/>
+  <circle cx="112" cy="70" r="8" fill="#FFFFFF"/>
+  <!-- Wordmark -->
+  <text x="112" y="138" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="800" letter-spacing="2.2" fill="#FFFFFF">CONSISTENT</text>
+  <text x="112" y="162" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="20.5" font-weight="900" letter-spacing="2" fill="#F59E0B">SPEAKER</text>
+  <text x="112" y="185" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" letter-spacing="3.8" fill="#CBD5E1">SUMMIT</text>
+</svg>

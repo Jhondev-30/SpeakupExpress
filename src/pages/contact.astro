@@ -1,0 +1,498 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MorphLucide from '../components/MorphLucide.astro';
+import { SITE } from '../data/site';
+
+const speakerCalendlyUrl = SITE.calendly.speaker;
+const organizerCalendlyUrl = SITE.calendly.organizer;
+const freeMasterclassUrl = SITE.calendly.freeMasterclass;
+const eventsEmailHref = SITE.contact.eventsEmailHref;
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.fallbackOrigin;
+
+const contactSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ContactPage',
+      '@id': `${siteOrigin}/contact#contactpage`,
+      url: `${siteOrigin}/contact`,
+      name: 'Contact SpeakUp Express',
+      description:
+        'Reach SpeakUp Express to book a strategy call, request a speaker shortlist, get Virtual Summit alerts, or send a direct inquiry.',
+      mainEntity: {
+        '@id': `${siteOrigin}/#organization`,
+      },
+      inLanguage: 'en-US',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin },
+        { '@type': 'ListItem', position: 2, name: 'Contact', item: `${siteOrigin}/contact` },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Contact SpeakUp Express | Speakers, Organizers & Events"
+  description="Reach SpeakUp Express to book a strategy call, request a speaker shortlist, get Virtual Summit alerts, or send a direct inquiry."
+  canonicalPath="/contact"
+  schemaJsonLd={contactSchema}
+>
+  <Header />
+
+  <main id="main-content" class="bg-paper text-ink">
+    <!-- 1. Clean Editorial Stage Header (Zero Kickers) -->
+    <section class="bg-stage pb-16 pt-32 text-on-stage sm:pb-20 sm:pt-36">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <h1 class="max-w-3xl font-poster text-4xl leading-[0.98] tracking-[-0.03em] text-on-stage sm:text-5xl lg:text-[60px]">
+          Start the right
+          <span class="font-editorial block font-normal text-on-stage">conversation.</span>
+        </h1>
+        <p class="mt-5 max-w-[54ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
+          Schedule directly with the right desk below, or prepare a written inquiry if you are not ready for a call yet.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. Asymmetric Editorial Split: Direct Lines + Native Inquiry Form -->
+    <section class="bg-paper py-16 text-ink sm:py-24">
+      <div class="mx-auto grid max-w-7xl items-start gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-10">
+        <!-- Left: Hairline-Divided Direct Desks & Verified Channels -->
+        <div class="lg:col-span-5">
+          <div class="divide-y divide-paper-line border-y border-paper-line">
+            <div class="py-6 first:pt-0 sm:py-7">
+              <h2 class="font-poster text-xl leading-tight text-ink sm:text-2xl">
+                Founders &amp; speakers
+              </h2>
+              <p class="mt-2 max-w-[42ch] text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
+                Review Launch, Book, Convert, or a custom modular scope for your business.
+              </p>
+              <a
+                href={speakerCalendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+              >
+                <span>Book a Strategy Call</span>
+                <MorphLucide
+                  name="ArrowUpRight"
+                  size={15}
+                  strokeWidth={2.2}
+                  class="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </a>
+            </div>
+
+            <div class="py-6 sm:py-7">
+              <h2 class="font-poster text-xl leading-tight text-ink sm:text-2xl">
+                Event organizers &amp; podcast hosts
+              </h2>
+              <p class="mt-2 max-w-[42ch] text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
+                Share your event brief or request a tailored speaker shortlist matched to your room.
+              </p>
+              <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <a
+                  href={organizerCalendlyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  <span>Schedule an Organizer Call</span>
+                  <MorphLucide
+                    name="ArrowUpRight"
+                    size={15}
+                    strokeWidth={2.2}
+                    class="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+                <a
+                  href="/for-organizers"
+                  class="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-ink-secondary transition-colors hover:text-ink"
+                >
+                  <span>For Event Organizers</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="py-6 sm:py-7">
+              <h2 class="font-poster text-xl leading-tight text-ink sm:text-2xl">
+                Free speaking masterclass
+              </h2>
+              <p class="mt-2 max-w-[42ch] text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
+                Join founder Sebastián Uzcátegui live to sharpen your pitch and stage strategy.
+              </p>
+              <a
+                href={freeMasterclassUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+              >
+                <span>Reserve a Free Seat</span>
+                <MorphLucide
+                  name="ArrowUpRight"
+                  size={15}
+                  strokeWidth={2.2}
+                  class="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-8 space-y-5">
+            {(SITE.contact.phoneDisplay || SITE.contact.email) && (
+              <div class="space-y-2">
+                {SITE.contact.phoneDisplay && SITE.contact.phoneHref && (
+                  <p>
+                    <a
+                      href={SITE.contact.phoneHref}
+                      class="font-mono text-lg font-bold text-ink tabular-nums transition-colors hover:text-light-text"
+                    >
+                      {SITE.contact.phoneDisplay}
+                    </a>
+                  </p>
+                )}
+                {SITE.contact.email && SITE.contact.emailHref && (
+                  <p>
+                    <a
+                      href={SITE.contact.emailHref}
+                      class="text-base font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+                    >
+                      {SITE.contact.email}
+                    </a>
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-secondary">
+              <a
+                href={SITE.social.companyLinkedIn}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+              >
+                LinkedIn
+              </a>
+              <a
+                href={SITE.social.founderLinkedIn}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+              >
+                Sebastián Uzcátegui
+              </a>
+              <a
+                href={SITE.social.founderInstagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+              >
+                Instagram
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Clean Native Inquiry Form (Single Surface, Zero Nested Cards) -->
+        <div class="lg:col-span-7">
+          <form
+            id="contact-inquiry-form"
+            novalidate
+            data-speaker-cal={speakerCalendlyUrl}
+            data-organizer-cal={organizerCalendlyUrl}
+            data-linkedin-url={SITE.social.companyLinkedIn}
+            data-events-email={eventsEmailHref ?? ''}
+            class="rounded-2xl border border-paper-line bg-white p-6 sm:p-9"
+          >
+            <h2 class="font-poster text-2xl leading-tight text-ink sm:text-3xl">
+              Send a direct inquiry.
+            </h2>
+            <p class="mt-2 max-w-[54ch] text-sm leading-relaxed text-ink-secondary">
+              Not ready for a call yet, or want Virtual Summit date alerts? Prepare your note below.
+            </p>
+
+            <div class="mt-7 space-y-5">
+              <div>
+                <label for="contact-topic" class="block text-sm font-semibold text-ink">
+                  What is this regarding?
+                </label>
+                <select
+                  id="contact-topic"
+                  name="topic"
+                  class="mt-2 min-h-11 w-full rounded-xl border border-paper-line bg-paper px-4 py-2.5 text-sm text-ink transition-colors focus:border-ink"
+                >
+                  <option value="speaker">Speaker packages (Launch, Book, Convert)</option>
+                  <option value="organizer">Event organizer or podcast booking</option>
+                  <option value="events">Virtual Summit date alerts</option>
+                  <option value="general">Media, partnerships, or general question</option>
+                </select>
+              </div>
+
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="contact-name" class="block text-sm font-semibold text-ink">
+                    Your name <span class="text-light-text">*</span>
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    required
+                    autocomplete="name"
+                    placeholder="Jordan Taylor"
+                    class="mt-2 min-h-11 w-full rounded-xl border border-paper-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-ink"
+                  />
+                </div>
+
+                <div>
+                  <label for="contact-email" class="block text-sm font-semibold text-ink">
+                    Work email <span class="text-light-text">*</span>
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    placeholder="jordan@company.com"
+                    class="mt-2 min-h-11 w-full rounded-xl border border-paper-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-ink"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="contact-company" class="block text-sm font-semibold text-ink">
+                  Company, event, or podcast
+                </label>
+                <input
+                  id="contact-company"
+                  name="company"
+                  type="text"
+                  autocomplete="organization"
+                  placeholder="Optional"
+                  class="mt-2 min-h-11 w-full rounded-xl border border-paper-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-ink"
+                />
+              </div>
+
+              <div>
+                <label for="contact-message" class="block text-sm font-semibold text-ink">
+                  How can we help? <span class="text-light-text">*</span>
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows="4"
+                  required
+                  placeholder="Share a quick note about your goals, upcoming event, or question."
+                  class="mt-2 w-full rounded-xl border border-paper-line bg-paper px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted transition-colors focus:border-ink"
+                ></textarea>
+              </div>
+            </div>
+
+            <p
+              id="contact-inquiry-error"
+              role="alert"
+              hidden
+              class="mt-4 text-sm font-medium text-[#9A2C1B]"
+            ></p>
+
+            <div class="mt-6 flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-light px-7 py-3 text-sm font-bold text-ink transition-all duration-150 hover:-translate-y-0.5 hover:bg-light-core active:translate-y-px"
+              >
+                <span>Prepare message</span>
+                <MorphLucide name="ArrowRight" size={16} strokeWidth={2.2} />
+              </button>
+              <span class="text-xs text-ink-muted">
+                Generates a clean summary ready to share with our team.
+              </span>
+            </div>
+          </form>
+
+          <!-- Clean Summary Handoff Panel (shown after valid submit) -->
+          <div
+            id="contact-inquiry-result"
+            hidden
+            tabindex="-1"
+            aria-live="polite"
+            class="rounded-2xl border border-paper-line bg-white p-6 sm:p-9"
+          >
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-light text-ink">
+                <MorphLucide name="Check" size={18} strokeWidth={2.5} />
+              </span>
+              <h2 class="font-poster text-2xl text-ink">Your message is ready.</h2>
+            </div>
+            <p class="mt-3 max-w-[54ch] text-sm leading-relaxed text-ink-secondary">
+              Copy this summary to paste into your booking notes or direct message so our team has full context right away.
+            </p>
+
+            <pre
+              id="contact-inquiry-summary"
+              class="mt-5 overflow-x-auto whitespace-pre-wrap rounded-xl border border-paper-line bg-paper p-4 font-mono text-xs leading-relaxed text-ink"
+            ></pre>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                id="contact-result-cta"
+                href={speakerCalendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 items-center gap-2 rounded-full bg-stage px-6 py-2.5 text-sm font-semibold text-on-stage transition-colors hover:bg-light hover:text-ink"
+              >
+                <span id="contact-result-cta-label">Open Strategy Calendar</span>
+                <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2.2} />
+              </a>
+              <button
+                id="contact-inquiry-copy"
+                type="button"
+                class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ink/20 bg-transparent px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-paper-subtle"
+              >
+                <span id="contact-inquiry-copy-label">Copy message summary</span>
+              </button>
+              <button
+                id="contact-inquiry-edit"
+                type="button"
+                class="min-h-11 cursor-pointer px-3 text-sm font-semibold text-ink-secondary underline decoration-ink/30 underline-offset-4 transition-colors hover:text-ink"
+              >
+                Edit message
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer calendlyUrl={speakerCalendlyUrl} organizerCalendlyUrl={organizerCalendlyUrl} />
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('contact-inquiry-form') as HTMLFormElement | null;
+  const errorEl = document.getElementById('contact-inquiry-error') as HTMLElement | null;
+  const resultPanel = document.getElementById('contact-inquiry-result') as HTMLElement | null;
+  const summaryEl = document.getElementById('contact-inquiry-summary') as HTMLElement | null;
+  const resultCta = document.getElementById('contact-result-cta') as HTMLAnchorElement | null;
+  const resultCtaLabel = document.getElementById('contact-result-cta-label') as HTMLElement | null;
+  const copyBtn = document.getElementById('contact-inquiry-copy') as HTMLButtonElement | null;
+  const copyLabel = document.getElementById('contact-inquiry-copy-label') as HTMLElement | null;
+  const editBtn = document.getElementById('contact-inquiry-edit') as HTMLButtonElement | null;
+
+  const TOPIC_LABELS: Record<string, string> = {
+    speaker: 'Speaker packages (Launch, Book, Convert)',
+    organizer: 'Event organizer or podcast booking',
+    events: 'Virtual Summit date alerts',
+    general: 'Media, partnerships, or general question',
+  };
+
+  let lastSummary = '';
+
+  function showError(message: string) {
+    if (!errorEl) return;
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  }
+
+  function clearError() {
+    if (!errorEl) return;
+    errorEl.textContent = '';
+    errorEl.hidden = true;
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearError();
+
+    const data = new FormData(form);
+    const topic = String(data.get('topic') ?? 'speaker');
+    const name = String(data.get('name') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim();
+    const company = String(data.get('company') ?? '').trim();
+    const message = String(data.get('message') ?? '').trim();
+
+    if (!name || !email || !message) {
+      showError('Please complete your name, work email, and message.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('Please enter a valid work email address.');
+      return;
+    }
+
+    const lines = [
+      `Topic: ${TOPIC_LABELS[topic] ?? topic}`,
+      `Name: ${name}`,
+      `Email: ${email}`,
+    ];
+    if (company) lines.push(`Company / Event: ${company}`);
+    lines.push(`Message: ${message}`);
+
+    lastSummary = lines.join('\n');
+    if (summaryEl) summaryEl.textContent = lastSummary;
+
+    const speakerCal = form.dataset.speakerCal ?? '';
+    const organizerCal = form.dataset.organizerCal ?? '';
+    const linkedinUrl = form.dataset.linkedinUrl ?? '';
+    const eventsEmail = form.dataset.eventsEmail ?? '';
+
+    if (resultCta && resultCtaLabel) {
+      if (topic === 'organizer') {
+        resultCta.href = organizerCal;
+        resultCta.target = '_blank';
+        resultCta.rel = 'noopener noreferrer';
+        resultCtaLabel.textContent = 'Open Organizer Calendar';
+      } else if (topic === 'events' || topic === 'general') {
+        if (eventsEmail) {
+          resultCta.href = eventsEmail;
+          resultCta.removeAttribute('target');
+          resultCta.removeAttribute('rel');
+          resultCtaLabel.textContent = 'Send by Email';
+        } else {
+          resultCta.href = linkedinUrl;
+          resultCta.target = '_blank';
+          resultCta.rel = 'noopener noreferrer';
+          resultCtaLabel.textContent = 'Connect on LinkedIn';
+        }
+      } else {
+        resultCta.href = speakerCal;
+        resultCta.target = '_blank';
+        resultCta.rel = 'noopener noreferrer';
+        resultCtaLabel.textContent = 'Open Strategy Calendar';
+      }
+    }
+
+    form.hidden = true;
+    if (resultPanel) {
+      resultPanel.hidden = false;
+      resultPanel.focus();
+    }
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    if (!lastSummary) return;
+    try {
+      await navigator.clipboard.writeText(lastSummary);
+      if (copyLabel) copyLabel.textContent = 'Copied to clipboard';
+      window.setTimeout(() => {
+        if (copyLabel) copyLabel.textContent = 'Copy message summary';
+      }, 2400);
+    } catch {
+      if (copyLabel) copyLabel.textContent = 'Select text above to copy';
+    }
+  });
+
+  editBtn?.addEventListener('click', () => {
+    if (resultPanel) resultPanel.hidden = true;
+    if (form) {
+      form.hidden = false;
+      (form.querySelector('input') as HTMLInputElement | null)?.focus();
+    }
+  });
+</script>

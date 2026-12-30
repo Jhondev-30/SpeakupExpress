@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" width="224" height="224" role="img" aria-label="Getting Speakers Booked">
+  <rect width="224" height="224" rx="24" fill="#FFFFFF"/>
+  <!-- Microphone + sound waves emblem -->
+  <circle cx="112" cy="76" r="36" fill="#13294B"/>
+  <rect x="103" y="54" width="18" height="28" rx="9" fill="#FFFFFF"/>
+  <path d="M95 74 C95 85 102.6 92 112 92 C121.4 92 129 85 129 74" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="112" y1="92" x2="112" y2="101" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="101" y1="101" x2="123" y2="101" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Side broadcast arcs -->
+  <path d="M67 63 A26 26 0 0 0 67 89" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M157 63 A26 26 0 0 1 157 89" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Wordmark -->
+  <text x="112" y="139" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="800" letter-spacing="1.6" fill="#13294B">GETTING</text>
+  <text x="112" y="160" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="18.5" font-weight="800" letter-spacing="1.4" fill="#13294B">SPEAKERS</text>
+  <rect x="52" y="170" width="120" height="26" rx="13" fill="#F59E0B"/>
+  <text x="112" y="188" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="800" letter-spacing="3" fill="#13294B">BOOKED</text>
+</svg>

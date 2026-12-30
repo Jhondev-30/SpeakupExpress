@@ -1,0 +1,42 @@
+---
+import CelestialEclipseHero from './CelestialEclipseHero.astro';
+import CtaButton from './CtaButton.astro';
+import MorphLucide from './MorphLucide.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  calendlyUrl?: string;
+}
+
+const { calendlyUrl = SITE.calendly.speaker } = Astro.props;
+---
+
+<CelestialEclipseHero id="about-hero" headingId="about-hero-heading" bleedBottom={true}>
+  <h1
+    id="about-hero-heading"
+    class="font-poster text-2xl leading-[1.1] tracking-[-0.025em] text-on-stage [text-shadow:0_2px_18px_rgba(11,11,13,0.78)] sm:text-3xl lg:text-[36px]"
+  >
+    Speaker representation{' '}
+    <span class="font-editorial font-normal text-[#FFF7E6]">for business founders.</span>
+  </h1>
+
+  <div class="mt-6">
+    <CtaButton
+      href={calendlyUrl}
+      label="Book a Strategy Call"
+      variant="primary"
+      surface="dark"
+      size="lg"
+      icon="ArrowUpRight"
+      hoverIcon="CalendarCheck"
+    />
+  </div>
+
+  <a
+    href="#founder"
+    class="mt-3 inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-on-stage/80 transition-colors hover:text-light"
+  >
+    <span>Meet the founder</span>
+    <MorphLucide name="ArrowDown" size={13} strokeWidth={2} />
+  </a>
+</CelestialEclipseHero>

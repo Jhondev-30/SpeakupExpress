@@ -1,0 +1,56 @@
+---
+import FaqSection from './FaqSection.astro';
+
+export const homeFaqItems = [
+  {
+    q: 'Who is SpeakUp Express built for?',
+    a: 'We work with founders, CEOs, executives, consultants, authors, and subject matter experts who have a business, offer, or message behind them and want to use conferences and podcasts to build authority and attract clients.',
+  },
+  {
+    q: 'How do Launch, Book, and Convert differ?',
+    a: 'Launch is a structured 3-month program (Month 1 Build, Month 2 Practice, Month 3 Go live) for new speakers who need an offer, signature talk, assets, and landing page. Book and Convert have a 3-month minimum, then run monthly: Book sends at least 80 pitches a month with full agent support, while Convert adds 10 pitches to higher value stages plus funnel pages, five-email follow up, a sales dashboard, and monthly funnel upkeep.',
+  },
+  {
+    q: 'Are speaking bookings, leads, or sales guaranteed?',
+    a: 'No. We never promise bookings, leads, sales, or revenue. Instead, we commit to consistent pitch volume (at least 80 pitches a month in Book and Convert) and share an estimate of 2 to 5 events or podcasts a month based on topic fit and organizer calendars.',
+  },
+  {
+    q: 'What if I do not have a press kit or speaker reel yet?',
+    a: 'Every package includes a speaker sheet plus a free one-time press kit bonus. Book and Convert also include a free one-time speaker reel bonus once you provide usable footage. These bonuses add nothing to the package price, total value, or savings.',
+  },
+  {
+    q: 'Can I add LinkedIn management or customize my modules?',
+    a: 'Yes. You can add content editing and LinkedIn management (4 to 8 posts a month) to any package. All services are modular so you can pick and choose what fits you, with flexible totals based on your selection. Package total values and 3-month savings apply to full packages only.',
+  },
+  {
+    q: 'What happens on the Strategy Call?',
+    a: 'In a short working session, we review your current offer, talk assets, and target rooms, then recommend whether Launch, Book, Convert, or a custom modular scope fits best. No hard sell, just a clear next step.',
+  },
+  {
+    q: 'How is performance reported and what about third-party costs?',
+    a: 'Book and Convert include monthly performance reports, and Convert adds a sales dashboard with monthly review. Third-party costs such as software, hosting, advertising, travel, and event fees are extra.',
+  },
+];
+
+interface Props {
+  calendlyUrl?: string;
+}
+
+const { calendlyUrl = 'https://calendly.com/stocksuniversity/speak-up' } = Astro.props;
+---
+
+<FaqSection
+  id="faq"
+  heading="Frequently asked questions."
+  subtitle="Clear answers on Launch, Book, Convert, modular services, and what to expect before your strategy call."
+  items={homeFaqItems}
+  primaryCta={{
+    label: 'Book a Strategy Call',
+    href: calendlyUrl,
+    icon: 'ArrowUpRight',
+  }}
+  secondaryCta={{
+    label: 'See Full Pricing',
+    href: '/pricing',
+  }}
+/>

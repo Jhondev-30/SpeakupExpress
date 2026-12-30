@@ -1,0 +1,227 @@
+---
+import CtaButton from './CtaButton.astro';
+import MorphLucide from './MorphLucide.astro';
+import type { LucideIconName } from '../lib/icons';
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface FaqCta {
+  label: string;
+  href: string;
+  icon?: LucideIconName | null;
+  external?: boolean;
+}
+
+interface Props {
+  id?: string;
+  heading: string;
+  subtitle: string;
+  items: FaqItem[];
+  primaryCta: FaqCta;
+  secondaryCta?: FaqCta;
+  openFirst?: boolean;
+  borderTop?: boolean;
+}
+
+const {
+  id = 'faq',
+  heading,
+  subtitle,
+  items,
+  primaryCta,
+  secondaryCta,
+  openFirst = false,
+  borderTop = true,
+} = Astro.props;
+---
+
+<section
+  id={id}
+  data-faq-section
+  aria-labelledby={`${id}-heading`}
+  class:list={[
+    'relative z-10 scroll-mt-24 overflow-x-clip bg-paper py-20 text-ink sm:py-24 lg:py-28',
+    borderTop && 'border-t border-paper-line',
+  ]}
+>
+  <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+    <div class="grid gap-12 lg:grid-cols-12 lg:items-start">
+      <div data-faq-intro class="lg:sticky lg:top-28 lg:col-span-5">
+        <h2
+          id={`${id}-heading`}
+          class="font-poster text-4xl leading-[1.02] tracking-[-0.025em] text-ink sm:text-5xl"
+        >
+          {heading}
+        </h2>
+        <p class="mt-4 max-w-[42ch] text-base leading-relaxed text-ink-secondary">
+          {subtitle}
+        </p>
+
+        <div class="mt-7 flex flex-wrap gap-3">
+          <CtaButton
+            href={primaryCta.href}
+            label={primaryCta.label}
+            variant="primary"
+            surface="light"
+            icon={primaryCta.icon ?? null}
+            external={primaryCta.external}
+          />
+          {secondaryCta && (
+            <CtaButton
+              href={secondaryCta.href}
+              label={secondaryCta.label}
+              variant="secondary"
+              surface="light"
+              icon={secondaryCta.icon ?? null}
+              external={secondaryCta.external}
+            />
+          )}
+        </div>
+      </div>
+
+      <div class="space-y-3 lg:col-span-7">
+        {items.map((item, idx) => (
+          <details
+            open={openFirst && idx === 0}
+            data-faq-item
+            class="faq-item group rounded-2xl border border-[#DAD6CA] bg-[#EFECE4] transition-[background-color,border-color,box-shadow] duration-200 hover:border-ink/25 hover:bg-[#EAE6DC] open:border-ink/22 open:bg-[#EBE7DD] open:shadow-[0_14px_34px_rgba(11,11,13,0.07)]"
+          >
+            <summary class="group/summary flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-poster text-lg leading-snug text-ink sm:text-xl [&::-webkit-details-marker]:hidden">
+              <span>{item.q}</span>
+              <span
+                data-faq-icon
+                class="flex h-10 w-10 shrink-0 items-center justify-center bg-transparent text-ink/70 transition-[color,transform] duration-200 group-hover/summary:scale-110 group-hover/summary:text-ink group-open:text-light group-open:group-hover/summary:text-light-dot"
+                aria-hidden="true"
+              >
+                <MorphLucide
+                  name={openFirst && idx === 0 ? 'X' : 'Plus'}
+                  size={22}
+                  strokeWidth={2.2}
+                  spring="snappy"
+                />
+              </span>
+            </summary>
+            <div data-faq-body class="px-6 pb-6 pt-0 text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
+              {item.a}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import type { MorphIconElement } from 'morphicons/element';
+  import { LUCIDE_ICONS } from '../lib/icons';
+  import { gsap, initMotion, MOTION } from '../lib/motion';
+
+  function bindFaqSection() {
+    document.querySelectorAll<HTMLElement>('[data-faq-section]').forEach((section) => {
+      if (section.dataset.faqSectionBound === '1') return;
+      section.dataset.faqSectionBound = '1';
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      section.querySelectorAll<HTMLDetailsElement>('details[data-faq-item]').forEach((details) => {
+        if (details.dataset.faqBound === '1') return;
+        details.dataset.faqBound = '1';
+
+        const morph = details.querySelector<MorphIconElement>('[data-faq-icon] morph-icon');
+        const body = details.querySelector<HTMLElement>('[data-faq-body]');
+
+        morph?.morphTo?.(details.open ? LUCIDE_ICONS.X : LUCIDE_ICONS.Plus);
+
+        details.addEventListener('toggle', () => {
+          morph?.morphTo?.(details.open ? LUCIDE_ICONS.X : LUCIDE_ICONS.Plus);
+          if (details.open && body && !prefersReduced) {
+            gsap.fromTo(
+              body,
+              { autoAlpha: 0, y: -6 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.3,
+                ease: MOTION.ease.reveal,
+                overwrite: true,
+                clearProps: 'transform,willChange',
+              }
+            );
+          }
+        });
+      });
+
+      initMotion(({ isDesktop, reduceMotion }) => {
+        if (reduceMotion) return;
+
+        const intro = section.querySelector<HTMLElement>('[data-faq-intro]');
+        const items = gsap.utils.toArray<HTMLElement>('details[data-faq-item]', section);
+
+        if (intro) {
+          gsap.fromTo(
+            intro,
+            { clipPath: 'inset(0% 0% 100% 0%)', y: 18 },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              y: 0,
+              duration: 0.72,
+              ease: MOTION.ease.reveal,
+              clearProps: 'clipPath,transform,willChange',
+              scrollTrigger: {
+                trigger: intro,
+                start: 'top 70%',
+                once: true,
+              },
+            }
+          );
+        }
+
+        if (items.length) {
+          items.forEach((item, idx) => {
+            gsap.fromTo(
+              item,
+              isDesktop
+                ? { x: 34, clipPath: 'inset(0% 0% 0% 12% round 16px)' }
+                : { y: 18, scale: 0.97 },
+              isDesktop
+                ? {
+                    x: 0,
+                    clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                    duration: 0.62,
+                    delay: idx < 3 ? idx * 0.06 : 0,
+                    ease: MOTION.ease.reveal,
+                    clearProps: 'clipPath,transform,willChange',
+                    scrollTrigger: {
+                      trigger: item,
+                      start: 'top 76%',
+                      once: true,
+                    },
+                  }
+                : {
+                    y: 0,
+                    scale: 1,
+                    duration: 0.56,
+                    ease: MOTION.ease.reveal,
+                    clearProps: 'transform,willChange',
+                    scrollTrigger: {
+                      trigger: item,
+                      start: 'top 78%',
+                      once: true,
+                    },
+                  }
+            );
+          });
+        }
+      }, section);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindFaqSection, { once: true });
+  } else {
+    bindFaqSection();
+  }
+</script>

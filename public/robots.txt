@@ -1,0 +1,9 @@
+# SpeakUp Express Robots.txt
+User-agent: *
+Allow: /
+
+# Private event management & API endpoints
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://speakupexpress.com/sitemap-index.xml

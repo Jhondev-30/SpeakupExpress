@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" width="224" height="224" role="img" aria-label="HRchat Podcast">
+  <rect width="224" height="224" rx="24" fill="#FFFFFF"/>
+  <!-- Speech bubble waveform emblem -->
+  <path d="M62 56 C62 46 70 38 80 38 H144 C154 38 162 46 162 56 V88 C162 98 154 106 144 106 H100 L78 122 V106 C69 106 62 98 62 88 Z" fill="#E11D48"/>
+  <!-- Equalizer bars inside bubble -->
+  <rect x="85" y="64" width="6" height="18" rx="3" fill="#FFFFFF"/>
+  <rect x="97" y="54" width="6" height="38" rx="3" fill="#FFFFFF"/>
+  <rect x="109" y="60" width="6" height="26" rx="3" fill="#FFFFFF"/>
+  <rect x="121" y="52" width="6" height="42" rx="3" fill="#FFFFFF"/>
+  <rect x="133" y="63" width="6" height="20" rx="3" fill="#FFFFFF"/>
+  <!-- Wordmark -->
+  <text x="112" y="158" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="900" letter-spacing="-0.5" fill="#1F2937">HR<tspan fill="#E11D48" font-weight="700">chat</tspan></text>
+  <line x1="56" y1="170" x2="168" y2="170" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="112" y="190" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="2.2" fill="#475569">THE HR GAZETTE</text>
+</svg>

@@ -1,0 +1,105 @@
+# SpeakUp Express — Stage & Podcast Booking (Multi-Layer Edition)
+# Architectural 4-Tier Executive Amphitheater, Colonnade Fins, Sculpted Lectern & Overhead Light Truss
+units("mm")
+
+# 1. Stepped circular architectural stage foundation
+base_bot = cyl(56, 5.0, segs=64, z0=0)
+  | bevel(1.6, select="top_rim")
+  | mat("obsidian", color=(0.025, 0.025, 0.032), metallic=0.76, roughness=0.22)
+
+base_amber_groove = torus(54.2, 1.35, segs=64)
+  | move(0, 0, 5.0)
+  | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.15)
+
+stage_deck = cyl(52.5, 3.2, segs=64, z0=4.8)
+  | bevel(0.8, select="top_rim")
+  | mat("slate", color=(0.06, 0.064, 0.078), metallic=0.78, roughness=0.24)
+
+# Concentric inlaid brass stage runway rings
+runway_outer = torus(42, 0.75, segs=64) | move(0, 0, 8.0) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.95, roughness=0.16)
+runway_mid = torus(31, 0.65, segs=64) | move(0, 0, 8.0) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.96, roughness=0.14)
+
+# 2. Terraced semicircular amphitheater back tiers (3 stepped tiers + brass handrail crowns)
+_front_cut = box(140, 72, 90) | move(0, -36, 44)
+
+tier_1 = cyl(41, 13, segs=56, z0=7.5)
+  | cut(cyl(33, 24, segs=56, z0=5))
+  | cut(_front_cut)
+  | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.78, roughness=0.22)
+
+tier_2 = cyl(47, 23, segs=56, z0=7.5)
+  | cut(cyl(40.5, 34, segs=56, z0=5))
+  | cut(_front_cut)
+  | mat("slate", color=(0.068, 0.072, 0.088), metallic=0.80, roughness=0.22)
+
+tier_3 = cyl(53, 35, segs=56, z0=7.5)
+  | cut(cyl(46.5, 48, segs=56, z0=5))
+  | cut(_front_cut)
+  | mat("obsidian", color=(0.025, 0.025, 0.032), metallic=0.78, roughness=0.20)
+
+# Glowing brushed brass crown rails on every amphitheater tier
+rail_1 = torus(37, 1.0, segs=64) | move(0, 0, 20.6) | cut(_front_cut) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.97, roughness=0.13)
+rail_2 = torus(43.8, 1.15, segs=64) | move(0, 0, 30.6) | cut(_front_cut) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.15)
+rail_3 = torus(49.8, 1.4, segs=64) | move(0, 0, 42.6) | cut(_front_cut) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.14)
+
+# 9 architectural radial vertical ribs bracing the back wall
+_fin = box(2.4, 5.5, 36, z0=7.5) | bevel(0.5, select="vertical")
+wall_fins = union([
+  _fin
+    | rot(0, 0, 180 * i / 8 - 90)
+    | move(52.5 * cos(pi * i / 8), 52.5 * sin(pi * i / 8), 0)
+  for i in range(9)
+]) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.95, roughness=0.16)
+
+# 3. Double-stepped center speaker dais with front approach step
+dais_bot = cyl(21, 3.6, segs=56, z0=7.6) | bevel(1.0, select="top_rim") | move(0, -10, 0) | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.78, roughness=0.20)
+dais_top = cyl(16.5, 3.4, segs=56, z0=10.8) | bevel(0.9, select="top_rim") | move(0, -10, 0) | mat("slate", color=(0.075, 0.08, 0.095), metallic=0.80, roughness=0.22)
+dais_ring = torus(16.2, 0.85, segs=56) | move(0, -10, 14.2) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.97, roughness=0.12)
+
+# 4. Sculpted Executive Keynote Lectern + Gooseneck Mic
+lec_base = box(17, 11, 2.4, z0=14) | bevel(0.7, select="top_rim") | move(0, -10, 0) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.15)
+lec_col_l = box(3.6, 6.2, 23, z0=16) | bevel(0.7, select="vertical") | move(-4.2, -10, 0) | mat("obsidian", color=(0.025, 0.025, 0.032), metallic=0.80, roughness=0.18)
+lec_col_r = box(3.6, 6.2, 23, z0=16) | bevel(0.7, select="vertical") | move(4.2, -10, 0) | mat("obsidian", color=(0.025, 0.025, 0.032), metallic=0.80, roughness=0.18)
+lec_spine = box(2.8, 7.6, 22, z0=16.5) | move(0, -10, 0) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.14)
+
+lec_desk = box(22, 14.5, 2.6)
+  | bevel(0.8, select="vertical")
+  | rot(-16, 0, 0)
+  | move(0, -10, 40)
+  | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.80, roughness=0.18)
+
+lec_desk_rim = box(22.6, 1.4, 3.2)
+  | rot(-16, 0, 0)
+  | move(0, -16.8, 38.2)
+  | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.15)
+
+lec_sheet_a = box(14.5, 9.6, 0.9) | rot(-16, 0, 0) | move(-0.6, -9.8, 41.6) | mat("paper", color=(0.95, 0.94, 0.90), metallic=0.05, roughness=0.42)
+lec_sheet_b = box(13.5, 9.0, 0.9) | rot(-16, 0, 4) | move(0.6, -9.6, 42.3) | mat("paper_warm", color=(0.90, 0.89, 0.85), metallic=0.05, roughness=0.45)
+
+# Miniature lectern microphone
+lec_mic_stem = cyl(0.65, 6.5, segs=16) | rot(24, 0, 0) | move(6.5, -13.5, 43.2) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.97, roughness=0.12)
+lec_mic_tip = sphere(1.4, segs=20) | move(6.5, -12.0, 46.2) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.97, roughness=0.12)
+
+# 5. Overhead Stage Lighting Rig Posts + 5 Angled Spotlight Canisters
+_post = cyl(1.8, 16, segs=20, z0=42) | mat("slate", color=(0.08, 0.085, 0.10), metallic=0.84, roughness=0.20)
+truss_posts = inst(_post, at=[(-48, 10, 0), (0, 49.5, 0), (48, 10, 0)])
+
+truss_arc = torus(49.5, 1.6, segs=64)
+  | move(0, 0, 57.5)
+  | cut(_front_cut)
+  | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.82, roughness=0.18)
+
+_can = cyl(3.0, 5.5, segs=24) | rot(58, 0, 0)
+spot_cans = union([
+  _can
+    | rot(0, 0, 140 * i / 4 - 70)
+    | move(47.5 * cos(pi * (0.14 + 0.72 * i / 4)), 47.5 * sin(pi * (0.14 + 0.72 * i / 4)), 54.5)
+  for i in range(5)
+]) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.14)
+
+_bulb = sphere(2.1, segs=20)
+spot_bulbs = union([
+  _bulb
+    | move(44.5 * cos(pi * (0.14 + 0.72 * i / 4)), 44.5 * sin(pi * (0.14 + 0.72 * i / 4)), 52.8)
+  for i in range(5)
+]) | mat("amber_core", color=(1.0, 0.88, 0.65), metallic=0.98, roughness=0.10)

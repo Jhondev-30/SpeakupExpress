@@ -1,0 +1,254 @@
+---
+import CtaButton from './CtaButton.astro';
+import MorphLucide from './MorphLucide.astro';
+import { speakUpEvents } from '../data/events';
+import { SITE } from '../data/site';
+
+interface Props {
+  freeMasterclassUrl?: string;
+}
+
+const { freeMasterclassUrl = SITE.calendly.freeMasterclass } = Astro.props;
+---
+
+<section
+  id="live-events"
+  aria-labelledby="home-events-heading"
+  class="relative z-10 scroll-mt-24 overflow-x-clip border-t border-white/10 bg-stage py-20 text-on-stage sm:py-24 lg:py-28"
+>
+  <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+    <!-- Header -->
+    <div data-events-header class="relative grid gap-6 pb-10 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-7">
+        <h2
+          id="home-events-heading"
+          class="font-poster text-4xl leading-[1.02] tracking-[-0.025em] text-on-stage sm:text-5xl lg:text-6xl"
+        >
+          Live virtual stages we host.
+        </h2>
+      </div>
+      <div class="lg:col-span-5 lg:justify-self-end">
+        <a
+          href="/events"
+          class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-light transition-colors duration-200 hover:text-on-stage"
+        >
+          <span>Explore all virtual summits</span>
+          <MorphLucide name="ArrowRight" size={15} strokeWidth={2} />
+        </a>
+      </div>
+      <span
+        data-events-rule
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-white/10"
+      ></span>
+    </div>
+
+    <!-- 5-Poster Virtual Summits Grid -->
+    <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      {speakUpEvents.map((ev) => (
+        <article data-event-poster class="group flex flex-col">
+          <a
+            href={`/events/${ev.slug}`}
+            class="flex h-full flex-col focus-visible:outline-none"
+            aria-label={`${ev.title}: ${ev.tagline}`}
+          >
+            <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#111115] transition-[transform,border-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:border-white/28">
+              <img
+                src={ev.poster}
+                alt={ev.posterAlt}
+                width="800"
+                height="1200"
+                loading="lazy"
+                decoding="async"
+                class="aspect-[2/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
+            </div>
+
+            <div class="mt-3.5 flex items-baseline justify-between gap-2 px-0.5">
+              <h3 class="font-poster text-base leading-snug text-on-stage transition-colors duration-200 group-hover:text-light">
+                {ev.title}
+              </h3>
+              <MorphLucide
+                name="ArrowRight"
+                size={14}
+                strokeWidth={2}
+                class="shrink-0 text-on-stage-muted transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-light"
+              />
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <!-- Clean Backdrop Banner with Original Colors, Full 16:9 Framing & Real HTML Copy -->
+    <div
+      data-events-banner
+      class="relative mt-10 overflow-hidden rounded-2xl border border-white/12 bg-[#09090B] sm:mt-12 lg:aspect-video"
+    >
+      <img
+        src="/images/events/banner-clean.webp"
+        alt=""
+        aria-hidden="true"
+        width="1600"
+        height="900"
+        loading="lazy"
+        decoding="async"
+        class="block aspect-video w-full object-contain lg:absolute lg:inset-0 lg:h-full lg:w-full lg:object-cover lg:object-center"
+      />
+
+      <div
+        data-events-banner-copy
+        class="relative z-10 mx-auto w-full max-w-3xl px-5 pb-7 pt-5 text-center sm:px-8 sm:pb-8 sm:pt-6 lg:absolute lg:inset-x-0 lg:bottom-0 lg:px-10 lg:pb-12 lg:pt-0"
+      >
+        <h3 class="font-poster text-2xl leading-[1.08] tracking-[-0.02em] text-on-stage drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] sm:text-3xl lg:text-4xl">
+          See how founders turn live stages into inbound pipeline.
+        </h3>
+        <p class="mx-auto mt-2.5 max-w-[54ch] text-sm leading-relaxed text-on-stage/90 drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] sm:text-base">
+          Not ready for full representation yet? Reserve a seat at our free speaking masterclass or explore our upcoming virtual summits to watch SpeakUp speakers in action.
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-3.5">
+          <CtaButton
+            href={freeMasterclassUrl}
+            label="Reserve Free Masterclass"
+            variant="primary"
+            surface="dark"
+            size="lg"
+            icon="ArrowUpRight"
+            hoverIcon="CalendarCheck"
+          />
+          <CtaButton
+            href="/events"
+            label="Explore Virtual Summits"
+            variant="secondary"
+            surface="dark"
+            size="lg"
+            icon="ArrowRight"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, initMotion, MOTION } from '../lib/motion';
+
+  const section = document.getElementById('live-events');
+
+  if (section) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const header = section.querySelector<HTMLElement>('[data-events-header]');
+      const rule = section.querySelector<HTMLElement>('[data-events-rule]');
+      const posters = gsap.utils.toArray<HTMLElement>('[data-event-poster]', section);
+      const banner = section.querySelector<HTMLElement>('[data-events-banner]');
+      const bannerCopy = section.querySelector<HTMLElement>('[data-events-banner-copy]');
+
+      if (header) {
+        const headerTl = gsap.timeline({
+          defaults: { ease: MOTION.ease.reveal },
+          scrollTrigger: {
+            trigger: header,
+            start: 'top 70%',
+            once: true,
+          },
+        });
+
+        headerTl.fromTo(
+          header.querySelectorAll('h2, a'),
+          { clipPath: 'inset(0% 0% 100% 0%)', y: 18 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            y: 0,
+            duration: 0.7,
+            stagger: 0.1,
+            clearProps: 'clipPath,transform,willChange',
+          },
+          0
+        );
+        if (rule) {
+          headerTl.from(rule, { scaleX: 0, duration: 0.85, ease: 'power3.out', clearProps: 'transform' }, 0.14);
+        }
+      }
+
+      // 3D perspective stage-poster stand-up deal (NOT a generic fade)
+      if (posters.length) {
+        const gridEl = posters[0].parentElement;
+        if (gridEl && isDesktop) {
+          gsap.set(gridEl, { perspective: 1200 });
+          gsap.from(posters, {
+            rotationY: -24,
+            y: 44,
+            scale: 0.9,
+            transformOrigin: 'left center',
+            duration: 0.82,
+            stagger: 0.09,
+            ease: 'power3.out',
+            clearProps: 'transform,willChange',
+            scrollTrigger: {
+              trigger: gridEl,
+              start: 'top 66%',
+              once: true,
+            },
+          });
+        } else {
+          posters.forEach((poster) => {
+            gsap.fromTo(
+              poster,
+              { clipPath: 'inset(0% 0% 100% 0% round 16px)', y: 20 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                y: 0,
+                duration: 0.7,
+                ease: MOTION.ease.reveal,
+                clearProps: 'clipPath,transform,willChange',
+                scrollTrigger: {
+                  trigger: poster,
+                  start: 'top 76%',
+                  once: true,
+                },
+              }
+            );
+          });
+        }
+      }
+
+      // Cinematic widescreen iris expansion driven by scroll on the panoramic Masterclass banner
+      if (banner) {
+        gsap.fromTo(
+          banner,
+          { clipPath: 'inset(9% 6% 9% 6% round 16px)', scale: 0.95 },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 16px)',
+            scale: 1,
+            ease: MOTION.ease.scrub,
+            scrollTrigger: {
+              trigger: banner,
+              start: 'top 84%',
+              end: 'top 34%',
+              scrub: 0.55,
+            },
+          }
+        );
+
+        if (bannerCopy) {
+          gsap.from(bannerCopy.children, {
+            y: 20,
+            autoAlpha: 0,
+            duration: 0.65,
+            stagger: 0.09,
+            ease: MOTION.ease.reveal,
+            clearProps: 'transform,willChange',
+            scrollTrigger: {
+              trigger: banner,
+              start: 'top 56%',
+              once: true,
+            },
+          });
+        }
+      }
+    }, section);
+  }
+</script>

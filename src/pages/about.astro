@@ -1,0 +1,385 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AboutHero from '../components/AboutHero.astro';
+import TowerScrollWorld from '../components/TowerScrollWorld.astro';
+import MorphLucide from '../components/MorphLucide.astro';
+import { bureauComparison, nextStepsCards } from '../data/about';
+import { SITE } from '../data/site';
+
+const speakerCalendlyUrl = SITE.calendly.speaker;
+const organizerCalendlyUrl = SITE.calendly.organizer;
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.fallbackOrigin;
+
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteOrigin}/#organization`,
+      name: SITE.name,
+      url: siteOrigin,
+      ...(SITE.contact.email ? { email: SITE.contact.email } : {}),
+      ...(SITE.contact.phone ? { telephone: SITE.contact.phone } : {}),
+      sameAs: SITE.organizationSameAs,
+      logo: {
+        '@type': 'ImageObject',
+        url: new URL('/logos/w3-bricolage-lockup.svg', siteOrigin).toString(),
+      },
+      founder: { '@id': `${siteOrigin}/about#founder` },
+      ...(SITE.contact.email || SITE.contact.phone
+        ? {
+            contactPoint: {
+              '@type': 'ContactPoint',
+              ...(SITE.contact.phone ? { telephone: SITE.contact.phone } : {}),
+              ...(SITE.contact.email ? { email: SITE.contact.email } : {}),
+              contactType: 'speaker programs, event organizer booking, and event information',
+              availableLanguage: ['English', 'Spanish'],
+            },
+          }
+        : {}),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteOrigin}/#website`,
+      url: siteOrigin,
+      name: SITE.name,
+      publisher: { '@id': `${siteOrigin}/#organization` },
+      inLanguage: 'en-US',
+    },
+    {
+      '@type': 'Person',
+      '@id': `${siteOrigin}/about#founder`,
+      name: SITE.founderName,
+      jobTitle: SITE.founderRole,
+      image: new URL('/images/people/sebastian-portrait.webp', siteOrigin).toString(),
+      worksFor: { '@id': `${siteOrigin}/#organization` },
+      sameAs: SITE.founderSameAs,
+      knowsAbout: [
+        'Keynote speaking',
+        'Executive thought leadership',
+        'Speaker representation',
+        'Stage and podcast booking',
+      ],
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${siteOrigin}/about#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${siteOrigin}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'About',
+          item: `${siteOrigin}/about`,
+        },
+      ],
+    },
+    {
+      '@type': 'AboutPage',
+      '@id': `${siteOrigin}/about#webpage`,
+      url: `${siteOrigin}/about`,
+      name: 'About SpeakUp Express | Speaker Agency for B2B Founders',
+      description:
+        'Founded by UN and TED speaker Sebastián Uzcátegui, SpeakUp Express helps B2B founders and executives build talks, pitch 80+ stages a month, and win clients.',
+      isPartOf: { '@id': `${siteOrigin}/#website` },
+      mainEntity: { '@id': `${siteOrigin}/#organization` },
+      breadcrumb: { '@id': `${siteOrigin}/about#breadcrumb` },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: new URL('/images/people/sebastian-portrait.webp', siteOrigin).toString(),
+        width: 620,
+        height: 760,
+      },
+      inLanguage: 'en-US',
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="About SpeakUp Express | Speaker Agency for B2B Founders"
+  description="Founded by UN and TED speaker Sebastián Uzcátegui, SpeakUp Express helps B2B founders and executives build talks, pitch 80+ stages a month, and win clients."
+  canonicalPath="/about"
+  schemaJsonLd={aboutSchema}
+>
+  <Header />
+
+  <main id="main-content" class="bg-paper text-ink">
+    <!-- Continuous dark stage wrapper so AboutHero's amber radiation flows seamlessly into #founder -->
+    <div class="relative overflow-x-clip bg-stage text-on-stage">
+      <!-- 1. Inverted-Eclipse Hero (amber light radiating downward, official wordmark forming across arc) -->
+      <AboutHero calendlyUrl={speakerCalendlyUrl} />
+
+      <!-- 2. Dedicated Founder Section (transparent bg, no border-t seam so amber glow lands on top) -->
+      <section id="founder" class="relative z-10 scroll-mt-20 overflow-x-clip bg-transparent pb-20 pt-12 text-on-stage sm:pb-24 sm:pt-16 lg:flex lg:min-h-[580px] lg:items-center lg:py-24">
+        <div class="relative z-20 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+          <div class="lg:w-[52%] lg:max-w-[600px]">
+            <h2 class="font-poster text-3xl leading-[1.04] tracking-tight text-on-stage sm:text-4xl lg:text-5xl">
+              Founded by {SITE.founderName}.
+            </h2>
+
+            <p class="mt-6 max-w-[60ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
+              After taking the mic at the United Nations and on TED stages, Sebastián Uzcátegui built SpeakUp Express to give founders, CEOs, and consultants the dedicated desk required to keep getting booked.
+            </p>
+            <p class="mt-4 max-w-[60ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
+              We shape your signature talk, send 80+ tailored event and podcast pitches every month in Book and Convert, and tie stage appearances directly to leads through QR funnels and follow-up systems.
+            </p>
+
+            <div class="mt-10 flex flex-wrap items-center gap-6 border-t border-white/10 pt-6">
+              <div class="flex items-center gap-4">
+                <img
+                  src="/images/people/sebastian-signature.webp"
+                  alt="Sebastián Uzcátegui signature"
+                  width="140"
+                  height="64"
+                  class="h-9 w-auto object-contain opacity-90"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div>
+                  <p class="text-sm font-semibold text-on-stage">{SITE.founderName}</p>
+                  <p class="text-xs text-on-stage-muted">{SITE.founderRole}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <a
+                  href={SITE.social.founderLinkedIn}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Sebastián Uzcátegui on LinkedIn"
+                  class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-3.5 text-xs font-medium text-on-stage-muted transition-colors hover:border-light/60 hover:text-light"
+                >
+                  <MorphLucide
+                    name="Linkedin"
+                    hoverName="ArrowUpRight"
+                    size={14}
+                    strokeWidth={1.9}
+                    spring="snappy"
+                  />
+                  <span>LinkedIn</span>
+                </a>
+                <a
+                  href={SITE.social.founderInstagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Sebastián Uzcátegui on Instagram"
+                  class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-3.5 text-xs font-medium text-on-stage-muted transition-colors hover:border-light/60 hover:text-light"
+                >
+                  <MorphLucide
+                    name="Instagram"
+                    hoverName="ArrowUpRight"
+                    size={14}
+                    strokeWidth={1.9}
+                    spring="snappy"
+                  />
+                  <span>Instagram</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right-emerging founder portrait: feathered edges only + directional amber light interaction -->
+        <div
+          class="founder-arch-wrap relative mt-10 ml-auto aspect-[860/690] w-[min(94%,520px)] lg:pointer-events-none lg:absolute lg:inset-y-2 lg:right-0 lg:z-10 lg:mt-0 lg:aspect-auto lg:w-[55%] lg:max-w-[780px]"
+        >
+          <!-- Masked portrait: 100% crisp over Sebastián, smoothly dissolving left/top/bottom -->
+          <div class="founder-arch-mask relative z-10 h-full w-full">
+            <img
+              src="/images/people/sebastian-founder-arch.webp"
+              alt="Portrait of Sebastián Uzcátegui, Founder of SpeakUp Express"
+              width="860"
+              height="690"
+              class="h-full w-full object-cover object-[72%_18%]"
+              loading="lazy"
+              decoding="async"
+            />
+            <!-- Natural warm top-down amber light interaction from the Hero planet above -->
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 mix-blend-soft-light"
+              style="background: radial-gradient(ellipse 95% 65% at 45% 0%, rgba(255, 206, 128, 0.42) 0%, rgba(247, 165, 65, 0.22) 44%, rgba(247, 165, 65, 0) 76%);"
+            ></div>
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 mix-blend-screen"
+              style="background: radial-gradient(ellipse 85% 42% at 50% 0%, rgba(247, 165, 65, 0.16) 0%, rgba(224, 125, 22, 0.06) 45%, rgba(11, 11, 13, 0) 78%);"
+            ></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 2A. Centered Editorial Answer Band -->
+    <section id="agency-model" class="scroll-mt-20 bg-paper py-16 text-ink sm:py-20 lg:py-24">
+      <div class="mx-auto max-w-4xl px-5 text-center sm:px-8">
+        <h2 class="font-poster text-3xl leading-[1.04] text-ink sm:text-5xl">
+          Why we operate as an agency, not a speakers bureau.
+        </h2>
+        <div class="mx-auto mt-6 max-w-[64ch] space-y-4 text-base leading-relaxed text-ink-secondary sm:text-lg">
+          <p>
+            A traditional speakers bureau maintains a directory and waits for event planners to hire talent for a single date. That model works for celebrity keynotes, but it leaves working founders waiting on inbound requests that rarely arrive.
+          </p>
+          <p>
+            SpeakUp Express represents CEOs, consultants, and authors who already have a business behind the mic. We build the speaking assets, run proactive monthly outreach, and connect every room back to real inbound leads.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2B. Dedicated Comparison Table Band -->
+    <section aria-label="Comparison between a traditional speakers bureau and SpeakUp Express" class="border-y border-paper-line bg-paper-subtle py-16 text-ink sm:py-20">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+        <div class="overflow-hidden rounded-2xl border border-paper-line bg-white shadow-[0_12px_32px_rgba(17,17,20,0.06)]">
+          <!-- Desktop Column Headers -->
+          <div class="hidden md:grid md:grid-cols-12">
+            <div class="col-span-3 border-b border-paper-line bg-white px-6 py-4 text-xs font-semibold text-ink-muted">
+              Dimension
+            </div>
+            <div class="col-span-4 border-x border-b border-paper-line bg-[#ECEBE6] px-6 py-4 text-xs font-semibold text-ink-secondary">
+              Traditional Speakers Bureau
+            </div>
+            <div class="col-span-5 border-b border-paper-line border-t-2 border-t-light bg-white px-6 py-4 text-xs font-semibold text-light-text">
+              SpeakUp Express
+            </div>
+          </div>
+
+          <!-- Comparison Rows -->
+          <ul class="divide-y divide-paper-line md:divide-y-0">
+            {bureauComparison.map((row, idx) => (
+              <li class="grid md:grid-cols-12">
+                <div
+                  class:list={[
+                    'px-5 pt-5 pb-2 text-sm font-semibold text-ink md:col-span-3 md:px-6 md:py-5',
+                    idx < bureauComparison.length - 1 && 'md:border-b md:border-paper-line',
+                  ]}
+                >
+                  {row.dimension}
+                </div>
+                <div
+                  class:list={[
+                    'mx-5 mb-3 rounded-xl bg-[#ECEBE6] px-4 py-3 text-sm leading-relaxed text-ink-secondary md:col-span-4 md:mx-0 md:mb-0 md:rounded-none md:border-x md:border-paper-line md:px-6 md:py-5',
+                    idx < bureauComparison.length - 1 && 'md:border-b md:border-paper-line',
+                  ]}
+                >
+                  <span class="mb-1 block text-[11px] font-semibold text-ink-muted md:hidden">
+                    Traditional Speakers Bureau
+                  </span>
+                  {row.bureau}
+                </div>
+                <div
+                  class:list={[
+                    'bg-white px-5 pb-5 pt-1 text-sm leading-relaxed text-ink md:col-span-5 md:px-6 md:py-5',
+                    idx < bureauComparison.length - 1 && 'md:border-b md:border-paper-line',
+                  ]}
+                >
+                  <span class="mb-1 block text-[11px] font-semibold text-light-text md:hidden">
+                    SpeakUp Express
+                  </span>
+                  {row.speakup}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Refactored Interactive 3D HQ Tour (Full-bleed distinct floors on desktop / clean static HTML stack on mobile & no-JS) -->
+    <TowerScrollWorld />
+
+    <!-- 4. Internal Linking Bridge (Styled to match /services cards, zero mouse-follow glow) -->
+    <section id="about-next" class="scroll-mt-24 border-t border-paper-line bg-paper py-20 text-ink sm:py-24">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div class="border-b border-paper-line pb-8">
+          <h2 class="font-poster text-3xl leading-[1.04] text-ink sm:text-4xl">
+            Stages, programs, and organizer briefs.
+          </h2>
+        </div>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+          {nextStepsCards.map((card) => (
+            <a
+              href={card.href}
+              class="group flex flex-col justify-between rounded-2xl border border-paper-line bg-white p-7 shadow-[0_10px_28px_rgba(17,17,20,0.06)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-ink/30 hover:shadow-[0_18px_38px_rgba(17,17,20,0.11)] sm:p-8"
+            >
+              <div>
+                <h3 class="font-poster text-2xl leading-tight text-ink transition-colors group-hover:text-light-text">
+                  {card.title}
+                </h3>
+
+                <p class="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
+                  {card.description}
+                </p>
+
+                <ul class="mt-5 space-y-2 border-t border-paper-line pt-4 text-xs font-medium text-ink-secondary">
+                  {card.highlights.map((item) => (
+                    <li class="flex items-center gap-2">
+                      <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-light-dot"></span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-7 flex items-center justify-between gap-4 border-t border-paper-line pt-4">
+                <MorphLucide
+                  name={card.icon}
+                  hoverName={card.hoverIcon}
+                  size={20}
+                  strokeWidth={2}
+                  spring="snappy"
+                  class="text-ink-secondary transition-colors duration-200 group-hover:text-light-text"
+                />
+                <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+                  <span>{card.cta}</span>
+                  <MorphLucide
+                    name="ArrowRight"
+                    size={16}
+                    strokeWidth={2.2}
+                    class="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer calendlyUrl={speakerCalendlyUrl} organizerCalendlyUrl={organizerCalendlyUrl} />
+</BaseLayout>
+
+<style>
+  .founder-arch-mask {
+    -webkit-mask-image:
+      radial-gradient(
+        ellipse 86% 74% at 92% 48%,
+        #000 54%,
+        rgba(0, 0, 0, 0.86) 68%,
+        rgba(0, 0, 0, 0.24) 84%,
+        transparent 98%
+      ),
+      linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      radial-gradient(
+        ellipse 86% 74% at 92% 48%,
+        #000 54%,
+        rgba(0, 0, 0, 0.86) 68%,
+        rgba(0, 0, 0, 0.24) 84%,
+        transparent 98%
+      ),
+      linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%);
+    mask-composite: intersect;
+  }
+</style>

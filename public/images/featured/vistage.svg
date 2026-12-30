@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" width="224" height="224" role="img" aria-label="Vistage">
+  <rect width="224" height="224" rx="24" fill="#FFFFFF"/>
+  <!-- Geometric V-chevron emblem -->
+  <path d="M62 56 L112 132 L162 56 H140 L112 99 L84 56 Z" fill="#003B71"/>
+  <path d="M92 56 L112 87 L132 56 Z" fill="#C69214"/>
+  <!-- Wordmark -->
+  <text x="112" y="168" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="3.5" fill="#003B71">VISTAGE</text>
+  <rect x="64" y="180" width="96" height="3" rx="1.5" fill="#C69214"/>
+  <text x="112" y="198" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="2.4" fill="#475569">CEO PEER ADVISORY</text>
+</svg>

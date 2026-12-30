@@ -1,0 +1,789 @@
+---
+import MorphLucide from '../MorphLucide.astro';
+import type { ServiceDetail } from '../../data/services';
+import type { LucideIconName } from '../../lib/icons';
+
+interface Props {
+  service: ServiceDetail;
+}
+
+const { service } = Astro.props;
+const { risingAnswer } = service;
+
+const serviceIconMap: Record<string, { icon: LucideIconName; hoverIcon: LucideIconName }> = {
+  'keynote-coaching': { icon: 'Mic', hoverIcon: 'Radio' },
+  'speaker-media-kit': { icon: 'FileText', hoverIcon: 'Sparkles' },
+  'speaker-websites': { icon: 'Layout', hoverIcon: 'Globe' },
+  'speaker-booking': { icon: 'Calendar', hoverIcon: 'CalendarCheck' },
+  'speaker-sales-funnel': { icon: 'TrendingUp', hoverIcon: 'SlidersHorizontal' },
+  'linkedin-content-growth': { icon: 'Clapperboard', hoverIcon: 'Share2' },
+};
+
+const activeIcon = serviceIconMap[service.slug] ?? { icon: 'Sparkles', hoverIcon: 'Check' };
+const pillarLabel = service.pillar === 'build' ? 'Brand Foundation' : 'Growth Engine';
+---
+
+<!--
+  Rising Planet-Horizon Curtain + Answer Section:
+  At scrollY = 0, the obsidian horizon arch sits at the exact bottom edge of the 100svh sticky ServiceHero.
+  As the visitor scrolls, the planet arch itself rises up over the sticky hero until its solid #0B0B0D body
+  fills the viewport cleanly and unveils the answer showcase cards.
+-->
+<section
+  id="service-answer"
+  aria-labelledby="service-answer-heading"
+  class="service-answer-section relative z-20 -mt-[clamp(170px,24svh,220px)] text-on-stage sm:-mt-[clamp(220px,30svh,290px)] lg:-mt-[clamp(240px,33svh,320px)]"
+>
+  <!-- Wide obsidian rising planet-horizon arch seamlessly fused to the top edge of #service-answer -->
+  <div
+    aria-hidden="true"
+    data-service-horizon
+    class="pointer-events-none relative z-10 h-[clamp(170px,24svh,220px)] w-full overflow-visible will-change-transform sm:h-[clamp(220px,30svh,290px)] lg:h-[clamp(240px,33svh,320px)]"
+  >
+    <div class="service-dome-enter h-full w-full will-change-transform">
+      <svg
+        viewBox="0 0 1440 320"
+        preserveAspectRatio="none"
+        class="block h-[calc(100%+64px)] w-full overflow-visible"
+      >
+        <defs>
+          <!-- Horizontal fade rim: blazing champagne crest dissolving to 0 at left/right corners -->
+          <linearGradient id="svc-arch-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#F7A541" stop-opacity="0" />
+            <stop offset="10%" stop-color="#F7A541" stop-opacity="0.48" />
+            <stop offset="30%" stop-color="#FFD89A" stop-opacity="0.9" />
+            <stop offset="50%" stop-color="#FFF7E6" stop-opacity="1" />
+            <stop offset="70%" stop-color="#FFD89A" stop-opacity="0.9" />
+            <stop offset="90%" stop-color="#F7A541" stop-opacity="0.48" />
+            <stop offset="100%" stop-color="#F7A541" stop-opacity="0" />
+          </linearGradient>
+
+          <!-- Deep obsidian black fill: warm rim kiss melting immediately into pure #0B0B0D -->
+          <linearGradient id="svc-arch-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#17100A" stop-opacity="1" />
+            <stop offset="12%" stop-color="#0E0C0C" stop-opacity="1" />
+            <stop offset="30%" stop-color="#0B0B0D" stop-opacity="1" />
+            <stop offset="100%" stop-color="#0B0B0D" stop-opacity="1" />
+          </linearGradient>
+        </defs>
+
+        <!-- Solid obsidian dome body matching bg-stage (#0B0B0D) across center, corners, and skirt -->
+        <path
+          d="M-20,248 Q720,-60 1460,248 L1460,340 L-20,340 Z"
+          fill="url(#svc-arch-fill)"
+        />
+
+        <!-- Soft subtle rim bloom without heavy filter flicker -->
+        <path
+          d="M-20,248 Q720,-60 1460,248"
+          fill="none"
+          stroke="url(#svc-arch-rim)"
+          stroke-width="10"
+          opacity="0.14"
+        />
+        <path
+          d="M-20,248 Q720,-60 1460,248"
+          fill="none"
+          stroke="url(#svc-arch-rim)"
+          stroke-width="4"
+          opacity="0.26"
+        />
+
+        <!-- Crisp warm champagne rim hairline fading naturally to transparent at both corners -->
+        <path
+          d="M-20,248 Q720,-60 1460,248"
+          fill="none"
+          stroke="url(#svc-arch-rim)"
+          stroke-width="2.2"
+        />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Solid obsidian body below the planet rim holding the answer showcase -->
+  <div class="relative z-20 -mt-px bg-stage pb-12 pt-10 sm:pb-14 sm:pt-14 lg:pb-16 lg:pt-16">
+    <div class="service-rising-card mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+    <!-- Crisp Answer-First Question on Pure Black -->
+        <h2
+          id="service-answer-heading"
+          class="mx-auto max-w-3xl pb-7 pt-1 text-center font-poster text-3xl leading-[1.08] tracking-[-0.025em] text-on-stage sm:pb-9 sm:text-3xl lg:text-[40px]"
+        >
+          {risingAnswer.question}
+        </h2>
+
+        <!-- Showcase Cards Directly on Pure Black: Title-First Hierarchy + Bare Icons + Compact Amber Anchor -->
+        <div class="py-2 text-ink">
+          {risingAnswer.visualKind === 'press-kit' && (
+            <div class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Speaker Sheet
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Executive bio, signature talks, audience takeaways, and booking path.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5">
+                    <img src="/icons/pdf2.svg" alt="PDF Press Kit" width="24" height="24" class="h-6 w-6 object-contain" />
+                  </div>
+                </div>
+
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      FREE Press Kit*
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      One-time bonus included across Launch, Book, and Convert at no extra cost.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5">
+                    <img src="/icons/google-slides.svg" alt="Press Kit Bonus" width="24" height="24" class="h-6 w-6 object-contain" />
+                  </div>
+                </div>
+
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light svc-card-light--accent group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      FREE Speaker Reel*
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      One-time bonus in Book &amp; Convert cut from usable footage you provide.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5">
+                    <img src="/icons/youtube.svg" alt="Speaker Reel Bonus" width="24" height="20" class="h-6 w-6 object-contain" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="svc-card-amber relative flex flex-col gap-5 overflow-hidden rounded-[22px] p-6 text-ink sm:p-7 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+                <div class="svc-crown-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden="true"></div>
+                <div class="relative z-10 flex items-start gap-4 lg:max-w-[600px]">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-stage text-light">
+                    <MorphLucide name={activeIcon.icon} hoverName={activeIcon.hoverIcon} size={20} strokeWidth={2} />
+                  </span>
+                  <div>
+                    <p class="font-poster text-xl leading-tight tracking-[-0.02em] text-ink sm:text-[22px]">{pillarLabel}</p>
+                    <p class="mt-2 text-[14.5px] font-medium leading-relaxed text-ink/90">
+                      {risingAnswer.answerLead}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="#service-bento"
+                  class="group/link relative z-10 inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-stage px-5 py-2.5 text-sm font-semibold text-on-stage transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#1E1E24]"
+                >
+                  <span>See what is included</span>
+                  <MorphLucide name="ArrowDown" size={14} strokeWidth={2.2} class="transition-transform duration-200 group-hover/link:translate-y-0.5" />
+                </a>
+              </div>
+            </div>
+          )}
+
+          {risingAnswer.visualKind === 'website-hub' && (
+            <div id="client-websites" class="scroll-mt-28">
+              <div class="grid gap-4 lg:grid-cols-12 lg:items-stretch">
+                <div class="flex items-center justify-center overflow-hidden rounded-[22px] border border-white/14 bg-[#0D0D10] shadow-[0_24px_60px_rgba(0,0,0,0.45)] lg:col-span-7">
+                  <img
+                    src="/images/services/client-grace-hero.webp"
+                    alt="Live hero section of graceafterthegrave.com built by SpeakUp Express for speaker and author Angie Pichardo"
+                    width="1008"
+                    height="534"
+                    loading="lazy"
+                    decoding="async"
+                    class="block h-auto w-full object-contain"
+                  />
+                </div>
+
+                <div class="svc-card-amber relative flex flex-col justify-between gap-3 overflow-hidden rounded-[22px] p-5 text-ink sm:p-6 lg:col-span-5">
+                  <div class="svc-crown-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden="true"></div>
+                  <div class="relative z-10">
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-stage text-light">
+                        <MorphLucide name={activeIcon.icon} hoverName={activeIcon.hoverIcon} size={19} strokeWidth={2} />
+                      </span>
+                      <span class="font-poster text-xl leading-tight tracking-[-0.02em] text-ink sm:text-[22px]">{pillarLabel}</span>
+                    </div>
+                    <p class="mt-3 text-[14px] font-medium leading-relaxed text-ink/90">
+                      {risingAnswer.answerLead}
+                    </p>
+
+                    <div class="mt-3.5 border-t border-ink/15 pt-3">
+                      <p class="font-mono text-xs font-semibold text-ink/80">graceafterthegrave.com</p>
+                      <h3 class="mt-1 font-poster text-lg text-ink">
+                        Grace After the Grave
+                      </h3>
+                      <p class="mt-1 text-xs leading-relaxed text-ink/80">
+                        Built for speaker and life coach Angie Pichardo with clear positioning and an immediate booking CTA.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="relative z-10 border-t border-ink/15 pt-3">
+                    <a
+                      href="https://graceafterthegrave.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-opacity hover:opacity-75"
+                    >
+                      <span>Visit live website</span>
+                      <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2.2} />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {risingAnswer.visualKind === 'keynote-arc' && (
+            <div class="grid gap-4 lg:grid-cols-12 lg:items-stretch">
+              <ul class="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+                <li
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Opening hook &amp; tension
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Open with a lived founder moment instead of a long resume bio.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5 text-ink transition-colors duration-200 group-hover:text-light-text">
+                    <MorphLucide name="Sparkles" hoverName="Play" size={22} strokeWidth={2} />
+                  </div>
+                </li>
+
+                <li
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Signature takeaways
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Organize expertise into clear ideas the room remembers right away.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5 text-ink transition-colors duration-200 group-hover:text-light-text">
+                    <MorphLucide name="Layout" hoverName="BookOpen" size={22} strokeWidth={2} />
+                  </div>
+                </li>
+
+                <li
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Presence &amp; slide flow
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Rehearse pacing, pauses, vocal authority, and crisp slide timing.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5 text-ink transition-colors duration-200 group-hover:text-light-text">
+                    <MorphLucide name="Mic" hoverName="Radio" size={22} strokeWidth={2} />
+                  </div>
+                </li>
+
+                <li
+                  data-svc-spotlight
+                  class="svc-card-light svc-card-light--accent group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Natural bridge &amp; Q&amp;A
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Close cleanly so buyers and hosts approach you without a hard pitch.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5 text-light-text transition-colors duration-200 group-hover:text-ink">
+                    <MorphLucide name="Users" hoverName="Check" size={22} strokeWidth={2} />
+                  </div>
+                </li>
+              </ul>
+
+              <div class="svc-card-amber relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 text-ink sm:p-6 lg:col-span-4">
+                <div class="svc-crown-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden="true"></div>
+                <div class="relative z-10">
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-stage text-light">
+                      <MorphLucide name={activeIcon.icon} hoverName={activeIcon.hoverIcon} size={19} strokeWidth={2} />
+                    </span>
+                    <span class="font-poster text-xl leading-tight tracking-[-0.02em] text-ink sm:text-[22px]">{pillarLabel}</span>
+                  </div>
+                  <p class="mt-3.5 text-[14.5px] font-medium leading-relaxed text-ink/90">
+                    {risingAnswer.answerLead}
+                  </p>
+                </div>
+                <div class="relative z-10 mt-4 border-t border-ink/15 pt-3.5">
+                  <a href="#service-bento" class="group/link inline-flex w-full items-center justify-between text-sm font-semibold text-ink transition-opacity hover:opacity-75">
+                    <span>See what is included</span>
+                    <MorphLucide name="ArrowDown" size={15} strokeWidth={2.2} class="transition-transform duration-200 group-hover/link:translate-y-0.5" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {risingAnswer.visualKind === 'booking-pipeline' && (
+            <div class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Warm Outreach
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Direct outreach to verified conference directors and podcast producers.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5">
+                    <img src="/icons/linkedin.svg" alt="LinkedIn" width="24" height="24" class="h-6 w-6 object-contain" />
+                  </div>
+                </div>
+
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Tailored Pitch
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Topic pitch matched to the event agenda with your press kit attached.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5">
+                    <img src="/icons/gmail.svg" alt="Gmail" width="24" height="20" class="h-6 w-6 object-contain" />
+                  </div>
+                </div>
+
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light svc-card-light--accent group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Confirmed Date
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Calendar management, personal assistance, event briefings, and monthly reports handled.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5">
+                    <img src="/icons/calendly.svg" alt="Calendly" width="24" height="24" class="h-6 w-6 object-contain" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="svc-card-amber relative flex flex-col gap-5 overflow-hidden rounded-[22px] p-6 text-ink sm:p-7 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+                <div class="svc-crown-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden="true"></div>
+                <div class="relative z-10 flex items-start gap-4 lg:max-w-[600px]">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-stage text-light">
+                    <MorphLucide name={activeIcon.icon} hoverName={activeIcon.hoverIcon} size={20} strokeWidth={2} />
+                  </span>
+                  <div>
+                    <p class="font-poster text-xl leading-tight tracking-[-0.02em] text-ink sm:text-[22px]">{pillarLabel}</p>
+                    <p class="mt-2 text-[14.5px] font-medium leading-relaxed text-ink/90">
+                      {risingAnswer.answerLead}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="#service-bento"
+                  class="group/link relative z-10 inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-stage px-5 py-2.5 text-sm font-semibold text-on-stage transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#1E1E24]"
+                >
+                  <span>See what is included</span>
+                  <MorphLucide name="ArrowDown" size={14} strokeWidth={2.2} class="transition-transform duration-200 group-hover/link:translate-y-0.5" />
+                </a>
+              </div>
+            </div>
+          )}
+
+          {risingAnswer.visualKind === 'sales-funnel' && (
+            <div class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Stage QR CTA
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Listeners scan your closing slide directly into a focused stage offer.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5 text-ink transition-colors duration-200 group-hover:text-light-text">
+                    <MorphLucide name="Share2" hoverName="Sparkles" size={22} strokeWidth={2} />
+                  </div>
+                </div>
+
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Funnel &amp; 5 Emails
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Connected funnel pages and five follow-up emails nurture scans into calls.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5 text-ink transition-colors duration-200 group-hover:text-light-text">
+                    <MorphLucide name="Mail" hoverName="Check" size={22} strokeWidth={2} />
+                  </div>
+                </div>
+
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light svc-card-light--accent group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Monthly Dashboard
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Sales dashboard reviewed monthly with fixes and one improvement each month.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5 text-light-text transition-colors duration-200 group-hover:text-ink">
+                    <MorphLucide name="TrendingUp" hoverName="SlidersHorizontal" size={22} strokeWidth={2.2} />
+                  </div>
+                </div>
+              </div>
+
+              <div class="svc-card-amber relative flex flex-col gap-5 overflow-hidden rounded-[22px] p-6 text-ink sm:p-7 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+                <div class="svc-crown-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden="true"></div>
+                <div class="relative z-10 flex items-start gap-4 lg:max-w-[600px]">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-stage text-light">
+                    <MorphLucide name={activeIcon.icon} hoverName={activeIcon.hoverIcon} size={20} strokeWidth={2} />
+                  </span>
+                  <div>
+                    <p class="font-poster text-xl leading-tight tracking-[-0.02em] text-ink sm:text-[22px]">{pillarLabel}</p>
+                    <p class="mt-2 text-[14.5px] font-medium leading-relaxed text-ink/90">
+                      {risingAnswer.answerLead}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="#service-bento"
+                  class="group/link relative z-10 inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-stage px-5 py-2.5 text-sm font-semibold text-on-stage transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#1E1E24]"
+                >
+                  <span>See what is included</span>
+                  <MorphLucide name="ArrowDown" size={14} strokeWidth={2.2} class="transition-transform duration-200 group-hover/link:translate-y-0.5" />
+                </a>
+              </div>
+            </div>
+          )}
+
+          {risingAnswer.visualKind === 'content-engine' && (
+            <div class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      LinkedIn Authority
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Executive posts drawn from your talks and Q&amp;A answers in your tone.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5">
+                    <img src="/icons/linkedin.svg" alt="LinkedIn" width="24" height="24" class="h-6 w-6 object-contain" />
+                  </div>
+                </div>
+
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      Edited Clips
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Focused cuts from your conferences, podcasts, and online stages.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5">
+                    <img src="/icons/youtube.svg" alt="Video Clips" width="24" height="20" class="h-6 w-6 object-contain" />
+                  </div>
+                </div>
+
+                <div
+                  data-svc-spotlight
+                  class="svc-card-light svc-card-light--accent group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 sm:p-6"
+                >
+                  <div class="relative z-10">
+                    <h3 class="font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                      4 to 8 Monthly Posts
+                    </h3>
+                    <p class="mt-2.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Consistent LinkedIn cadence available as an optional add-on to any package.
+                    </p>
+                  </div>
+                  <div class="relative z-10 mt-5 flex items-center border-t border-paper-line/70 pt-3.5 text-light-text transition-colors duration-200 group-hover:text-ink">
+                    <MorphLucide name="TrendingUp" hoverName="Check" size={22} strokeWidth={2.2} />
+                  </div>
+                </div>
+              </div>
+
+              <div class="svc-card-amber relative flex flex-col gap-5 overflow-hidden rounded-[22px] p-6 text-ink sm:p-7 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+                <div class="svc-crown-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden="true"></div>
+                <div class="relative z-10 flex items-start gap-4 lg:max-w-[600px]">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-stage text-light">
+                    <MorphLucide name={activeIcon.icon} hoverName={activeIcon.hoverIcon} size={20} strokeWidth={2} />
+                  </span>
+                  <div>
+                    <p class="font-poster text-xl leading-tight tracking-[-0.02em] text-ink sm:text-[22px]">{pillarLabel}</p>
+                    <p class="mt-2 text-[14.5px] font-medium leading-relaxed text-ink/90">
+                      {risingAnswer.answerLead}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="#service-bento"
+                  class="group/link relative z-10 inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-stage px-5 py-2.5 text-sm font-semibold text-on-stage transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#1E1E24]"
+                >
+                  <span>See what is included</span>
+                  <MorphLucide name="ArrowDown" size={14} strokeWidth={2.2} class="transition-transform duration-200 group-hover/link:translate-y-0.5" />
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  @keyframes serviceDomeRise {
+    from {
+      transform: translate3d(0, 56px, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .service-dome-enter {
+    animation: serviceDomeRise 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-dome-enter {
+      animation: none;
+    }
+  }
+
+  .svc-card-light {
+    --mx: 50%;
+    --my: 0%;
+    background: linear-gradient(
+      165deg,
+      #ffffff 0%,
+      #faf9f5 58%,
+      #f2f0e8 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 20px 44px rgba(0, 0, 0, 0.42);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 280ms ease,
+      box-shadow 320ms ease;
+  }
+
+  .svc-card-light::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 280ms ease;
+    background: radial-gradient(
+      340px circle at var(--mx) var(--my),
+      rgba(247, 165, 65, 0.18),
+      transparent 56%
+    );
+  }
+
+  .svc-card-light::after {
+    content: '';
+    position: absolute;
+    inset: 0 14% auto 14%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 1), transparent);
+  }
+
+  .svc-card-light:hover {
+    transform: translateY(-3px);
+    border-color: rgba(247, 165, 65, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 28px 56px rgba(0, 0, 0, 0.56),
+      0 0 26px rgba(247, 165, 65, 0.18);
+  }
+
+  .svc-card-light:hover::before {
+    opacity: 1;
+  }
+
+  .svc-card-light--accent {
+    border-color: rgba(247, 165, 65, 0.58);
+  }
+
+  .svc-card-amber {
+    background:
+      radial-gradient(
+        120% 60% at 50% 0%,
+        #ffd18a 0%,
+        #f7a541 48%,
+        #e48c1f 100%
+      );
+    border: 1px solid rgba(255, 224, 173, 0.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 242, 219, 0.65),
+      0 22px 48px rgba(0, 0, 0, 0.46);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 280ms ease,
+      box-shadow 320ms ease;
+  }
+
+  .svc-card-amber::after {
+    content: '';
+    position: absolute;
+    inset: 0 12% auto 12%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 247, 230, 0.72), transparent);
+  }
+
+  .svc-card-amber:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 230, 188, 0.78);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 245, 224, 0.78),
+      0 28px 56px rgba(0, 0, 0, 0.54);
+  }
+
+  .svc-crown-bar {
+    background: linear-gradient(
+      90deg,
+      transparent 8%,
+      rgba(255, 244, 224, 0.92) 50%,
+      transparent 92%
+    );
+  }
+</style>
+
+<script>
+  import { gsap, initMotion, MOTION } from '../../lib/motion';
+
+  const section = document.getElementById('service-answer');
+  const card = section?.querySelector<HTMLElement>('.service-rising-card');
+  const horizon = section?.querySelector<HTMLElement>('[data-service-horizon]');
+
+  if (section && card) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      // Subtle horizon curve widening as the planet rises up over the sticky hero until it fills the viewport
+      if (horizon) {
+        gsap.fromTo(
+          horizon,
+          { scaleX: 1, y: 0 },
+          {
+            scaleX: isDesktop ? 1.06 : 1.03,
+            y: isDesktop ? -16 : -8,
+            ease: MOTION.ease.scrub,
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 80%',
+              end: 'top 10%',
+              scrub: 0.4,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
+      // Preserve smooth rise on the answer showcase block once the planet takes over the viewport
+      gsap.fromTo(
+        card,
+        { y: 34, scale: 0.975 },
+        {
+          y: 0,
+          scale: 1,
+          ease: MOTION.ease.scrub,
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 86%',
+            end: 'top 34%',
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+            onLeave: () => gsap.set(card, { clearProps: 'transform,willChange' }),
+          },
+        }
+      );
+
+      // Crown bar sweep on the amber anchor card when centered in view
+      const crownBar = section.querySelector<HTMLElement>('.svc-crown-bar');
+      if (crownBar) {
+        gsap.from(crownBar, {
+          scaleX: 0,
+          transformOrigin: 'center center',
+          duration: 0.78,
+          ease: 'power3.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: crownBar,
+            start: 'top 68%',
+            once: true,
+          },
+        });
+      }
+    }, section);
+  }
+
+  const spotlightCards = document.querySelectorAll<HTMLElement>('[data-svc-spotlight]');
+  spotlightCards.forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+  });
+</script>

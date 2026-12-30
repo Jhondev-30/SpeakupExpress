@@ -1,0 +1,78 @@
+# SpeakUp Express — Social Media & Content Growth (Multi-Layer Edition)
+# Sculpted Gyroscopic Broadcast Beacon, Fluted Pedestal, Caged Core & 3 Multi-Part Relay Pods
+units("mm")
+
+# 1. Multi-stepped architectural plinth with 4 radial stabilizing fins
+plinth_bot = cyl(36, 5.2, segs=64, z0=0)
+  | bevel(1.8, select="top_rim")
+  | mat("obsidian", color=(0.025, 0.025, 0.032), metallic=0.78, roughness=0.20)
+
+plinth_ring = torus(34.2, 1.35, segs=64)
+  | move(0, 0, 5.2)
+  | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.15)
+
+plinth_mid = cyl(27, 4.8, segs=64, z0=4.8)
+  | bevel(1.5, select="top_rim")
+  | mat("slate", color=(0.06, 0.064, 0.078), metallic=0.80, roughness=0.22)
+
+plinth_top_ring = torus(24.5, 0.85, segs=56)
+  | move(0, 0, 9.5)
+  | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.97, roughness=0.12)
+
+# 4 radial buttress fins anchoring the broadcast column
+_buttress = extrude2d([(9, 0), (24, 0), (24, 3), (12, 18), (9, 18)], -2.2, 2.2, plane="xz")
+buttresses = union([_buttress | rot(0, 0, 90 * i + 45) | move(0, 0, 8.5) for i in range(4)])
+  | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.82, roughness=0.18)
+
+# 2. Fluted central broadcast column with 4 stepped brass capacitor collars
+mast_base = cyl(13.5, 16, segs=48, z0=9)
+  | bevel(1.6, select="top_rim")
+  | mat("obsidian", color=(0.028, 0.028, 0.036), metallic=0.80, roughness=0.20)
+
+# 8 vertical architectural flutes along the lower mast
+_flute = box(1.8, 2.4, 14, z0=10) | bevel(0.3, select="vertical")
+mast_flutes = union([
+  _flute | rot(0, 0, 45 * i) | move(13.4 * cos(pi * i / 4), 13.4 * sin(pi * i / 4), 0)
+  for i in range(8)
+]) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.15)
+
+mast_mid = cyl(8.2, 34, segs=48, z0=24)
+  | mat("slate", color=(0.065, 0.068, 0.082), metallic=0.82, roughness=0.20)
+
+_collar = torus(9.6, 1.35, segs=48) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.14)
+mast_collars = inst(_collar, at=[(0, 0, 30), (0, 0, 38), (0, 0, 46), (0, 0, 54)])
+
+mast_spire = cyl(4.6, 20, segs=40, z0=57)
+  | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.84, roughness=0.18)
+
+# 3. Caged Multi-Layer Emitter Core (glossy dark core + intersecting brass meridian bands)
+core_glass = sphere(10.2, segs=48)
+  | move(0, 0, 86)
+  | mat("glass_dark", color=(0.02, 0.022, 0.032), metallic=0.20, roughness=0.05)
+
+core_band_eq = torus(11.0, 1.25, segs=56) | move(0, 0, 86) | mat("amber_core", color=(1.0, 0.86, 0.62), metallic=0.98, roughness=0.12)
+core_band_m1 = torus(11.0, 1.05, segs=56) | rot(90, 0, 0) | move(0, 0, 86) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.14)
+core_band_m2 = torus(11.0, 1.05, segs=56) | rot(90, 0, 90) | move(0, 0, 86) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.14)
+
+# 4. Three Sculpted Double-Profile Gyroscopic Broadcast Rings (LinkedIn, YouTube, Podcasts)
+# Ring 1 (Inner — champagne gold double rail)
+r1_main = torus(21.5, 1.8, segs=64) | rot(26, -18, 0) | move(0, 0, 86) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.97, roughness=0.13)
+r1_trim = torus(23.8, 0.65, segs=64) | rot(26, -18, 0) | move(0, 0, 86) | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.84, roughness=0.18)
+
+# Ring 2 (Middle — obsidian structural chassis + brushed brass inlay)
+r2_main = torus(32.5, 2.2, segs=64) | rot(-28, 22, 0) | move(0, 0, 86) | mat("obsidian", color=(0.03, 0.03, 0.038), metallic=0.82, roughness=0.18)
+r2_trim = torus(34.6, 0.95, segs=64) | rot(-28, 22, 0) | move(0, 0, 86) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.14)
+
+# Ring 3 (Outer — monumental slate ring + chamfered inner gold rim)
+r3_main = torus(43.5, 2.0, segs=64) | rot(18, 34, 0) | move(0, 0, 86) | mat("slate", color=(0.075, 0.08, 0.098), metallic=0.84, roughness=0.20)
+r3_trim = torus(41.2, 0.8, segs=64) | rot(18, 34, 0) | move(0, 0, 86) | mat("amber_core", color=(1.0, 0.85, 0.60), metallic=0.97, roughness=0.12)
+
+# 5. Three Multi-Part Orbital Relay Pods (each: dark chassis + brass collar + ivory core)
+pod1_a = sphere(4.6, segs=32) | move(29.5, -14, 98) | mat("obsidian", color=(0.025, 0.025, 0.032), metallic=0.82, roughness=0.18)
+pod1_b = torus(4.9, 0.9, segs=36) | rot(30, 20, 0) | move(29.5, -14, 98) | mat("amber_core", color=(1.0, 0.86, 0.62), metallic=0.98, roughness=0.12)
+
+pod2_a = sphere(4.2, segs=32) | move(-28.5, 16, 74) | mat("slate", color=(0.08, 0.085, 0.10), metallic=0.82, roughness=0.20)
+pod2_b = torus(4.5, 0.85, segs=36) | rot(-25, 35, 0) | move(-28.5, 16, 74) | mat("amber_brass", color=(0.97, 0.65, 0.25), metallic=0.96, roughness=0.14)
+
+pod3_a = sphere(3.8, segs=32) | move(14, 34, 92) | mat("paper", color=(0.94, 0.93, 0.89), metallic=0.10, roughness=0.32)
+pod3_b = torus(4.1, 0.75, segs=36) | rot(45, -20, 0) | move(14, 34, 92) | mat("amber_core", color=(1.0, 0.86, 0.62), metallic=0.98, roughness=0.12)

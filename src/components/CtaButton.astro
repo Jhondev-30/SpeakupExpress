@@ -1,0 +1,80 @@
+---
+import MorphLucide from './MorphLucide.astro';
+import type { LucideIconName } from '../lib/icons';
+
+interface Props {
+  href: string;
+  label: string;
+  variant?: 'primary' | 'secondary';
+  surface?: 'light' | 'dark' | 'amber';
+  size?: 'md' | 'lg';
+  icon?: LucideIconName | null;
+  hoverIcon?: LucideIconName;
+  external?: boolean;
+  fullWidth?: boolean;
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  href,
+  label,
+  variant = 'primary',
+  surface = 'light',
+  size = 'md',
+  icon = null,
+  hoverIcon,
+  external,
+  fullWidth = false,
+  ariaLabel,
+  class: className = '',
+} = Astro.props;
+
+const isExternal = external ?? href.startsWith('http');
+
+const baseClasses =
+  'group inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[transform,background-color,color,border-color,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98]';
+
+const sizeClasses =
+  size === 'lg' ? 'min-h-12 px-7 py-3 text-sm' : 'min-h-11 px-6 py-2.5 text-sm';
+
+const variantSurfaceMap: Record<'primary' | 'secondary', Record<'light' | 'dark' | 'amber', string>> = {
+  primary: {
+    light:
+      'bg-stage text-on-stage shadow-[0_10px_24px_rgba(11,11,13,0.14)] hover:bg-light hover:text-ink',
+    dark:
+      'bg-paper text-ink shadow-[0_12px_30px_rgba(0,0,0,0.42)] hover:bg-light hover:text-ink',
+    amber:
+      'bg-stage text-on-stage font-bold shadow-[0_16px_38px_rgba(11,11,13,0.24)] hover:bg-[#1E1E24]',
+  },
+  secondary: {
+    light:
+      'border border-ink/25 bg-[#EFECE5] text-ink hover:border-stage hover:bg-stage hover:text-on-stage',
+    dark:
+      'border border-white/25 bg-white/[0.08] text-on-stage backdrop-blur-md hover:border-white/50 hover:bg-white/[0.16]',
+    amber:
+      'border border-ink/35 bg-ink/[0.08] text-ink hover:border-ink hover:bg-ink hover:text-paper',
+  },
+};
+
+const iconSize = size === 'lg' ? 16 : 15;
+---
+
+<a
+  href={href}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener noreferrer' : undefined}
+  aria-label={ariaLabel}
+  class:list={[
+    baseClasses,
+    sizeClasses,
+    variantSurfaceMap[variant][surface],
+    fullWidth && 'w-full justify-center',
+    className,
+  ]}
+>
+  <span>{label}</span>
+  {icon && (
+    <MorphLucide name={icon} hoverName={hoverIcon} size={iconSize} strokeWidth={2.2} />
+  )}
+</a>

@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/* SpeakUp Express: Editorial Stage & Paper System + Poppins 800 / Script Accent */
+@theme {
+  /* Escenario (oscuro, rampa neutra cálida) */
+  --color-stage: #0B0B0D;
+  --color-stage-surface: #131316;
+  --color-stage-elevated: #1A1A1F;
+  --color-stage-ink: #0F0F12;
+
+  /* Papel (claro editorial) */
+  --color-paper: #FAFAF7;
+  --color-paper-subtle: #F2F1EC;
+  --color-paper-line: #E2E0D8;
+
+  /* Texto: 3 roles claros */
+  --color-ink: #111114;
+  --color-ink-secondary: #45454D;
+  --color-ink-muted: #6E6E77;
+  --color-on-stage: #F5F4F0;
+  --color-on-stage-muted: #A6A6AE;
+
+  /* Luz (acento ámbar único) */
+  --color-light: #F7A541;
+  --color-light-core: #FFD595;
+  --color-light-dot: #D98218;
+  --color-light-text: #8F4A03;
+
+  /* Tipografías aprobadas: Bricolage Grotesque (Display) + Figtree (Body/UI) + Newsreader (Editorial Italic) */
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-serif-accent: "Newsreader", Georgia, serif;
+  --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  :root {
+    --action: var(--color-light);
+    --bg: var(--color-paper);
+    --surface: var(--color-paper-subtle);
+    --ink: var(--color-ink);
+    --card: var(--color-paper);
+    --line: var(--color-paper-line);
+    --line-strong: #A3A199;
+    --r-btn: 9999px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+    background-color: var(--color-stage);
+    color: var(--color-ink);
+    overflow-x: clip;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-light-dot) var(--color-stage);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    caret-color: var(--color-light);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-light);
+    color: var(--color-ink);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-stage);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2c2c34;
+    border-radius: 9999px;
+    border: 2px solid var(--color-stage);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-light-dot);
+  }
+
+  a {
+    text-underline-offset: 0.24em;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-light);
+    outline-offset: 3px;
+  }
+}
+
+/* Primary display headline treatment: Bricolage Grotesque Bold, disciplined -0.03em tracking */
+.font-poster {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+/* Editorial serif accent, used sparingly for high-contrast magazine elegance */
+.font-editorial {
+  font-family: var(--font-serif-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly for horizontal mobile carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

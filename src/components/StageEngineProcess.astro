@@ -1,0 +1,387 @@
+---
+import MorphLucide from './MorphLucide.astro';
+import CtaButton from './CtaButton.astro';
+
+interface Props {
+  calendlyUrl?: string;
+}
+
+interface EngineCta {
+  label: string;
+  href: string;
+}
+
+interface EngineNode {
+  id: string;
+  num: string;
+  title: string;
+  lead: string;
+  highlight: string;
+  tail: string;
+  ctas: EngineCta[];
+  videoSrc: string;
+  posterSrc: string;
+}
+
+const { calendlyUrl = 'https://calendly.com/stocksuniversity/speak-up' } = Astro.props;
+
+const engineNodes: EngineNode[] = [
+  {
+    id: 'phase-01',
+    num: '01',
+    title: 'Build your pitch and assets',
+    lead: 'We shape your strategy, one-page offer, and signature talk, then build the ',
+    highlight: 'speaker assets and stage landing page',
+    tail: ' you need: slide outline, closing pitch, speaker sheet, free press kit, QR call to action, and tracking.',
+    ctas: [
+      { label: 'Offer, Signature Talk & Coaching', href: '/services/keynote-coaching' },
+      { label: 'Speaker Sheet & Media Kit', href: '/services/speaker-media-kit' },
+      { label: 'Landing Pages & Websites', href: '/services/speaker-websites' },
+    ],
+    videoSrc: '/video/engine-node-01-presence.mp4',
+    posterSrc: '/video/engine-node-01-poster.webp',
+  },
+  {
+    id: 'phase-02',
+    num: '02',
+    title: 'Find the right rooms early',
+    lead: 'Our booking desk monitors niche conferences, higher value stages, podcasts, and ',
+    highlight: 'active Call for Speakers windows',
+    tail: ' paired directly with the verified event directors and hosts behind each room.',
+    ctas: [
+      { label: 'Stage & Podcast Booking', href: '/services/speaker-booking' },
+    ],
+    videoSrc: '/video/engine-node-02-discovery.mp4',
+    posterSrc: '/video/engine-node-02-poster.webp',
+  },
+  {
+    id: 'phase-03',
+    num: '03',
+    title: 'Pitch organizers every month',
+    lead: 'Dedicated booking support runs ',
+    highlight: 'at least 80 tailored pitches a month',
+    tail: ' across LinkedIn and email, with calendar management, personal assistance, and event briefings before every room.',
+    ctas: [
+      { label: 'See Stage & Podcast Booking', href: '/services/speaker-booking' },
+    ],
+    videoSrc: '/video/engine-node-03-outreach.mp4',
+    posterSrc: '/video/engine-node-03-poster.webp',
+  },
+  {
+    id: 'phase-04',
+    num: '04',
+    title: 'Turn talks into customers',
+    lead: 'Every stage connects to a QR call to action, funnel pages, and ',
+    highlight: 'five-email follow up with monthly reporting',
+    tail: ' plus a sales dashboard and optional LinkedIn content management to keep demand compounding.',
+    ctas: [
+      { label: 'Stage-to-Client Sales Funnels', href: '/services/speaker-sales-funnel' },
+      { label: 'Content Editing & LinkedIn (Add-on)', href: '/services/linkedin-content-growth' },
+    ],
+    videoSrc: '/video/engine-node-04-authority.mp4',
+    posterSrc: '/video/engine-node-04-poster.webp',
+  },
+];
+---
+
+<section
+  id="how-it-works"
+  aria-labelledby="stage-engine-heading"
+  class="relative z-10 scroll-mt-24 overflow-x-clip border-t border-white/[0.08] bg-stage py-20 text-on-stage sm:py-24 lg:py-28"
+>
+  <div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+    <!-- Clean centered title -->
+    <header data-engine-header class="mx-auto max-w-2xl text-center">
+      <h2
+        id="stage-engine-heading"
+        class="font-display text-4xl leading-[1.04] tracking-[-0.03em] text-on-stage sm:text-5xl lg:text-[58px]"
+      >
+        <span class="font-bold">How the stage </span>
+        <span class="font-normal text-on-stage-muted">engine works</span>
+      </h2>
+      <p class="mx-auto mt-4 max-w-[48ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
+        Four connected steps that turn your expertise into recurring booked stages every month.
+      </p>
+    </header>
+
+    <!-- 4 Unified Split Cards (Video flush on one half + Crisp White #FFFFFF editorial panel on the other) -->
+    <ol
+      class="mt-14 space-y-10 lg:mt-16 lg:space-y-12"
+      aria-label="Four sequential steps of the SpeakUp Express stage engine"
+    >
+        {engineNodes.map((node, idx) => {
+          const flip = idx % 2 === 1;
+          return (
+            <li id={node.id} class="scroll-mt-28">
+              <article
+                data-engine-card
+                data-flip={flip ? '1' : '0'}
+                class="grid overflow-hidden rounded-[26px] bg-[#0B0B0D] text-ink shadow-[0_24px_64px_rgba(0,0,0,0.42)] lg:grid-cols-12"
+              >
+                <!-- Bang Motion 4:3 Video Half (fills 100% of card height cleanly, zero white bleed on any viewport) -->
+                <div
+                  data-engine-media
+                  class:list={[
+                    'relative flex items-center justify-center self-stretch overflow-hidden bg-[#0B0B0D] lg:col-span-7 lg:h-full',
+                    flip ? 'lg:order-2' : 'lg:order-1',
+                  ]}
+                >
+                  <div class="relative aspect-[4/3] w-full overflow-hidden bg-[#0B0B0D] lg:h-full lg:aspect-auto" data-visual>
+                    <video
+                      data-engine-video
+                      src={node.videoSrc}
+                      poster={node.posterSrc}
+                      muted
+                      playsinline
+                      loop
+                      preload="none"
+                      class="block h-full w-full object-contain"
+                      aria-label={`${node.title} visual walkthrough`}
+                    ></video>
+                  </div>
+                </div>
+
+                <!-- Crisp White Editorial Text Half (bg-white isolated to copy column only) -->
+                <div
+                  data-engine-copy
+                  class:list={[
+                    'flex flex-col justify-between bg-white p-7 sm:p-9 lg:col-span-5 lg:p-10',
+                    flip ? 'lg:order-1' : 'lg:order-2',
+                  ]}
+                >
+                  <div>
+                    <div class="flex items-center gap-3">
+                      <span
+                        data-engine-badge
+                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5A623] font-mono text-xs font-bold text-ink tabular-nums"
+                        aria-hidden="true"
+                      >
+                        {node.num}
+                      </span>
+                      <h3 class="font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[28px]">
+                        {node.title}
+                      </h3>
+                    </div>
+
+                    <p class="mt-6 text-lg leading-[1.58] text-ink sm:text-[21px]">
+                      {node.lead}
+                      <mark
+                        data-engine-mark
+                        class="rounded-[4px] bg-[#F5A623]/25 px-1.5 py-0.5 font-medium text-ink"
+                      >
+                        {node.highlight}
+                      </mark>
+                      {node.tail}
+                    </p>
+                  </div>
+
+                  {node.ctas.length > 1 ? (
+                    <div class="mt-7 grid grid-cols-1 gap-2 pt-1">
+                      {node.ctas.map((cta) => (
+                        <a
+                          href={cta.href}
+                          class="group flex min-h-10 w-full items-center justify-between gap-3 rounded-full bg-paper-subtle py-2 pl-4 pr-2 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-[#F5A623]/22"
+                        >
+                          <span>{cta.label}</span>
+                          <span
+                            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F5A623] text-ink transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            aria-hidden="true"
+                          >
+                            <MorphLucide name="ArrowUpRight" size={14} strokeWidth={2.4} />
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  ) : (
+                    <div class="mt-8 flex flex-wrap items-center pt-2">
+                      {node.ctas.map((cta) => (
+                        <a
+                          href={cta.href}
+                          class="group inline-flex min-h-11 items-center gap-3 rounded-full bg-paper-subtle py-2 pl-5 pr-2.5 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-[#F5A623]/22"
+                        >
+                          <span>{cta.label}</span>
+                          <span
+                            class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F5A623] text-ink transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            aria-hidden="true"
+                          >
+                            <MorphLucide name="ArrowUpRight" size={14} strokeWidth={2.4} />
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </article>
+            </li>
+          );
+        })}
+    </ol>
+
+    <!-- Quiet modular closing line -->
+    <div
+      data-engine-closing
+      class="mt-14 flex flex-col justify-between gap-6 border-t border-white/[0.08] pt-10 sm:flex-row sm:items-center lg:mt-16"
+    >
+      <p class="max-w-[52ch] text-base leading-relaxed text-on-stage-muted">
+        <strong class="font-medium text-on-stage">Already have a website or press kit?</strong> Every step is modular, so we only build what is missing.
+      </p>
+
+      <div class="flex shrink-0 flex-wrap items-center gap-3">
+        <CtaButton
+          href={calendlyUrl}
+          label="Book a Strategy Call"
+          variant="primary"
+          surface="dark"
+          icon="ArrowUpRight"
+        />
+        <CtaButton
+          href="/services"
+          label="Explore services"
+          variant="secondary"
+          surface="dark"
+          icon="ArrowRight"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, initMotion, MOTION } from '../lib/motion';
+
+  const section = document.getElementById('how-it-works');
+
+  if (section) {
+    // 1. Lazy viewport playback for the 4 Bang Motion node videos
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const videos = section.querySelectorAll<HTMLVideoElement>('[data-engine-video]');
+
+    if (!prefersReduced && videos.length > 0 && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const video = entry.target as HTMLVideoElement;
+            if (entry.isIntersecting) {
+              video.play().catch(() => {});
+            } else {
+              video.pause();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      videos.forEach((v) => observer.observe(v));
+    }
+
+    // 2. Varied mechanical scroll-driven choreography:
+    // Split-clamp horizontal assembly (desktop) / vertical curtain wipe (mobile)
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const header = section.querySelector<HTMLElement>('[data-engine-header]');
+      const cards = gsap.utils.toArray<HTMLElement>('[data-engine-card]', section);
+      const closing = section.querySelector<HTMLElement>('[data-engine-closing]');
+
+      if (header) {
+        gsap.fromTo(
+          header,
+          { clipPath: 'inset(0% 0% 100% 0%)', y: 24 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            y: 0,
+            duration: 0.78,
+            ease: MOTION.ease.reveal,
+            clearProps: 'clipPath,transform,willChange',
+            scrollTrigger: {
+              trigger: header,
+              start: 'top 68%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      // Split-clamp mechanical assembly driven directly by scroll (never finishes before visitor arrives!)
+      cards.forEach((card) => {
+        const flip = card.dataset.flip === '1';
+        const media = card.querySelector<HTMLElement>('[data-engine-media]');
+        const copy = card.querySelector<HTMLElement>('[data-engine-copy]');
+        const badge = card.querySelector<HTMLElement>('[data-engine-badge]');
+
+        if (isDesktop && media && copy) {
+          const clampTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 84%',
+              end: 'top 30%',
+              scrub: 0.55,
+              invalidateOnRefresh: true,
+              onLeave: () => {
+                gsap.set([card, media, copy], { clearProps: 'transform,willChange' });
+              },
+            },
+          });
+
+          clampTl
+            .fromTo(card, { scale: 0.94, y: 28 }, { scale: 1, y: 0, ease: MOTION.ease.scrub }, 0)
+            .fromTo(media, { x: flip ? 84 : -84 }, { x: 0, ease: MOTION.ease.scrub }, 0)
+            .fromTo(copy, { x: flip ? -84 : 84 }, { x: 0, ease: MOTION.ease.scrub }, 0);
+        } else {
+          // Mobile: crisp vertical clip-path shutter wipe driven by scroll (zero horizontal shift)
+          gsap.fromTo(
+            card,
+            { clipPath: 'inset(14% 0% 0% 0% round 26px)', scale: 0.95, y: 24 },
+            {
+              clipPath: 'inset(0% 0% 0% 0% round 26px)',
+              scale: 1,
+              y: 0,
+              ease: MOTION.ease.scrub,
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 84%',
+                end: 'top 36%',
+                scrub: 0.5,
+                onLeave: () => {
+                  gsap.set(card, { clearProps: 'clipPath,transform,willChange' });
+                },
+              },
+            }
+          );
+        }
+
+        if (badge) {
+          gsap.from(badge, {
+            scale: 0,
+            rotation: -35,
+            duration: 0.52,
+            ease: 'back.out(2)',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 62%',
+              once: true,
+            },
+          });
+        }
+      });
+
+      if (closing) {
+        gsap.fromTo(
+          closing,
+          { clipPath: 'inset(0% 100% 0% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 0.82,
+            ease: MOTION.ease.reveal,
+            clearProps: 'clipPath',
+            scrollTrigger: {
+              trigger: closing,
+              start: 'top 74%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, section);
+  }
+</script>

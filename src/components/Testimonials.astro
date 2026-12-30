@@ -1,0 +1,446 @@
+---
+import { testimonials } from '../data/testimonials';
+import MorphLucide from './MorphLucide.astro';
+
+const featuredTestimonials = testimonials.slice(0, 3);
+---
+
+<section id="testimonials" class="relative z-10 scroll-mt-24 overflow-x-clip bg-stage py-20 text-on-stage sm:py-24 lg:py-28">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="mb-10 flex flex-col gap-4 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 class="mt-3 font-poster text-3xl leading-[1.04] text-on-stage sm:text-4xl lg:text-5xl">
+          Trusted by leaders from various industries.
+        </h2>
+      </div>
+    </div>
+
+    <div class="testimonials-grid grid grid-cols-1 gap-4 lg:gap-5">
+      {featuredTestimonials.map((testimonial, index) => {
+        if (index === 0) {
+          /* Área A (2 cols): imagen a la izquierda en escritorio, nombre abajo a la derecha */
+          return (
+            <article class="testimonial-card group grid grid-cols-1 items-stretch gap-3 rounded-[28px] p-3 sm:grid-cols-[240px_1fr] lg:grid-cols-[260px_1fr]">
+              <div class="relative aspect-[4/5] w-full self-center overflow-hidden rounded-[20px] bg-stage-elevated">
+                <img
+                  src={testimonial.portrait}
+                  alt={`Portrait of ${testimonial.name}`}
+                  width="800"
+                  height="1000"
+                  loading="lazy"
+                  decoding="async"
+                  class:list={[
+                    'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]',
+                    testimonial.pos,
+                  ]}
+                />
+
+                {(testimonial.role || testimonial.href) && (
+                  <div class="portrait-hover-overlay">
+                    <div class="portrait-hover-content relative z-10 flex flex-col gap-3">
+                      {testimonial.role && (
+                        <p class="text-xs leading-snug text-on-stage/85">
+                          {testimonial.role}
+                        </p>
+                      )}
+
+                      {testimonial.href && (
+                        <a
+                          href={testimonial.href}
+                          class="inline-flex w-fit items-center gap-1.5 rounded-full bg-on-stage px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-light"
+                        >
+                          <span>Profile</span>
+                          <MorphLucide name="ArrowUpRight" size={13} strokeWidth={2.2} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div class="flex flex-col justify-between gap-6 p-5 sm:p-6">
+                <div>
+                  <span class="font-editorial text-2xl leading-none text-light" aria-hidden="true">“</span>
+                  <blockquote class="mt-2 font-editorial text-xl leading-[1.42] text-on-stage/95 lg:text-2xl">
+                    {testimonial.quote}
+                  </blockquote>
+                </div>
+
+                <div class="flex items-center justify-end gap-1.5 border-t border-white/[0.08] pt-4">
+                  <h3 class="truncate font-poster text-base text-on-stage sm:text-lg">
+                    {testimonial.name}
+                  </h3>
+                  <svg
+                    class="h-4 w-4 shrink-0 text-light"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2.25 14.88 4.4l3.6.13.99 3.47 2.86 2.22-1.19 3.4 1.19 3.4-2.86 2.22-.99 3.47-3.6.13L12 21.75l-2.88-2.15-3.6-.13-.99-3.47-2.86-2.22 1.19-3.4-1.19-3.4 2.86-2.22.99-3.47 3.6-.13L12 2.25Z" />
+                    <path
+                      d="m8.75 12.25 2.2 2.2 4.4-4.7"
+                      fill="none"
+                      stroke="#0B0B0D"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </article>
+          );
+        }
+
+        if (index === 1) {
+          /* Área B (1 col arriba derecha): Angie Pichardo, sin foto, solo texto editorial limpio */
+          return (
+            <article class="testimonial-card group relative flex flex-col justify-between gap-6 overflow-hidden rounded-[28px] p-6 sm:p-7 lg:p-8">
+              <div>
+                <span class="font-editorial text-2xl leading-none text-light" aria-hidden="true">“</span>
+                <blockquote class="mt-2 font-editorial text-xl leading-[1.45] text-on-stage/95 lg:text-[22px]">
+                  {testimonial.quote}
+                </blockquote>
+              </div>
+
+              <div class="border-t border-white/[0.08] pt-4">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="truncate font-poster text-base text-on-stage sm:text-lg">
+                    {testimonial.name}
+                  </h3>
+                  <svg
+                    class="h-4 w-4 shrink-0 text-light"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2.25 14.88 4.4l3.6.13.99 3.47 2.86 2.22-1.19 3.4 1.19 3.4-2.86 2.22-.99 3.47-3.6.13L12 21.75l-2.88-2.15-3.6-.13-.99-3.47-2.86-2.22 1.19-3.4-1.19-3.4 2.86-2.22.99-3.47 3.6-.13L12 2.25Z" />
+                    <path
+                      d="m8.75 12.25 2.2 2.2 4.4-4.7"
+                      fill="none"
+                      stroke="#0B0B0D"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+
+                {(testimonial.role || testimonial.href) && (
+                  <div class="touch-only-meta mt-2 flex flex-col gap-2.5">
+                    {testimonial.role && (
+                      <p class="text-xs leading-snug text-on-stage-muted sm:text-sm">
+                        {testimonial.role}
+                      </p>
+                    )}
+
+                    {testimonial.href && (
+                      <a
+                        href={testimonial.href}
+                        target={testimonial.external ? '_blank' : undefined}
+                        rel={testimonial.external ? 'noopener noreferrer' : undefined}
+                        class="inline-flex w-fit items-center gap-1.5 rounded-full bg-on-stage px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-light"
+                      >
+                        <span>Website</span>
+                        <MorphLucide name="ArrowUpRight" size={13} strokeWidth={2.2} />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {(testimonial.role || testimonial.href) && (
+                <div class="card-hover-overlay px-6 py-4 sm:px-7 lg:px-8">
+                  <div class="portrait-hover-content relative z-10 flex flex-col gap-2.5">
+                    {testimonial.role && (
+                      <p class="text-xs leading-snug text-on-stage/85">
+                        {testimonial.role}
+                      </p>
+                    )}
+
+                    {testimonial.href && (
+                      <a
+                        href={testimonial.href}
+                        target={testimonial.external ? '_blank' : undefined}
+                        rel={testimonial.external ? 'noopener noreferrer' : undefined}
+                        class="inline-flex w-fit items-center gap-1.5 rounded-full bg-on-stage px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-light"
+                      >
+                        <span>Website</span>
+                        <MorphLucide name="ArrowUpRight" size={13} strokeWidth={2.2} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+            </article>
+          );
+        }
+
+        /* Área C (3 cols ancho completo abajo): Dr. Meade, texto editorial a la izquierda, foto de escenario a la derecha */
+        return (
+          <article class="testimonial-card group grid grid-cols-1 items-stretch gap-3 rounded-[28px] p-3 sm:grid-cols-[1fr_280px] lg:grid-cols-[1fr_410px]">
+            <div class="flex flex-col justify-between gap-6 p-5 sm:p-7 lg:p-8">
+              <div class="max-w-[44ch]">
+                <span class="font-editorial text-2xl leading-none text-light" aria-hidden="true">“</span>
+                <blockquote class="mt-2 font-editorial text-xl leading-[1.42] text-on-stage/95 lg:text-2xl">
+                  {testimonial.quote}
+                </blockquote>
+              </div>
+
+              <div class="flex items-center gap-1.5 border-t border-white/[0.08] pt-4">
+                <h3 class="truncate font-poster text-base text-on-stage sm:text-lg">
+                  {testimonial.name}
+                </h3>
+                <svg
+                  class="h-4 w-4 shrink-0 text-light"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2.25 14.88 4.4l3.6.13.99 3.47 2.86 2.22-1.19 3.4 1.19 3.4-2.86 2.22-.99 3.47-3.6.13L12 21.75l-2.88-2.15-3.6-.13-.99-3.47-2.86-2.22 1.19-3.4-1.19-3.4 2.86-2.22.99-3.47 3.6-.13L12 2.25Z" />
+                  <path
+                    d="m8.75 12.25 2.2 2.2 4.4-4.7"
+                    fill="none"
+                    stroke="#0B0B0D"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="relative h-[240px] overflow-hidden rounded-[20px] bg-stage-elevated sm:h-full sm:min-h-[250px] lg:min-h-[275px]">
+              <img
+                src={testimonial.portrait}
+                alt={`Portrait of ${testimonial.name}`}
+                width="1200"
+                height="800"
+                loading="lazy"
+                decoding="async"
+                class:list={[
+                  'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]',
+                  testimonial.pos,
+                ]}
+              />
+
+              {(testimonial.role || testimonial.href) && (
+                <div class="portrait-hover-overlay">
+                  <div class="portrait-hover-content relative z-10 flex flex-wrap items-end justify-between gap-2">
+                    {testimonial.role && (
+                      <p class="min-w-0 flex-1 text-xs leading-snug text-on-stage/85">
+                        {testimonial.role}
+                      </p>
+                    )}
+
+                    {testimonial.href && (
+                      <a
+                        href={testimonial.href}
+                        class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-on-stage px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-light"
+                      >
+                        <span>Profile</span>
+                        <MorphLucide name="ArrowUpRight" size={13} strokeWidth={2.2} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .testimonial-card {
+    background: linear-gradient(165deg, #1b1b21 0%, #121216 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 18px 42px rgba(0, 0, 0, 0.4);
+    transition:
+      border-color 240ms ease,
+      box-shadow 240ms ease;
+  }
+
+  .testimonial-card:hover {
+    border-color: rgba(247, 165, 65, 0.35);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 213, 149, 0.14),
+      0 22px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  .portrait-hover-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1rem;
+    background: linear-gradient(
+      to top,
+      rgba(11, 11, 13, 0.94) 0%,
+      rgba(11, 11, 13, 0.62) 45%,
+      rgba(11, 11, 13, 0.12) 72%,
+      transparent 100%
+    );
+    transition: opacity 260ms ease;
+  }
+
+  .card-hover-overlay {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    background: rgba(20, 20, 25, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    transition: opacity 240ms ease;
+  }
+
+  .portrait-hover-content {
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    .portrait-hover-overlay {
+      opacity: 0;
+    }
+
+    .card-hover-overlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .touch-only-meta {
+      display: none;
+    }
+
+    .portrait-hover-content {
+      transform: translateY(8px);
+    }
+
+    .testimonial-card:hover .portrait-hover-overlay,
+    .testimonial-card:focus-within .portrait-hover-overlay {
+      opacity: 1;
+    }
+
+    .testimonial-card:hover .card-hover-overlay,
+    .testimonial-card:focus-within .card-hover-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .testimonial-card:hover .portrait-hover-content,
+    .testimonial-card:focus-within .portrait-hover-content {
+      transform: translateY(0);
+    }
+  }
+
+  @media (hover: none) {
+    .card-hover-overlay {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .testimonials-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-areas:
+        "a a b"
+        "c c c";
+    }
+
+    .testimonials-grid > :nth-child(1) { grid-area: a; }
+    .testimonials-grid > :nth-child(2) { grid-area: b; }
+    .testimonials-grid > :nth-child(3) { grid-area: c; }
+  }
+</style>
+
+<script>
+  import { gsap, initMotion, MOTION } from '../lib/motion';
+
+  const section = document.getElementById('testimonials');
+
+  if (section) {
+    initMotion(({ isDesktop, reduceMotion }) => {
+      if (reduceMotion) return;
+
+      const heading = section.querySelector<HTMLElement>('h2');
+      const grid = section.querySelector<HTMLElement>('.testimonials-grid');
+      const cards = gsap.utils.toArray<HTMLElement>('.testimonial-card', section);
+
+      if (heading) {
+        gsap.fromTo(
+          heading,
+          { clipPath: 'inset(0% 0% 100% 0%)', y: 20 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            y: 0,
+            duration: 0.72,
+            ease: MOTION.ease.reveal,
+            clearProps: 'clipPath,transform,willChange',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 68%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      if (isDesktop && grid && cards.length >= 3) {
+        // Scrubbed 3-piece bento puzzle assembly:
+        // Left card swings in from left, right card from right, bottom wide card rises to lock the frame shut
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: grid,
+            start: 'top 84%',
+            end: 'top 24%',
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        tl.fromTo(
+          cards[0],
+          { x: -72, y: 24, rotation: -1.4 },
+          { x: 0, y: 0, rotation: 0, ease: MOTION.ease.scrub },
+          0
+        )
+          .fromTo(
+            cards[1],
+            { x: 72, y: 24, rotation: 1.4 },
+            { x: 0, y: 0, rotation: 0, ease: MOTION.ease.scrub },
+            0
+          )
+          .fromTo(
+            cards[2],
+            { y: 78, scale: 0.94 },
+            { y: 0, scale: 1, ease: MOTION.ease.scrub },
+            0.12
+          );
+      } else if (cards.length) {
+        // Mobile: vertical scale-and-lift scrubbed per card (zero horizontal overflow)
+        cards.forEach((card) => {
+          gsap.fromTo(
+            card,
+            { y: 42, scale: 0.94 },
+            {
+              y: 0,
+              scale: 1,
+              ease: MOTION.ease.scrub,
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 86%',
+                end: 'top 42%',
+                scrub: 0.5,
+              },
+            }
+          );
+        });
+      }
+    }, section);
+  }
+</script>

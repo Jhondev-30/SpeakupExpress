@@ -1,0 +1,802 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import SpeakerCard from '../../components/SpeakerCard.astro';
+import SpeakersCatalogHero from '../../components/SpeakersCatalogHero.astro';
+import MorphLucide from '../../components/MorphLucide.astro';
+import { speakers } from '../../data/speakers';
+import { SITE } from '../../data/site';
+
+const speakerCalendlyUrl = SITE.calendly.speaker;
+const organizerCalendlyUrl = SITE.calendly.organizer;
+
+const DELIVERY_MODES = ['In person', 'Virtual', 'Hybrid'];
+
+const getSpeakerLocations = (location?: string) => {
+  const keys: string[] = [];
+  if (location?.includes('Florida')) keys.push('florida');
+  if (location?.includes('Kansas')) keys.push('kansas');
+  if (location?.includes('Texas')) keys.push('texas');
+  if (location?.includes('Worldwide')) keys.push('worldwide');
+  if (keys.length === 0) keys.push('on-request');
+  return keys;
+};
+
+const getSpeakerFeeBand = (feeBand?: string) => {
+  if (feeBand === '1500-5000' || feeBand === 'under-5000') return 'under-5000';
+  return feeBand ?? 'on-request';
+};
+
+const getSpeakerEngagements = (formats: string[], hasTalks: boolean) => {
+  const modes = formats.filter((f) => DELIVERY_MODES.includes(f));
+  const set = new Set(formats.filter((f) => !DELIVERY_MODES.includes(f)));
+  if ((modes.includes('In person') || modes.includes('Virtual')) && hasTalks) {
+    set.add('Keynote');
+  }
+  return Array.from(set);
+};
+
+// Dynamic counts
+const categoryCounts = new Map<string, number>();
+const topicCounts = new Map<string, number>();
+const locationCounts = new Map<string, number>();
+const engagementCounts = new Map<string, number>();
+const feeCounts = new Map<string, number>();
+
+for (const s of speakers) {
+  categoryCounts.set(s.category, (categoryCounts.get(s.category) ?? 0) + 1);
+  for (const t of s.topics) {
+    topicCounts.set(t, (topicCounts.get(t) ?? 0) + 1);
+  }
+  for (const loc of getSpeakerLocations(s.location)) {
+    locationCounts.set(loc, (locationCounts.get(loc) ?? 0) + 1);
+  }
+  for (const eng of getSpeakerEngagements(s.formats, s.talks.length > 0)) {
+    engagementCounts.set(eng, (engagementCounts.get(eng) ?? 0) + 1);
+  }
+  const fb = getSpeakerFeeBand(s.feeBand);
+  feeCounts.set(fb, (feeCounts.get(fb) ?? 0) + 1);
+}
+
+const categories = Array.from(categoryCounts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+const allTopics = Array.from(topicCounts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+
+const locationOptions = [
+  { value: 'florida', label: 'Florida (Orlando & Tampa)' },
+  { value: 'kansas', label: 'Kansas' },
+  { value: 'texas', label: 'Texas (Houston)' },
+  { value: 'worldwide', label: 'United States / Worldwide' },
+].filter((opt) => (locationCounts.get(opt.value) ?? 0) > 0);
+
+const engagementOrder = ['Keynote', 'Panel', 'Podcast guest', 'Workshop', 'Networking'];
+const engagementOptions = engagementOrder.filter((eng) => (engagementCounts.get(eng) ?? 0) > 0);
+
+const feeOptions = [
+  { value: 'under-5000', label: 'Under $5,000' },
+  { value: '5000-10000', label: '$5,000 to $10,000' },
+  { value: '10000-20000', label: '$10,000 to $20,000' },
+  { value: '20000-plus', label: '$20,000+' },
+  { value: 'on-request', label: 'Custom / On inquiry' },
+];
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.fallbackOrigin;
+const indexableSpeakers = speakers.filter((speaker) => speaker.indexable !== false);
+const catalogSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${siteOrigin}/speakers#collection`,
+      name: 'Featured Speaker Catalog | SpeakUp Express',
+      url: `${siteOrigin}/speakers`,
+      description:
+        'Explore featured SpeakUp Express speakers for conferences, podcasts, summits, and executive events.',
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: indexableSpeakers.length,
+        itemListElement: indexableSpeakers.map((speaker, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: speaker.name,
+          url: `${siteOrigin}/speakers/${speaker.slug}`,
+        })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin },
+        { '@type': 'ListItem', position: 2, name: 'Speakers', item: `${siteOrigin}/speakers` },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Featured Speaker Catalog | SpeakUp Express"
+  description="Explore featured SpeakUp Express speakers for conferences, podcasts, summits, and executive events, and filter by topic, location, fee range, and format."
+  canonicalPath="/speakers"
+  schemaJsonLd={catalogSchema}
+>
+  <Header />
+
+  <main id="main-content" class="bg-paper-subtle text-ink">
+    <!-- 1 & 2. Rotating Roster Hero + SpeakUp Express Wordmark -->
+    <SpeakersCatalogHero organizerCalendlyUrl={organizerCalendlyUrl} />
+
+    <!-- 3. Bureau-Grade Filter Bar + 4-Column Speaker Grid -->
+    <section id="catalog-bar" class="pb-24 pt-4 sm:pb-28 sm:pt-6" aria-labelledby="catalog-heading">
+      <h2 id="catalog-heading" class="sr-only">Browse and filter SpeakUp Express speakers</h2>
+
+      <!-- Sticky Filter Shell -->
+      <div
+        id="catalog-filter-shell"
+        class="relative z-40 border-y border-paper-line bg-paper/96 transition-shadow duration-300 lg:sticky lg:top-0 lg:backdrop-blur-md"
+      >
+        <div class="mx-auto max-w-[1440px] px-4 py-3.5 sm:px-8 lg:px-10 lg:py-4">
+          <!-- Row 1: Smart Search + Delivery Mode Segmented Pills + Mobile Toggle -->
+          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+            <div class="relative flex-1">
+              <label for="speaker-search" class="sr-only">Search speakers, topics, or keywords</label>
+              <span
+                class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              >
+                <MorphLucide name="Search" size={16} strokeWidth={2.2} />
+              </span>
+              <input
+                id="speaker-search"
+                type="search"
+                placeholder="Search name, topic, industry, or keyword (e.g. NASA, AI, TEDx, physicians)..."
+                autocomplete="off"
+                class="min-h-11 w-full rounded-xl border border-paper-line bg-white pl-10 pr-10 text-sm font-medium text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              />
+              <button
+                id="speaker-search-clear"
+                type="button"
+                hidden
+                aria-label="Clear search text"
+                class="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-paper-subtle hover:text-ink"
+              >
+                <MorphLucide name="X" size={14} strokeWidth={2.2} />
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <!-- Delivery Mode Pills -->
+              <div
+                class="no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+                role="group"
+                aria-label="Filter by availability mode"
+              >
+                {['all', 'In person', 'Virtual', 'Hybrid'].map((mode) => (
+                  <button
+                    type="button"
+                    data-mode-filter={mode}
+                    aria-pressed={mode === 'all' ? 'true' : 'false'}
+                    class:list={[
+                      'inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-full px-4 text-xs font-semibold transition-colors duration-150',
+                      mode === 'all'
+                        ? 'bg-stage text-on-stage'
+                        : 'border border-paper-line bg-white text-ink-secondary hover:border-ink/30 hover:text-ink',
+                    ]}
+                  >
+                    {mode === 'all' ? 'All modes' : mode}
+                  </button>
+                ))}
+              </div>
+
+              <!-- Inline Mobile Filters Toggle -->
+              <button
+                id="mobile-filters-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="catalog-filter-panel"
+                class="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-ink/20 bg-white px-4 text-xs font-bold text-ink transition-colors hover:border-ink lg:hidden"
+              >
+                <MorphLucide name="SlidersHorizontal" size={14} strokeWidth={2.2} />
+                <span>Filters</span>
+                <span
+                  id="mobile-filter-count"
+                  hidden
+                  class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-light px-1.5 text-[11px] font-bold text-ink"
+                ></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 2: 5 Structured Filter Selects (always open on desktop, collapsible on mobile) -->
+          <div
+            id="catalog-filter-panel"
+            class="mt-3 hidden border-t border-paper-line pt-3 lg:block"
+          >
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div>
+                <label for="filter-category" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                  Category
+                </label>
+                <select
+                  id="filter-category"
+                  class="mt-1 min-h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+                >
+                  <option value="all">All categories</option>
+                  {categories.map(([cat, count]) => (
+                    <option value={cat}>{cat} ({count})</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label for="filter-topic" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                  Topic
+                </label>
+                <select
+                  id="filter-topic"
+                  class="mt-1 min-h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+                >
+                  <option value="all">All topics</option>
+                  {allTopics.map(([topic, count]) => (
+                    <option value={topic}>{topic} ({count})</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label for="filter-location" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                  Location
+                </label>
+                <select
+                  id="filter-location"
+                  class="mt-1 min-h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+                >
+                  <option value="all">All locations</option>
+                  {locationOptions.map((opt) => (
+                    <option value={opt.value}>{opt.label} ({locationCounts.get(opt.value)})</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label for="filter-format" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                  Format
+                </label>
+                <select
+                  id="filter-format"
+                  class="mt-1 min-h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+                >
+                  <option value="all">All formats</option>
+                  {engagementOptions.map((eng) => (
+                    <option value={eng}>{eng} ({engagementCounts.get(eng)})</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label for="filter-fee" class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                  Fee range
+                </label>
+                <select
+                  id="filter-fee"
+                  class="mt-1 min-h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+                >
+                  <option value="all">Any fee range</option>
+                  {feeOptions.map((opt) => {
+                    const count = feeCounts.get(opt.value) ?? 0;
+                    return (
+                      <option value={opt.value}>
+                        {count > 0 ? `${opt.label} (${count})` : opt.label}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Bar, Active Filter Chips, Sort & Grid -->
+      <div class="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10">
+        <div class="mt-7 flex flex-col gap-4 border-b border-paper-line pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-wrap items-center gap-3">
+            <p
+              id="speaker-results-status"
+              class="text-xs font-bold tracking-wider text-ink-muted uppercase"
+              role="status"
+              aria-live="polite"
+            >
+              Showing all {speakers.length} speakers
+            </p>
+            <div id="active-filter-chips" class="flex flex-wrap items-center gap-2"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              id="speaker-clear-inline"
+              type="button"
+              hidden
+              class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-ink/20 bg-white px-3.5 py-1 text-xs font-bold text-ink transition-colors hover:border-ink hover:bg-stage hover:text-on-stage"
+            >
+              <MorphLucide name="RotateCcw" size={13} strokeWidth={2.2} />
+              <span>Clear all</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <label for="speaker-sort" class="text-xs font-medium text-ink-muted">Sort</label>
+              <select
+                id="speaker-sort"
+                class="min-h-9 cursor-pointer rounded-full border border-paper-line bg-white px-3.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none"
+              >
+                <option value="featured">Featured</option>
+                <option value="name-asc">Name (A to Z)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Column Speaker Grid -->
+        <div
+          id="speaker-catalog"
+          class="mt-9 grid grid-cols-1 gap-x-7 gap-y-11 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4 lg:gap-x-9 lg:gap-y-14"
+        >
+          {speakers.map((speaker, idx) => (
+            <SpeakerCard speaker={speaker} eager={idx < 4} />
+          ))}
+        </div>
+
+        <!-- Empty State -->
+        <div id="speaker-no-results" hidden class="mt-8 rounded-2xl border border-paper-line bg-white px-6 py-14 text-center">
+          <h3 class="font-poster text-3xl text-ink sm:text-4xl">No speakers match those filters.</h3>
+          <p class="mx-auto mt-3 max-w-[50ch] text-base text-ink-secondary">
+            Try removing a filter or widening your keyword search. If you need a specific niche or budget, our team can send custom recommendations.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+            <button
+              id="speaker-reset"
+              type="button"
+              class="min-h-11 cursor-pointer rounded-full bg-stage px-6 py-2.5 text-sm font-bold text-on-stage transition-colors hover:bg-light hover:text-ink"
+            >
+              Clear all filters
+            </button>
+            <a
+              href={organizerCalendlyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/25 underline-offset-4 transition-colors hover:text-light-text hover:decoration-light-text"
+            >
+              <span>Request custom recommendations</span>
+              <MorphLucide name="ArrowRight" size={14} strokeWidth={2.2} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer calendlyUrl={speakerCalendlyUrl} organizerCalendlyUrl={organizerCalendlyUrl} />
+
+  <script>
+    import { Flip } from 'gsap/Flip';
+    import { gsap, ScrollTrigger, initMotion } from '../../lib/motion';
+
+    gsap.registerPlugin(Flip);
+
+    // Preserve existing smooth GSAP handoff between #site-header and sticky #catalog-filter-shell on desktop
+    const siteHeader = document.getElementById('site-header');
+    const filterShell = document.getElementById('catalog-filter-shell');
+    const catalogBar = document.getElementById('catalog-bar');
+
+    if (siteHeader && filterShell && catalogBar) {
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 1024px)', () => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const dur = reduced ? 0 : 0.36;
+
+        const st = ScrollTrigger.create({
+          trigger: catalogBar,
+          start: 'top 92px',
+          end: 'bottom top',
+          onEnter: () => {
+            gsap.to(siteHeader, {
+              yPercent: -135,
+              autoAlpha: 0,
+              duration: dur,
+              ease: 'power3.out',
+              overwrite: true,
+              force3D: true,
+            });
+            filterShell.classList.add('shadow-[0_10px_28px_rgba(17,17,20,0.08)]');
+          },
+          onLeaveBack: () => {
+            gsap.to(siteHeader, {
+              yPercent: 0,
+              autoAlpha: 1,
+              duration: dur,
+              ease: 'power3.out',
+              overwrite: true,
+              force3D: true,
+            });
+            filterShell.classList.remove('shadow-[0_10px_28px_rgba(17,17,20,0.08)]');
+          },
+          onLeave: () => {
+            gsap.to(siteHeader, {
+              yPercent: 0,
+              autoAlpha: 1,
+              duration: dur,
+              ease: 'power3.out',
+              overwrite: true,
+              force3D: true,
+            });
+            filterShell.classList.remove('shadow-[0_10px_28px_rgba(17,17,20,0.08)]');
+          },
+          onEnterBack: () => {
+            gsap.to(siteHeader, {
+              yPercent: -135,
+              autoAlpha: 0,
+              duration: dur,
+              ease: 'power3.out',
+              overwrite: true,
+              force3D: true,
+            });
+            filterShell.classList.add('shadow-[0_10px_28px_rgba(17,17,20,0.08)]');
+          },
+        });
+
+        return () => {
+          st.kill();
+          gsap.set(siteHeader, { clearProps: 'transform,opacity,visibility' });
+          filterShell.classList.remove('shadow-[0_10px_28px_rgba(17,17,20,0.08)]');
+        };
+      });
+    }
+
+    // Editorial Stage-Shutter reveal on speaker cards as visitor scrolls through the catalog
+    if (catalogBar) {
+      initMotion(({ reduceMotion }) => {
+        if (reduceMotion) return;
+
+        const cards = gsap.utils.toArray<HTMLElement>('[data-speaker-card]', catalogBar);
+        if (!cards.length) return;
+
+        ScrollTrigger.batch(cards, {
+          interval: 0.08,
+          batchMax: 4,
+          start: 'top 78%',
+          once: true,
+          onEnter: (batch) => {
+            const batchEls = batch as HTMLElement[];
+            gsap.fromTo(
+              batchEls,
+              { clipPath: 'inset(100% 0% 0% 0% round 16px)', y: 20 },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                y: 0,
+                duration: 0.78,
+                stagger: 0.075,
+                ease: 'power3.out',
+                overwrite: true,
+                clearProps: 'clipPath,transform,willChange',
+              }
+            );
+
+            const imgs = batchEls
+              .map((el) => el.querySelector<HTMLImageElement>('img'))
+              .filter((img): img is HTMLImageElement => Boolean(img));
+            if (imgs.length) {
+              gsap.fromTo(
+                imgs,
+                { scale: 1.16 },
+                {
+                  scale: 1,
+                  duration: 0.96,
+                  stagger: 0.075,
+                  ease: 'power2.out',
+                  clearProps: 'transform',
+                }
+              );
+            }
+          },
+        });
+      }, catalogBar);
+    }
+
+    const searchInput = document.getElementById('speaker-search') as HTMLInputElement | null;
+    const searchClearBtn = document.getElementById('speaker-search-clear');
+    const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mode-filter]'));
+    const categorySelect = document.getElementById('filter-category') as HTMLSelectElement | null;
+    const topicSelect = document.getElementById('filter-topic') as HTMLSelectElement | null;
+    const locationSelect = document.getElementById('filter-location') as HTMLSelectElement | null;
+    const formatSelect = document.getElementById('filter-format') as HTMLSelectElement | null;
+    const feeSelect = document.getElementById('filter-fee') as HTMLSelectElement | null;
+    const sortSelect = document.getElementById('speaker-sort') as HTMLSelectElement | null;
+
+    const mobileToggle = document.getElementById('mobile-filters-toggle');
+    const mobileCount = document.getElementById('mobile-filter-count');
+    const filterPanel = document.getElementById('catalog-filter-panel');
+
+    const catalogGrid = document.getElementById('speaker-catalog');
+    const speakerCards = Array.from(document.querySelectorAll<HTMLElement>('[data-speaker-card]'));
+    const originalOrder = [...speakerCards];
+    const resultStatus = document.getElementById('speaker-results-status');
+    const chipsContainer = document.getElementById('active-filter-chips');
+    const noResults = document.getElementById('speaker-no-results');
+    const resetButton = document.getElementById('speaker-reset');
+    const clearInlineButton = document.getElementById('speaker-clear-inline');
+
+    let activeMode = 'all';
+    let hasHydrated = false;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const normalize = (value: string) =>
+      value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').trim();
+
+    const FEE_LABELS: Record<string, string> = {
+      'under-5000': 'Under $5,000',
+      '5000-10000': '$5,000 to $10,000',
+      '10000-20000': '$10,000 to $20,000',
+      '20000-plus': '$20,000+',
+      'on-request': 'Custom / On inquiry',
+    };
+
+    const LOCATION_LABELS: Record<string, string> = {
+      florida: 'Florida',
+      kansas: 'Kansas',
+      texas: 'Texas (Houston)',
+      worldwide: 'US / Worldwide',
+    };
+
+    function setModeUI(mode: string) {
+      activeMode = mode;
+      modeButtons.forEach((btn) => {
+        const active = btn.dataset.modeFilter === mode;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('bg-stage', active);
+        btn.classList.toggle('text-on-stage', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+        btn.classList.toggle('border', !active);
+        btn.classList.toggle('border-paper-line', !active);
+        btn.classList.toggle('hover:border-ink/30', !active);
+        btn.classList.toggle('hover:text-ink', !active);
+      });
+    }
+
+    function readUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (searchInput && params.has('q')) searchInput.value = params.get('q') ?? '';
+      if (params.has('mode')) setModeUI(params.get('mode') ?? 'all');
+      if (categorySelect && params.has('category')) categorySelect.value = params.get('category') ?? 'all';
+      if (topicSelect && params.has('topic')) topicSelect.value = params.get('topic') ?? 'all';
+      if (locationSelect && params.has('location')) locationSelect.value = params.get('location') ?? 'all';
+      if (formatSelect && params.has('format')) formatSelect.value = params.get('format') ?? 'all';
+      if (feeSelect && params.has('fee')) feeSelect.value = params.get('fee') ?? 'all';
+      if (sortSelect && params.has('sort')) sortSelect.value = params.get('sort') ?? 'featured';
+    }
+
+    function writeUrlParams() {
+      const params = new URLSearchParams();
+      const q = searchInput?.value.trim() ?? '';
+      if (q) params.set('q', q);
+      if (activeMode !== 'all') params.set('mode', activeMode);
+      if (categorySelect && categorySelect.value !== 'all') params.set('category', categorySelect.value);
+      if (topicSelect && topicSelect.value !== 'all') params.set('topic', topicSelect.value);
+      if (locationSelect && locationSelect.value !== 'all') params.set('location', locationSelect.value);
+      if (formatSelect && formatSelect.value !== 'all') params.set('format', formatSelect.value);
+      if (feeSelect && feeSelect.value !== 'all') params.set('fee', feeSelect.value);
+      if (sortSelect && sortSelect.value !== 'featured') params.set('sort', sortSelect.value);
+      const next = params.toString() ? `${window.location.pathname}?${params.toString()}` : window.location.pathname;
+      window.history.replaceState({}, '', next);
+    }
+
+    function renderChips() {
+      if (!chipsContainer) return;
+      chipsContainer.innerHTML = '';
+
+      const active: Array<{ label: string; clear: () => void }> = [];
+      const q = searchInput?.value.trim() ?? '';
+      if (q) active.push({ label: `"${q}"`, clear: () => { if (searchInput) searchInput.value = ''; } });
+      if (activeMode !== 'all') active.push({ label: activeMode, clear: () => setModeUI('all') });
+      if (categorySelect && categorySelect.value !== 'all') {
+        active.push({ label: categorySelect.value, clear: () => { categorySelect.value = 'all'; } });
+      }
+      if (topicSelect && topicSelect.value !== 'all') {
+        active.push({ label: topicSelect.value, clear: () => { topicSelect.value = 'all'; } });
+      }
+      if (locationSelect && locationSelect.value !== 'all') {
+        active.push({
+          label: LOCATION_LABELS[locationSelect.value] ?? locationSelect.value,
+          clear: () => { locationSelect.value = 'all'; },
+        });
+      }
+      if (formatSelect && formatSelect.value !== 'all') {
+        active.push({ label: formatSelect.value, clear: () => { formatSelect.value = 'all'; } });
+      }
+      if (feeSelect && feeSelect.value !== 'all') {
+        active.push({
+          label: FEE_LABELS[feeSelect.value] ?? feeSelect.value,
+          clear: () => { feeSelect.value = 'all'; },
+        });
+      }
+
+      active.forEach((item) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className =
+          'inline-flex min-h-7 cursor-pointer items-center gap-1.5 rounded-full bg-stage px-3 py-0.5 text-xs font-medium text-on-stage transition-colors hover:bg-light hover:text-ink';
+        chip.setAttribute('aria-label', `Remove filter ${item.label}`);
+        chip.innerHTML = `<span>${item.label.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span><span aria-hidden="true">×</span>`;
+        chip.addEventListener('click', () => {
+          item.clear();
+          updateCatalog();
+        });
+        chipsContainer.appendChild(chip);
+      });
+
+      const selectFilterCount = [categorySelect, topicSelect, locationSelect, formatSelect, feeSelect].filter(
+        (el) => el && el.value !== 'all'
+      ).length;
+      if (mobileCount) {
+        mobileCount.textContent = String(selectFilterCount);
+        mobileCount.hidden = selectFilterCount === 0;
+      }
+
+      if (clearInlineButton) clearInlineButton.hidden = active.length === 0;
+      if (searchClearBtn) searchClearBtn.hidden = !q;
+    }
+
+    function applySort() {
+      if (!catalogGrid) return;
+      const sortValue = sortSelect?.value ?? 'featured';
+      const sorted =
+        sortValue === 'name-asc'
+          ? [...originalOrder].sort((a, b) =>
+              (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '')
+            )
+          : originalOrder;
+      sorted.forEach((card) => catalogGrid.appendChild(card));
+    }
+
+    function updateCatalog() {
+      const shouldFlip = hasHydrated && !prefersReducedMotion;
+      const flipState = shouldFlip ? Flip.getState(speakerCards) : null;
+
+      const query = normalize(searchInput?.value ?? '');
+      const selectedCategory = categorySelect?.value ?? 'all';
+      const selectedTopic = topicSelect?.value ?? 'all';
+      const selectedLocation = locationSelect?.value ?? 'all';
+      const selectedFormat = formatSelect?.value ?? 'all';
+      const selectedFee = feeSelect?.value ?? 'all';
+
+      let visibleCount = 0;
+
+      speakerCards.forEach((card) => {
+        const modes = (card.dataset.modes ?? '').split('|').filter(Boolean);
+        const modeMatches = activeMode === 'all' || modes.includes(activeMode);
+
+        const categoryMatches =
+          selectedCategory === 'all' || card.dataset.category === selectedCategory;
+
+        const topics = (card.dataset.topics ?? '').split('|').filter(Boolean);
+        const topicMatches = selectedTopic === 'all' || topics.includes(selectedTopic);
+
+        const locations = (card.dataset.location ?? '').split('|').filter(Boolean);
+        const locationMatches =
+          selectedLocation === 'all' || locations.includes(selectedLocation);
+
+        const engagements = (card.dataset.engagements ?? '').split('|').filter(Boolean);
+        const formatMatches =
+          selectedFormat === 'all' || engagements.includes(selectedFormat);
+
+        const feeMatches = selectedFee === 'all' || card.dataset.fee === selectedFee;
+
+        const searchMatches = !query || normalize(card.dataset.search ?? '').includes(query);
+
+        const visible =
+          modeMatches &&
+          categoryMatches &&
+          topicMatches &&
+          locationMatches &&
+          formatMatches &&
+          feeMatches &&
+          searchMatches;
+
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+
+      applySort();
+      renderChips();
+      writeUrlParams();
+
+      if (noResults) noResults.hidden = visibleCount !== 0;
+      if (resultStatus) {
+        resultStatus.textContent =
+          visibleCount === 0
+            ? 'No speakers found'
+            : visibleCount === speakerCards.length
+              ? `Showing all ${speakerCards.length} speakers`
+              : `Showing ${visibleCount} of ${speakerCards.length} speakers`;
+      }
+
+      if (flipState) {
+        Flip.from(flipState, {
+          duration: 0.44,
+          ease: 'power2.inOut',
+          stagger: 0.025,
+          scale: true,
+          onEnter: (els) =>
+            gsap.fromTo(
+              els,
+              { scale: 0.92, autoAlpha: 0 },
+              {
+                scale: 1,
+                autoAlpha: 1,
+                duration: 0.34,
+                ease: 'power2.out',
+                clearProps: 'transform,opacity,visibility',
+              }
+            ),
+          onComplete: () => {
+            gsap.set(speakerCards, { clearProps: 'transform,clipPath,willChange' });
+            ScrollTrigger.refresh();
+          },
+        });
+      }
+    }
+
+    function resetAllFilters() {
+      if (searchInput) searchInput.value = '';
+      setModeUI('all');
+      if (categorySelect) categorySelect.value = 'all';
+      if (topicSelect) topicSelect.value = 'all';
+      if (locationSelect) locationSelect.value = 'all';
+      if (formatSelect) formatSelect.value = 'all';
+      if (feeSelect) feeSelect.value = 'all';
+      if (sortSelect) sortSelect.value = 'featured';
+      updateCatalog();
+    }
+
+    // Event bindings
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setModeUI(btn.dataset.modeFilter ?? 'all');
+        updateCatalog();
+      });
+    });
+
+    searchInput?.addEventListener('input', updateCatalog);
+    searchClearBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      updateCatalog();
+      searchInput?.focus();
+    });
+
+    categorySelect?.addEventListener('change', updateCatalog);
+    topicSelect?.addEventListener('change', updateCatalog);
+    locationSelect?.addEventListener('change', updateCatalog);
+    formatSelect?.addEventListener('change', updateCatalog);
+    feeSelect?.addEventListener('change', updateCatalog);
+    sortSelect?.addEventListener('change', updateCatalog);
+
+    clearInlineButton?.addEventListener('click', resetAllFilters);
+    resetButton?.addEventListener('click', () => {
+      resetAllFilters();
+      searchInput?.focus();
+    });
+
+    mobileToggle?.addEventListener('click', () => {
+      if (!filterPanel) return;
+      const isOpen = mobileToggle.getAttribute('aria-expanded') === 'true';
+      mobileToggle.setAttribute('aria-expanded', String(!isOpen));
+      filterPanel.classList.toggle('hidden', isOpen);
+    });
+
+    // Hydrate from URL params on initial load
+    readUrlParams();
+    updateCatalog();
+    hasHydrated = true;
+  </script>
+</BaseLayout>

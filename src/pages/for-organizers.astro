@@ -1,0 +1,694 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CtaButton from '../components/CtaButton.astro';
+import FaqSection from '../components/FaqSection.astro';
+import MorphLucide from '../components/MorphLucide.astro';
+import { speakers } from '../data/speakers';
+import { SITE } from '../data/site';
+
+const organizerCalendlyUrl = SITE.calendly.organizer;
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.fallbackOrigin;
+
+const showcaseOrder = ['sam-goodwin', 'dr-phillip-meade', 'philip-jayhawk-chan', 'nick-rogers'];
+const showcaseSpeakers = showcaseOrder
+  .map((slug) => speakers.find((s) => s.slug === slug))
+  .filter((s): s is (typeof speakers)[number] => Boolean(s));
+
+const portraitPositions: Record<string, string> = {
+  'sam-goodwin': 'object-[50%_18%]',
+  'dr-phillip-meade': 'object-[38%_18%]',
+  'philip-jayhawk-chan': 'object-[32%_10%]',
+  'nick-rogers': 'object-[50%_18%]',
+};
+
+const eventFormats = [
+  {
+    id: 'keynotes',
+    title: 'Flagship Keynotes & Industry Conferences',
+    description:
+      'Main-stage speakers who bring lived operating proof, sharp storytelling, and practical frameworks audiences remember after the closing session. Suited for annual conferences, trade associations, and leadership forums programming 100 to 2,000+ attendees.',
+    formats: 'In person · Virtual · Hybrid',
+  },
+  {
+    id: 'summits',
+    title: 'Executive Summits & Leadership Offsites',
+    description:
+      'Former senior NASA leaders, CEOs, and founders who facilitate candid conversations on organizational culture, high-stakes transformation, resilience under pressure, and sustainable performance without motivational filler.',
+    formats: 'In person · Executive workshops',
+  },
+  {
+    id: 'panels',
+    title: 'Corporate Panels & Fireside Chats',
+    description:
+      'Articulate operators who listen closely, challenge stale talking points, and elevate the entire panel. Ideal for moderated discussions on finance, investing, entrepreneurship, culture change, and modern leadership.',
+    formats: 'Panel · Fireside chat · Q&A',
+  },
+  {
+    id: 'podcasts',
+    title: 'B2B Podcasts & Virtual Summits',
+    description:
+      'Prepared guests who arrive with clear stories, structured takeaways, and studio-ready audio presence. Every guest brings real operating background and helps promote published episodes to their audience.',
+    formats: 'Podcast guest · Live online events',
+  },
+];
+
+const processSteps = [
+  {
+    num: '01',
+    title: 'Share your room and agenda',
+    detail:
+      'Filter our vetted speaker catalog yourself or send us a concise event brief with your audience profile, theme, target date, format, and fee expectations.',
+  },
+  {
+    num: '02',
+    title: 'Review a tailored shortlist',
+    detail:
+      'We match available speakers whose real background, talk topics, and recorded stage presence fit your exact room instead of forwarding a generic roster PDF.',
+  },
+  {
+    num: '03',
+    title: 'Coordinate logistics cleanly',
+    detail:
+      'Once you select a voice, we help coordinate scheduling, approved bios, headshots, talk titles, speaker sheets, and pre-event prep calls so your team stays focused on the event.',
+  },
+];
+
+const organizerFaqs = [
+  {
+    q: 'How does custom speaker matching work if I am not sure who fits our agenda?',
+    a: 'Start with the event brief form above or schedule a short organizer collaboration call. Share your audience profile, industry, event theme, format, and target date. We review our represented roster and return a curated shortlist of speakers whose real background and signature topics match your program.',
+  },
+  {
+    q: 'What event formats and locations do your speakers cover?',
+    a: 'Our speakers cover in-person keynotes, corporate summits, leadership offsites, executive panels, fireside chats, virtual summits, and B2B podcasts. Several speakers are based in Florida, Texas, and Kansas and travel for live engagements or join virtual and hybrid events globally.',
+  },
+  {
+    q: 'How are speaker fees and availability confirmed?',
+    a: 'Fees and availability are confirmed directly for each specific date, travel scope, and format. Some podcast and visibility appearances are booked on a guest basis, while live corporate keynotes vary by scope and audience size. You receive transparent confirmation before locking any date.',
+  },
+  {
+    q: 'What assets and coordination do you handle before the event?',
+    a: 'For confirmed appearances, we coordinate direct handoff of organizer-ready materials including approved speaker bios, high-resolution portraits, signature talk descriptions, stage introductions, and pre-event briefing calls so your production team has everything on time.',
+  },
+  {
+    q: 'I am a founder or speaker looking to get booked. Where should I start?',
+    a: 'This page is built for event organizers, conference directors, and podcast hosts hiring or inviting speakers. If you are a founder, CEO, author, or expert looking to build your talk and get pitched onto stages, explore our Launch, Book, and Convert packages on the Pricing page.',
+  },
+];
+
+const organizerSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${siteOrigin}/for-organizers#service`,
+      name: 'Speaker Curation & Booking for Event Organizers',
+      serviceType: 'Speaker discovery, tailored shortlists, availability checks, and booking coordination for events and podcasts',
+      provider: {
+        '@type': 'Organization',
+        '@id': `${siteOrigin}/#organization`,
+        name: SITE.name,
+        url: siteOrigin,
+      },
+      areaServed: 'Worldwide',
+      audience: {
+        '@type': 'Audience',
+        audienceType: 'Corporate event planners, conference organizers, podcast hosts, and executive teams',
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${siteOrigin}/for-organizers#faq`,
+      mainEntity: organizerFaqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin },
+        { '@type': 'ListItem', position: 2, name: 'For Event Organizers', item: `${siteOrigin}/for-organizers` },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Book a Keynote Speaker for Your Event | SpeakUp Express"
+  description="Book vetted founders, executives, and authors for conferences, summits, panels, and B2B podcasts. Share your brief for a tailored shortlist."
+  canonicalPath="/for-organizers"
+  schemaJsonLd={organizerSchema}
+>
+  <Header />
+
+  <main id="main-content" class="bg-paper text-ink">
+    <!-- 1. Asymmetric Editorial Hero on Dark Stage -->
+    <section class="relative overflow-x-clip bg-stage pb-20 pt-28 text-on-stage sm:pb-24 sm:pt-32 lg:pb-28 lg:pt-36">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-80 opacity-80"
+        style="background: radial-gradient(ellipse 68% 72% at 68% 100%, rgba(247, 165, 65, 0.22) 0%, rgba(201, 100, 20, 0.08) 52%, transparent 82%);"
+      ></div>
+
+      <div class="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:px-10">
+        <div class="lg:col-span-7">
+          <h1 class="max-w-3xl font-poster text-4xl leading-[0.98] tracking-[-0.03em] text-on-stage sm:text-5xl lg:text-[62px]">
+            Hire a vetted speaker
+            <span class="font-editorial block font-normal text-on-stage">who commands the room.</span>
+          </h1>
+          <p class="mt-6 max-w-[56ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
+            Programming a flagship conference, leadership offsite, corporate panel, or B2B podcast takes more than a long directory. SpeakUp Express connects you directly with founders, former NASA leaders, investors, and bestselling authors who show up prepared and hold the room.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <CtaButton
+              href="#organizer-brief"
+              label="Request a Custom Shortlist"
+              variant="primary"
+              surface="dark"
+              icon="ArrowDown"
+            />
+            <CtaButton
+              href="/speakers"
+              label="Browse Speaker Roster"
+              variant="secondary"
+              surface="dark"
+              icon="ArrowRight"
+            />
+          </div>
+        </div>
+
+        <!-- Paired Real Stage & Speaker Portraits (Zero Captions, Zero Overlays) -->
+        <div class="relative lg:col-span-5">
+          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-stage-elevated shadow-[0_28px_70px_rgba(0,0,0,0.5)]">
+            <img
+              src="/images/people/philip-meade.webp"
+              alt="Dr. Phillip T. Meade delivering a leadership keynote on stage at OPEX World Summit"
+              width="1200"
+              height="800"
+              loading="eager"
+              fetchpriority="high"
+              decoding="sync"
+              class="h-full w-full object-cover object-[38%_18%]"
+            />
+          </div>
+
+          <div class="relative z-10 -mt-14 ml-auto aspect-[4/5] w-[54%] overflow-hidden rounded-2xl border-4 border-stage bg-stage-elevated shadow-[0_24px_56px_rgba(0,0,0,0.6)] sm:-mt-16 sm:w-[48%]">
+            <img
+              src="/images/people/sam-goodwin.webp"
+              alt="Portrait of Sam Goodwin, bestselling author and keynote speaker"
+              width="640"
+              height="800"
+              loading="eager"
+              decoding="sync"
+              class="h-full w-full object-cover object-[50%_18%]"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Real Speaker Roster Showcase on Paper -->
+    <section class="bg-paper py-20 text-ink sm:py-24 lg:py-28">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div class="flex flex-col justify-between gap-4 border-b border-paper-line pb-8 sm:flex-row sm:items-end">
+          <div class="max-w-2xl">
+            <h2 class="font-poster text-3xl leading-[1.04] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[46px]">
+              Operators, founders, and authors ready for your stage.
+            </h2>
+          </div>
+          <a
+            href="/speakers"
+            class="group inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+          >
+            <span>View full catalog</span>
+            <MorphLucide
+              name="ArrowRight"
+              size={15}
+              strokeWidth={2.2}
+              class="transition-transform duration-150 group-hover:translate-x-0.5"
+            />
+          </a>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {showcaseSpeakers.map((speaker) => {
+            const proofLine = speaker.engagements[0]?.name ?? speaker.category;
+            return (
+              <a
+                href={`/speakers/${speaker.slug}`}
+                class="group flex flex-col transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <div class="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-stage-elevated">
+                  <img
+                    src={speaker.portrait}
+                    alt={`Portrait of ${speaker.name}, ${speaker.role}`}
+                    width="640"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                    class:list={[
+                      'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]',
+                      portraitPositions[speaker.slug] ?? 'object-[50%_18%]',
+                    ]}
+                  />
+                </div>
+                <h3 class="mt-4 font-poster text-xl leading-tight text-ink transition-colors group-hover:text-light-text">
+                  {speaker.name}
+                </h3>
+                <p class="mt-1 text-sm leading-snug text-ink-secondary">
+                  {speaker.role}
+                </p>
+                <p class="mt-1.5 text-xs font-medium text-ink-muted">
+                  {proofLine}
+                </p>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Editorial Split: Event Formats & Room Fit (Zero Identical Box Grids) -->
+    <section class="border-y border-paper-line bg-paper-subtle py-20 text-ink sm:py-24 lg:py-28">
+      <div class="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-10">
+        <div class="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
+          <h2 class="font-poster text-3xl leading-[1.04] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[44px]">
+            Built for the exact room you are programming.
+          </h2>
+          <p class="mt-5 max-w-[44ch] text-base leading-relaxed text-ink-secondary">
+            Sorting through cold speaker pitches wastes hours your production team does not have. Instead of sending a bloated directory, we evaluate your audience profile, event theme, and session format first.
+          </p>
+          <p class="mt-4 max-w-[44ch] text-base leading-relaxed text-ink-secondary">
+            Every voice on our roster brings real operating experience across leadership, organizational culture, resilience, investing, entrepreneurship, and media curation, along with clear talk topics and organizer-ready assets.
+          </p>
+        </div>
+
+        <ol class="divide-y divide-paper-line border-y border-paper-line lg:col-span-7">
+          {eventFormats.map((item) => (
+            <li id={item.id} class="scroll-mt-28 py-7 sm:py-8">
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <h3 class="font-poster text-2xl leading-tight text-ink">
+                  {item.title}
+                </h3>
+              </div>
+              <p class="mt-3 max-w-[60ch] text-base leading-relaxed text-ink-secondary">
+                {item.description}
+              </p>
+              <p class="mt-3 text-xs font-semibold text-light-text">
+                {item.formats}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. Three-Step Process on Dark Stage (Borderless Top-Rule Columns) -->
+    <section class="bg-stage py-20 text-on-stage sm:py-24 lg:py-28">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div class="max-w-2xl">
+          <h2 class="font-poster text-3xl leading-[1.04] tracking-[-0.025em] text-on-stage sm:text-4xl lg:text-[46px]">
+            From event brief to confirmed stage.
+          </h2>
+          <p class="mt-4 max-w-[52ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
+            One clear workflow connecting your agenda with speakers who arrive ready for your audience and production team.
+          </p>
+        </div>
+
+        <ol class="mt-12 grid gap-10 md:grid-cols-3 lg:gap-12">
+          {processSteps.map((step) => (
+            <li class="border-t border-white/15 pt-6">
+              <span class="font-mono text-sm font-bold text-light tabular-nums">
+                {step.num}
+              </span>
+              <h3 class="mt-4 font-poster text-2xl leading-tight text-on-stage">
+                {step.title}
+              </h3>
+              <p class="mt-3 max-w-[40ch] text-base leading-relaxed text-on-stage-muted">
+                {step.detail}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5. Native Event Brief Form & Direct Organizer Scheduling -->
+    <section id="organizer-brief" class="scroll-mt-24 bg-paper py-20 text-ink sm:py-24 lg:py-28">
+      <div class="mx-auto grid max-w-7xl items-start gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-10">
+        <div class="lg:col-span-5">
+          <h2 class="font-poster text-3xl leading-[1.04] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[46px]">
+            Share your event brief.
+          </h2>
+          <p class="mt-4 max-w-[44ch] text-base leading-relaxed text-ink-secondary">
+            Tell us about your event, audience, and target date. Preparing your brief takes two minutes and generates a clean summary you can copy or bring directly into an organizer collaboration call.
+          </p>
+
+          <div class="mt-8 space-y-4 border-t border-paper-line pt-6">
+            <div>
+              <p class="text-sm font-semibold text-ink">Prefer to talk through your agenda live?</p>
+              <a
+                href={organizerCalendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-light-text underline decoration-light-dot/40 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+              >
+                <span>Schedule an organizer call</span>
+                <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2.2} />
+              </a>
+            </div>
+
+            {SITE.contact.phoneDisplay && SITE.contact.phoneHref && (
+              <div>
+                <p class="text-sm font-semibold text-ink">Direct phone line</p>
+                <a
+                  href={SITE.contact.phoneHref}
+                  class="mt-1 inline-block font-mono text-sm font-bold text-ink tabular-nums transition-colors hover:text-light-text"
+                >
+                  {SITE.contact.phoneDisplay}
+                </a>
+              </div>
+            )}
+
+            <p class="text-xs leading-relaxed text-ink-muted">
+              Are you a speaker or founder looking to get booked on stages? Visit{' '}
+              <a href="/pricing" class="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                Pricing
+              </a>{' '}
+              or explore our{' '}
+              <a href="/services" class="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                Services
+              </a>.
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <form
+            id="organizer-brief-form"
+            novalidate
+            class="rounded-2xl border border-paper-line bg-white p-6 sm:p-9"
+          >
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="org-name" class="block text-sm font-semibold text-ink">
+                  Your name <span class="text-light-text">*</span>
+                </label>
+                <input
+                  id="org-name"
+                  name="name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder="Alex Rivera"
+                  class="mt-2 min-h-11 w-full rounded-xl border border-paper-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-ink"
+                />
+              </div>
+
+              <div>
+                <label for="org-email" class="block text-sm font-semibold text-ink">
+                  Work email <span class="text-light-text">*</span>
+                </label>
+                <input
+                  id="org-email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="alex@company.com"
+                  class="mt-2 min-h-11 w-full rounded-xl border border-paper-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-ink"
+                />
+              </div>
+            </div>
+
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="org-company" class="block text-sm font-semibold text-ink">
+                  Organization or event name <span class="text-light-text">*</span>
+                </label>
+                <input
+                  id="org-company"
+                  name="organization"
+                  type="text"
+                  required
+                  autocomplete="organization"
+                  placeholder="Annual Leadership Summit"
+                  class="mt-2 min-h-11 w-full rounded-xl border border-paper-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-ink"
+                />
+              </div>
+
+              <div>
+                <label for="org-format" class="block text-sm font-semibold text-ink">
+                  Session format
+                </label>
+                <select
+                  id="org-format"
+                  name="format"
+                  class="mt-2 min-h-11 w-full rounded-xl border border-paper-line bg-paper px-4 py-2.5 text-sm text-ink transition-colors focus:border-ink"
+                >
+                  <option value="Keynote / Conference">Keynote / Conference</option>
+                  <option value="Executive Summit / Offsite">Executive Summit / Offsite</option>
+                  <option value="Panel / Fireside Chat">Panel / Fireside Chat</option>
+                  <option value="Podcast / Virtual Event">Podcast / Virtual Event</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="org-date" class="block text-sm font-semibold text-ink">
+                  Target date or timeframe
+                </label>
+                <input
+                  id="org-date"
+                  name="eventDate"
+                  type="text"
+                  placeholder="May 2027 or Q3"
+                  class="mt-2 min-h-11 w-full rounded-xl border border-paper-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-ink"
+                />
+              </div>
+
+              <div>
+                <label for="org-fee" class="block text-sm font-semibold text-ink">
+                  Estimated speaker budget
+                </label>
+                <select
+                  id="org-fee"
+                  name="feeRange"
+                  class="mt-2 min-h-11 w-full rounded-xl border border-paper-line bg-paper px-4 py-2.5 text-sm text-ink transition-colors focus:border-ink"
+                >
+                  <option value="To be discussed">To be discussed</option>
+                  <option value="Visibility / Podcast">Visibility / Podcast</option>
+                  <option value="$1,500 to $5,000">$1,500 to $5,000</option>
+                  <option value="$5,000+">$5,000+</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-5">
+              <label for="org-notes" class="block text-sm font-semibold text-ink">
+                Audience profile, theme, and goals <span class="text-light-text">*</span>
+              </label>
+              <textarea
+                id="org-notes"
+                name="notes"
+                rows="4"
+                required
+                placeholder="Share who is in the room, the core topic or challenge you want addressed, and whether you already have a speaker from our roster in mind."
+                class="mt-2 w-full rounded-xl border border-paper-line bg-paper px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted transition-colors focus:border-ink"
+              ></textarea>
+            </div>
+
+            <p
+              id="organizer-brief-error"
+              role="alert"
+              hidden
+              class="mt-4 text-sm font-medium text-[#9A2C1B]"
+            ></p>
+
+            <div class="mt-6 flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-light px-7 py-3 text-sm font-bold text-ink transition-all duration-150 hover:-translate-y-0.5 hover:bg-light-core active:translate-y-px"
+              >
+                <span>Prepare event brief</span>
+                <MorphLucide name="ArrowRight" size={16} strokeWidth={2.2} />
+              </button>
+              <span class="text-xs text-ink-muted">
+                No spam. Ready to share directly on your organizer call.
+              </span>
+            </div>
+          </form>
+
+          <!-- Clean Brief Summary Handoff Panel (shown after valid submit) -->
+          <div
+            id="organizer-brief-result"
+            hidden
+            tabindex="-1"
+            aria-live="polite"
+            class="rounded-2xl border border-paper-line bg-white p-6 sm:p-9"
+          >
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-light text-ink">
+                <MorphLucide name="Check" size={18} strokeWidth={2.5} />
+              </span>
+              <h3 class="font-poster text-2xl text-ink">Your event brief is ready.</h3>
+            </div>
+            <p class="mt-3 max-w-[56ch] text-sm leading-relaxed text-ink-secondary">
+              Copy this structured summary to paste into your Calendly booking notes, then pick a time on our organizer calendar so we can prepare a tailored shortlist before we meet.
+            </p>
+
+            <pre
+              id="organizer-brief-summary"
+              class="mt-5 overflow-x-auto whitespace-pre-wrap rounded-xl border border-paper-line bg-paper p-4 font-mono text-xs leading-relaxed text-ink"
+            ></pre>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                href={organizerCalendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 items-center gap-2 rounded-full bg-stage px-6 py-2.5 text-sm font-semibold text-on-stage transition-colors hover:bg-light hover:text-ink"
+              >
+                <span>Open Organizer Calendar</span>
+                <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2.2} />
+              </a>
+              <button
+                id="organizer-brief-copy"
+                type="button"
+                class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ink/20 bg-transparent px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-paper-subtle"
+              >
+                <span id="organizer-brief-copy-label">Copy brief summary</span>
+              </button>
+              <button
+                id="organizer-brief-edit"
+                type="button"
+                class="min-h-11 cursor-pointer px-3 text-sm font-semibold text-ink-secondary underline decoration-ink/30 underline-offset-4 transition-colors hover:text-ink"
+              >
+                Edit brief
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Organizer FAQ (Unified Paper Section + FAQPage JSON-LD) -->
+    <FaqSection
+      id="organizer-faq"
+      heading="Questions from event organizers."
+      subtitle="Clear answers on speaker matching, formats, availability, fees, and pre-event coordination."
+      items={organizerFaqs}
+      openFirst={false}
+      primaryCta={{
+        label: 'Schedule Organizer Call',
+        href: organizerCalendlyUrl,
+        icon: 'ArrowUpRight',
+      }}
+      secondaryCta={{
+        label: 'Browse Speaker Roster',
+        href: '/speakers',
+      }}
+    />
+  </main>
+
+  <Footer
+    calendlyUrl={SITE.calendly.speaker}
+    organizerCalendlyUrl={organizerCalendlyUrl}
+  />
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('organizer-brief-form') as HTMLFormElement | null;
+  const errorEl = document.getElementById('organizer-brief-error') as HTMLElement | null;
+  const resultPanel = document.getElementById('organizer-brief-result') as HTMLElement | null;
+  const summaryEl = document.getElementById('organizer-brief-summary') as HTMLElement | null;
+  const copyBtn = document.getElementById('organizer-brief-copy') as HTMLButtonElement | null;
+  const copyLabel = document.getElementById('organizer-brief-copy-label') as HTMLElement | null;
+  const editBtn = document.getElementById('organizer-brief-edit') as HTMLButtonElement | null;
+
+  let lastSummary = '';
+
+  function showError(message: string) {
+    if (!errorEl) return;
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  }
+
+  function clearError() {
+    if (!errorEl) return;
+    errorEl.textContent = '';
+    errorEl.hidden = true;
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearError();
+
+    const data = new FormData(form);
+    const name = String(data.get('name') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim();
+    const organization = String(data.get('organization') ?? '').trim();
+    const format = String(data.get('format') ?? '').trim();
+    const eventDate = String(data.get('eventDate') ?? '').trim() || 'Flexible / TBD';
+    const feeRange = String(data.get('feeRange') ?? '').trim();
+    const notes = String(data.get('notes') ?? '').trim();
+
+    if (!name || !email || !organization || !notes) {
+      showError('Please complete your name, work email, organization or event name, and audience details.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('Please enter a valid work email address.');
+      return;
+    }
+
+    lastSummary = [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Organization / Event: ${organization}`,
+      `Format: ${format}`,
+      `Target Date: ${eventDate}`,
+      `Estimated Budget: ${feeRange}`,
+      `Audience & Goals: ${notes}`,
+    ].join('\n');
+
+    if (summaryEl) summaryEl.textContent = lastSummary;
+    form.hidden = true;
+    if (resultPanel) {
+      resultPanel.hidden = false;
+      resultPanel.focus();
+    }
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    if (!lastSummary) return;
+    try {
+      await navigator.clipboard.writeText(lastSummary);
+      if (copyLabel) copyLabel.textContent = 'Copied to clipboard';
+      window.setTimeout(() => {
+        if (copyLabel) copyLabel.textContent = 'Copy brief summary';
+      }, 2400);
+    } catch {
+      if (copyLabel) copyLabel.textContent = 'Select text above to copy';
+    }
+  });
+
+  editBtn?.addEventListener('click', () => {
+    if (resultPanel) resultPanel.hidden = true;
+    if (form) {
+      form.hidden = false;
+      (form.querySelector('input') as HTMLInputElement | null)?.focus();
+    }
+  });
+</script>
