@@ -122,10 +122,10 @@ const schema = {
   title={`${speaker.name} | Keynote Speaker | SpeakUp Express`}
   description={description}
   canonicalPath={canonicalPath}
-  ogImage={speaker.portrait ?? '/video/ultimo-frame-video1.webp'}
+  ogImage={speaker.portrait ?? '/images/og/speakup-og.jpg'}
   ogImageAlt={speaker.portrait ? `Portrait of ${speaker.name}` : undefined}
-  ogImageWidth={speaker.portrait ? 800 : 1920}
-  ogImageHeight={speaker.portrait ? 1000 : 1080}
+  ogImageWidth={speaker.portrait ? 800 : 1200}
+  ogImageHeight={speaker.portrait ? 1000 : 630}
   preloadImage={speaker.portrait ?? null}
   noindex={speaker.indexable === false}
   schemaJsonLd={schema}
