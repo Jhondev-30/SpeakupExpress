@@ -481,7 +481,7 @@ function valueToKey(val: CellValue): string {
               <div class="relative z-10">
                 <div class="border-b border-white/10 pb-5">
                   <h2 class="text-base font-semibold tracking-tight text-on-stage">{pkg.name}</h2>
-                  <p class="mt-1 text-xs leading-relaxed text-on-stage-muted">{pkg.bestFor}</p>
+                  <p class="mt-1 text-xs leading-relaxed text-on-stage-muted lg:min-h-[2.45rem]">{pkg.bestFor}</p>
 
                   <!-- Clean Price Display (#1 Focal Point) -->
                   <div class="mt-4 flex items-baseline gap-1.5">
@@ -565,7 +565,7 @@ function valueToKey(val: CellValue): string {
     <div id="pricing-curtain-bridge" class="relative bg-stage">
       <div
         id="pricing-addon-band"
-        class="sticky top-16 z-10 bg-stage pb-20 pt-2 text-on-stage sm:pb-28 sm:pt-4"
+        class="relative z-10 bg-stage pb-20 pt-2 text-on-stage sm:pb-28 sm:pt-4 lg:sticky lg:top-16"
       >
         <div data-addon-inner class="relative mx-auto max-w-6xl origin-top px-5 will-change-transform sm:px-8">
           <!-- Dedicated Horizontal Glass Panel for Social Media Add-on & Modular System (distinct from the 3 packages) -->
@@ -603,7 +603,7 @@ function valueToKey(val: CellValue): string {
                 </p>
 
                 <!-- Enclosed 3-column grid for combined package + social pricing -->
-                <div class="mt-5 grid grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-white/[0.025]">
+                <div class="mt-5 grid grid-cols-1 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-white/[0.025] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   {packages.map((pkg) => (
                     <div class="px-3 py-3 sm:px-4">
                       <span class="block text-[11px] font-medium text-on-stage-muted">
@@ -706,7 +706,7 @@ function valueToKey(val: CellValue): string {
                         <span class="font-poster text-2xl text-ink tabular-nums">{pkg.price}</span>
                         <span class="text-xs font-medium text-ink-muted">{pkg.cadence}</span>
                       </div>
-                      <span class="min-h-[14px] font-mono text-[10px] text-ink-muted">
+                      <span class="min-h-[28px] font-mono text-[10px] leading-tight text-ink-muted lg:min-h-[16px]">
                         {pkg.setupNote ?? 'No setup fee'}
                       </span>
                       <a
@@ -837,12 +837,12 @@ function valueToKey(val: CellValue): string {
         <!-- Mobile 2-Plan Side-by-Side Comparison -->
         <div class="mt-8 space-y-4 md:hidden">
           <div class="grid grid-cols-2 gap-3 rounded-2xl border border-ink/15 bg-white p-3 shadow-lg">
-            <div class="flex flex-col gap-2">
+            <div class="flex flex-col gap-2 rounded-xl bg-paper/60 p-2">
               <label for="mobile-plan-a" class="sr-only">First package</label>
               <select
                 id="mobile-plan-a"
                 data-mobile-plan-select="a"
-                class="w-full rounded-xl border border-ink/15 bg-paper px-3 py-2 text-xs font-semibold text-ink"
+                class="w-full rounded-xl border border-ink/15 bg-white px-3 py-2 text-xs font-semibold text-ink"
               >
                 {packages.map((pkg, i) => (
                   <option value={String(i)} selected={i === 0}>{pkg.name}</option>
@@ -852,6 +852,7 @@ function valueToKey(val: CellValue): string {
                 <span data-mobile-price="a" class="font-poster text-xl text-ink tabular-nums">{packages[0].price}</span>
                 <span class="text-[11px] text-ink-muted">/mo</span>
               </div>
+              <span data-mobile-setup="a" class="min-h-[26px] px-1 font-mono text-[10px] leading-tight text-ink-muted">No setup fee</span>
               <a
                 href={speakerCalendlyUrl}
                 target="_blank"
@@ -877,6 +878,7 @@ function valueToKey(val: CellValue): string {
                 <span data-mobile-price="b" class="font-poster text-xl text-ink tabular-nums">{packages[1].price}</span>
                 <span class="text-[11px] text-ink-muted">/mo</span>
               </div>
+              <span data-mobile-setup="b" class="min-h-[26px] px-1 font-mono text-[10px] leading-tight text-ink-muted">No setup fee</span>
               <a
                 href={speakerCalendlyUrl}
                 target="_blank"
@@ -1122,7 +1124,6 @@ function valueToKey(val: CellValue): string {
       const addonPanel = document.getElementById('linkedin-addon');
       const matrixSection = document.getElementById('pricing-matrix');
       const matrixHeader = mainEl.querySelector<HTMLElement>('[data-matrix-header]');
-      const matrixRows = gsap.utils.toArray<HTMLTableRowElement>('#pricing-matrix tbody tr', mainEl);
 
       // 1. Preserve existing giant "Pricing" scroll-down parallax gliding behind frosted glass cards
       if (heroSection && heroWord) {
@@ -1193,11 +1194,11 @@ function valueToKey(val: CellValue): string {
         );
       }
 
-      // 4. Sticky Rising Curtain: #pricing-addon-band stays anchored while SpeakUp Amber Matrix rises over it
-      if (addonInner && matrixSection) {
+      // 4. Sticky Rising Curtain: #pricing-addon-band stays anchored on desktop only while SpeakUp Amber Matrix rises over it
+      if (isDesktop && addonInner && matrixSection) {
         gsap.to(addonInner, {
-          y: isDesktop ? -26 : -14,
-          scale: isDesktop ? 0.91 : 0.95,
+          y: -26,
+          scale: 0.91,
           opacity: 0.2,
           ease: MOTION.ease.scrub,
           scrollTrigger: {
@@ -1210,7 +1211,7 @@ function valueToKey(val: CellValue): string {
         });
       }
 
-      // 5. Matrix Header unmask + progressive check-badge stamp (keeps table container transform-free for sticky thead!)
+      // 5. Matrix Header unmask (keeps table container transform-free for sticky thead and checkmarks steady)
       if (matrixHeader) {
         gsap.fromTo(
           matrixHeader,
@@ -1228,31 +1229,6 @@ function valueToKey(val: CellValue): string {
             },
           }
         );
-      }
-
-      if (isDesktop && matrixRows.length) {
-        const checkBadges = gsap.utils.toArray<HTMLElement>(
-          '#pricing-matrix tbody td span[aria-label="Included"]',
-          mainEl
-        );
-        if (checkBadges.length) {
-          ScrollTrigger.batch(checkBadges, {
-            interval: 0.08,
-            batchMax: 6,
-            start: 'top 78%',
-            once: true,
-            onEnter: (batch) => {
-              gsap.from(batch, {
-                scale: 0,
-                rotation: -20,
-                duration: 0.42,
-                stagger: 0.04,
-                ease: 'back.out(1.8)',
-                clearProps: 'transform',
-              });
-            },
-          });
-        }
       }
 
       return () => {
@@ -1363,6 +1339,7 @@ function valueToKey(val: CellValue): string {
 
   // 4. Mobile 2-plan side-by-side selector with subtle swap feedback
   const mobilePrices = ['$700', '$1,500', '$2,000'];
+  const mobileSetups = ['No setup fee', 'No setup fee', '+ $2,000 one-time setup'];
   const checkIconHtml =
     '<span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-light text-ink" aria-label="Included"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 4.9 8.6 9.5 3.6" /></svg></span>';
   const dashHtml =
@@ -1389,10 +1366,14 @@ function valueToKey(val: CellValue): string {
           gsap.fromTo(priceEl, { y: -6, autoAlpha: 0.4 }, { y: 0, autoAlpha: 1, duration: 0.25, ease: 'power2.out', clearProps: 'transform,opacity,visibility' });
         }
       }
+      const setupEl = document.querySelector<HTMLElement>(`[data-mobile-setup="${slot}"]`);
+      if (setupEl && mobileSetups[idx]) {
+        setupEl.textContent = mobileSetups[idx];
+      }
       const updatedCells: HTMLElement[] = [];
       document.querySelectorAll<HTMLElement>('[data-mobile-row]').forEach((row) => {
         const cell = row.querySelector<HTMLElement>(`[data-mobile-cell="${slot}"]`);
-        const raw = row.dataset[`val${idx}`] ?? '';
+        const raw = row.getAttribute(`data-val-${idx}`) ?? '';
         if (cell) {
           renderMobileCell(cell, raw);
           updatedCells.push(cell);

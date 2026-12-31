@@ -97,7 +97,14 @@ const isSecondaryExternal = secondaryHref.startsWith('http');
     --lf-day: #FAFAF7;
     --lf-amber: #F5A623;
     --lf-ink: #111114;
-    background: var(--lf-day);
+    background: linear-gradient(
+      180deg,
+      var(--lf-day) 0%,
+      var(--lf-day) 38%,
+      var(--lf-amber) 68%,
+      var(--lf-amber) 100%
+    );
+    margin-bottom: -1px;
   }
 
   .lf-section.is-live {
@@ -124,6 +131,7 @@ const isSecondaryExternal = secondaryHref.startsWith('http');
     position: sticky;
     top: 0;
     height: 100svh;
+    height: 100dvh;
   }
 
   .lf-ground {
@@ -147,15 +155,10 @@ const isSecondaryExternal = secondaryHref.startsWith('http');
     position: absolute;
     top: 100%;
     left: 50%;
-    width: 140cqw;
-    height: 140cqw;
-    max-width: 1900px;
-    max-height: 1900px;
-    margin-left: min(-70cqw, -950px);
-    margin-top: min(-70cqw, -950px);
+    width: min(max(145cqw, 120svh), 1900px);
+    height: min(max(145cqw, 120svh), 1900px);
     z-index: 1;
     pointer-events: none;
-    transform: translate3d(0, 16svh, 0) scale(0.42);
     will-change: transform, opacity;
   }
 
@@ -288,11 +291,11 @@ const isSecondaryExternal = secondaryHref.startsWith('http');
         return;
       }
 
-      // Clean initial state: only lead phrase sits centered over warm paper (#FAFAF7), zero muddy ghosting
+      // Clean initial state: zero pixel x/y + exact xPercent/yPercent so sun is dead-center at bottom edge on ALL viewports
       gsap.set(lead, { y: () => key.offsetHeight * 0.44, opacity: 1, scale: 1 });
       gsap.set(key, { y: 34, opacity: 0, scale: 0.96 });
       gsap.set(actions, { y: 26, opacity: 0, pointerEvents: 'none' });
-      gsap.set(sun, { scale: 0.42, yPercent: 16, opacity: 1 });
+      gsap.set(sun, { x: 0, y: 0, xPercent: -50, yPercent: -26, scale: 0.42, opacity: 1 });
       gsap.set(groundAmber, { opacity: 0 });
 
       const syncPointerEvents = (progress: number) => {
@@ -305,18 +308,18 @@ const isSecondaryExternal = secondaryHref.startsWith('http');
           trigger: section,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.35,
+          scrub: 0.2,
           invalidateOnRefresh: true,
           onUpdate: (self) => syncPointerEvents(self.progress),
           onRefresh: (self) => syncPointerEvents(self.progress),
         },
       });
 
-      // Phase 1 (0.00 -> 0.38): Warm golden sun rises and smoothly floods the screen into solid #F5A623
-      tl.to(sun, { scale: 1.15, yPercent: -10, duration: 0.19, ease: 'power1.out' }, 0.0);
-      tl.to(sun, { scale: 3.1, duration: 0.19, ease: 'power2.in' }, 0.17);
-      tl.to(groundAmber, { opacity: 1, duration: 0.14, ease: 'sine.inOut' }, 0.24);
-      tl.to(sun, { opacity: 0, duration: 0.12 }, 0.38);
+      // Phase 1 (0.00 -> 0.48): Centered golden sun rises smoothly from bottom edge and floods screen into solid #F5A623
+      tl.to(sun, { scale: 1.25, yPercent: -52, duration: 0.24, ease: 'power1.out' }, 0.0);
+      tl.to(sun, { scale: 2.65, yPercent: -58, duration: 0.24, ease: 'power1.inOut' }, 0.20);
+      tl.to(groundAmber, { opacity: 1, duration: 0.28, ease: 'sine.inOut' }, 0.20);
+      tl.to(sun, { opacity: 0, duration: 0.14 }, 0.44);
 
       // Phase 2 (0.14 -> 0.38): Lead glides up to top slot while key phrase emerges cleanly as amber meets center
       tl.to(lead, { y: 0, duration: 0.20, ease: 'power2.out' }, 0.14);

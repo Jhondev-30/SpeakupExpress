@@ -479,16 +479,21 @@ const logoExpressPath =
       initMotion(({ reduceMotion }) => {
         if (reduceMotion) return;
 
+        // Only hide & animate if the footer band is still below the viewport reveal line
+        if (band.getBoundingClientRect().top <= window.innerHeight * 0.96) return;
+
+        gsap.set(glyphs, { y: 138 });
+
         // Each letter of the giant cropped "speakup" wordmark rises out from beneath the black footer horizon
-        gsap.from(glyphs, {
-          y: 155,
-          duration: 0.95,
-          stagger: 0.055,
+        gsap.to(glyphs, {
+          y: 0,
+          duration: 0.82,
+          stagger: 0.045,
           ease: MOTION.ease.reveal,
           clearProps: 'transform',
           scrollTrigger: {
             trigger: band,
-            start: 'top 86%',
+            start: 'top 96%',
             once: true,
           },
         });

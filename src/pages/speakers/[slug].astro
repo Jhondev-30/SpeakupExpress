@@ -537,7 +537,7 @@ const schema = {
     <!-- 4. Stage Reel & Verified Channels (Now BELOW Speaking Topics) -->
     <section
       id="reel"
-      class="sticky top-16 z-10 bg-stage py-16 text-on-stage sm:py-20"
+      class="relative z-10 bg-stage py-16 text-on-stage sm:py-20 lg:sticky lg:top-16"
       aria-labelledby="reel-heading"
     >
       <div data-reel-inner class="mx-auto max-w-7xl origin-top px-5 will-change-transform sm:px-8 lg:px-10">
@@ -1307,10 +1307,10 @@ const schema = {
           );
         }
 
-        if (reelInner && reelOvertaker) {
+        if (isDesktop && reelInner && reelOvertaker) {
           gsap.to(reelInner, {
-            y: isDesktop ? -26 : -14,
-            scale: isDesktop ? 0.91 : 0.95,
+            y: -26,
+            scale: 0.91,
             opacity: 0.22,
             ease: MOTION.ease.scrub,
             scrollTrigger: {

@@ -5,12 +5,23 @@ import Footer from '../../components/Footer.astro';
 import MorphLucide from '../../components/MorphLucide.astro';
 import CtaButton from '../../components/CtaButton.astro';
 import { speakerServices } from '../../data/services';
+import { SITE } from '../../data/site';
+import type { LucideIconName } from '../../lib/icons';
 
 const buildServices = speakerServices.filter((s) => s.pillar === 'build');
 const growServices = speakerServices.filter((s) => s.pillar === 'grow');
-const speakerCalendlyUrl = 'https://calendly.com/stocksuniversity/speak-up';
+const speakerCalendlyUrl = SITE.calendly.speaker;
 
-const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://speakupexpress.com';
+const serviceIconMap: Record<string, { icon: LucideIconName; hoverIcon: LucideIconName }> = {
+  'keynote-coaching': { icon: 'Mic', hoverIcon: 'Radio' },
+  'speaker-media-kit': { icon: 'FileText', hoverIcon: 'Sparkles' },
+  'speaker-websites': { icon: 'Layout', hoverIcon: 'Globe' },
+  'speaker-booking': { icon: 'Calendar', hoverIcon: 'CalendarCheck' },
+  'speaker-sales-funnel': { icon: 'TrendingUp', hoverIcon: 'SlidersHorizontal' },
+  'linkedin-content-growth': { icon: 'Clapperboard', hoverIcon: 'Share2' },
+};
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.fallbackOrigin;
 const servicesUrl = `${siteOrigin}/services`;
 
 const schema = {
@@ -52,30 +63,42 @@ const schema = {
 >
   <Header />
 
-  <main id="main-content" class="bg-stage text-ink">
-    <!-- Connected Hero -> Rising Paper Curtain for Services Hub -->
-    <div id="services-curtain-bridge" class="relative bg-stage">
-      <!-- Dark Editorial Hero with Warm Amber Atmospheric Glow (sticky while paper catalog rises over it) -->
+  <main id="main-content" class="overflow-x-clip bg-stage text-ink">
+    <div id="services-horizon-bridge" class="relative bg-stage">
+      <!-- Band 1: Sticky Full-Viewport Amber Horizon Hero (matching /services/[slug]) -->
       <section
         id="services-hub-hero"
-        class="sticky top-0 z-10 overflow-hidden bg-stage pb-24 pt-32 text-on-stage sm:pb-28 sm:pt-36"
+        aria-labelledby="services-hub-heading"
+        class="sticky top-0 z-10 flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-stage pb-[clamp(170px,24svh,220px)] pt-24 text-on-stage sm:pb-[clamp(220px,30svh,290px)] sm:pt-[108px] lg:pb-[clamp(240px,33svh,320px)] lg:pt-[116px]"
       >
-        <div
-          aria-hidden="true"
-          data-services-hero-glow
-          class="pointer-events-none absolute inset-x-0 bottom-0 h-72 opacity-90 will-change-transform"
-          style="background: radial-gradient(ellipse 72% 78% at 50% 100%, rgba(247, 165, 65, 0.32) 0%, rgba(201, 100, 20, 0.12) 52%, transparent 82%);"
-        ></div>
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0">
+          <div class="svc-hub-glow-enter absolute inset-0 will-change-[transform,opacity]">
+            <div
+              class="svc-hub-dome absolute inset-0"
+              style="background: radial-gradient(ellipse 78% 64% at 50% 56%, rgba(247, 165, 65, 0.36) 0%, rgba(224, 130, 22, 0.21) 34%, rgba(168, 76, 12, 0.08) 58%, rgba(11, 11, 13, 0) 78%);"
+            ></div>
 
-        <div data-services-hero-inner class="relative z-10 mx-auto max-w-7xl px-5 will-change-transform sm:px-8 lg:px-10">
-          <h1 class="max-w-4xl font-poster text-4xl leading-[0.98] tracking-[-0.03em] text-on-stage sm:text-6xl">
-            Speaker representation <span class="font-editorial font-normal">built to get you booked.</span>
+            <div
+              class="svc-hub-glow absolute bottom-[16svh] left-1/2 h-[440px] w-[min(126vw,1320px)] -translate-x-1/2 rounded-full sm:bottom-[19svh] sm:h-[520px]"
+              style="background: radial-gradient(ellipse 56% 52% at 50% 52%, rgba(255, 218, 158, 0.44) 0%, rgba(247, 165, 65, 0.32) 32%, rgba(204, 102, 18, 0.13) 58%, rgba(11, 11, 13, 0) 78%);"
+            ></div>
+          </div>
+        </div>
+
+        <div class="svc-hub-hero-copy relative z-20 mx-auto w-full max-w-4xl px-5 text-center will-change-transform sm:px-8">
+          <h1
+            id="services-hub-heading"
+            class="mx-auto max-w-4xl text-[32px] leading-[1.02] tracking-[-0.03em] text-on-stage sm:text-5xl lg:text-[clamp(52px,5.2vw,72px)]"
+          >
+            <span class="font-poster block font-bold">Speaker representation</span>
+            <span class="font-editorial block font-normal text-on-stage">built to get you booked.</span>
           </h1>
-          <p class="mt-6 max-w-[58ch] text-base leading-relaxed text-on-stage-muted sm:text-lg">
-            Six modular disciplines behind Launch, Book, and Convert so you can build your pitch, get pitched onto 80+ stages a month, and turn talks into customers.
+
+          <p class="mx-auto mt-4 max-w-[54ch] text-[15px] leading-relaxed text-on-stage-muted sm:mt-5 sm:text-[17px]">
+            Six modular disciplines behind Launch, Book, and Convert so you can build your pitch, pitch 80+ stages a month, and turn talks into customers.
           </p>
 
-          <div class="mt-8 flex flex-wrap gap-3">
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
             <CtaButton
               href={speakerCalendlyUrl}
               label="Book a Strategy Call"
@@ -84,161 +107,318 @@ const schema = {
               icon="ArrowUpRight"
             />
             <CtaButton
-              href="/pricing"
-              label="Compare Packages"
+              href="#services-catalog"
+              label="Explore Services"
               variant="secondary"
               surface="dark"
-              icon="ArrowRight"
+              icon="ArrowDown"
             />
           </div>
         </div>
       </section>
 
-      <!-- Services Grouped into Two Balanced 3-Card Pillars (Rising Paper Curtain) -->
+      <!-- Band 2: Rising Obsidian Semicircle Horizon + Pillar 1 (Build & Pitch) on Pure Black -->
       <section
-        id="for-speakers"
-        class="relative z-20 overflow-x-clip bg-transparent text-ink"
+        id="services-catalog"
+        aria-labelledby="build-pillar-heading"
+        class="relative z-20 -mt-[clamp(170px,24svh,220px)] text-on-stage sm:-mt-[clamp(220px,30svh,290px)] lg:-mt-[clamp(240px,33svh,320px)]"
       >
+        <!-- Solid rising obsidian arch matching ServiceRisingAnswer.astro -->
         <div
-          data-services-sheet
-          class="rounded-t-[32px] bg-paper py-20 shadow-[0_-32px_90px_rgba(0,0,0,0.65)] will-change-transform sm:rounded-t-[44px] sm:py-24"
+          aria-hidden="true"
+          data-svc-hub-horizon
+          class="pointer-events-none relative z-10 h-[clamp(170px,24svh,220px)] w-full overflow-visible will-change-transform sm:h-[clamp(220px,30svh,290px)] lg:h-[clamp(240px,33svh,320px)]"
         >
+          <div class="svc-hub-dome-enter h-full w-full will-change-transform">
+            <svg
+              viewBox="0 0 1440 320"
+              preserveAspectRatio="none"
+              class="block h-[calc(100%+64px)] w-full overflow-visible"
+            >
+              <defs>
+                <linearGradient id="svc-hub-arch-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#F7A541" stop-opacity="0" />
+                  <stop offset="10%" stop-color="#F7A541" stop-opacity="0.48" />
+                  <stop offset="30%" stop-color="#FFD89A" stop-opacity="0.9" />
+                  <stop offset="50%" stop-color="#FFF7E6" stop-opacity="1" />
+                  <stop offset="70%" stop-color="#FFD89A" stop-opacity="0.9" />
+                  <stop offset="90%" stop-color="#F7A541" stop-opacity="0.48" />
+                  <stop offset="100%" stop-color="#F7A541" stop-opacity="0" />
+                </linearGradient>
+
+                <linearGradient id="svc-hub-arch-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#17100A" stop-opacity="1" />
+                  <stop offset="12%" stop-color="#0E0C0C" stop-opacity="1" />
+                  <stop offset="30%" stop-color="#0B0B0D" stop-opacity="1" />
+                  <stop offset="100%" stop-color="#0B0B0D" stop-opacity="1" />
+                </linearGradient>
+              </defs>
+
+              <path
+                d="M-20,248 Q720,-60 1460,248 L1460,340 L-20,340 Z"
+                fill="url(#svc-hub-arch-fill)"
+              />
+              <path
+                d="M-20,248 Q720,-60 1460,248"
+                fill="none"
+                stroke="url(#svc-hub-arch-rim)"
+                stroke-width="10"
+                opacity="0.14"
+              />
+              <path
+                d="M-20,248 Q720,-60 1460,248"
+                fill="none"
+                stroke="url(#svc-hub-arch-rim)"
+                stroke-width="4"
+                opacity="0.26"
+              />
+              <path
+                d="M-20,248 Q720,-60 1460,248"
+                fill="none"
+                stroke="url(#svc-hub-arch-rim)"
+                stroke-width="2.2"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Solid obsidian body holding Pillar 1 spotlight cards + amber anchor -->
+        <div class="relative z-20 -mt-px bg-stage pb-14 pt-8 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-14">
           <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-            <!-- Pillar 01: Build & Pitch -->
-            <div data-pillar-header class="relative flex flex-col justify-between gap-4 pb-8 md:flex-row md:items-end">
-              <div>
-                <h2 class="font-poster text-3xl text-ink sm:text-4xl">
-                  Build your pitch and booking assets
-                </h2>
-                <p class="mt-2 max-w-[54ch] text-base text-ink-secondary">
-                  One-page offer, signature talk coaching, speaker sheet with free press kit bonus, and stage landing pages built so organizers say yes faster.
-                </p>
-              </div>
-              <a
-                href="/pricing"
-                class="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+            <header class="mx-auto max-w-3xl text-center">
+              <h2
+                id="build-pillar-heading"
+                class="font-poster text-3xl leading-[1.06] tracking-[-0.025em] text-on-stage sm:text-4xl lg:text-[42px]"
               >
-                <span>Compare packages</span>
-                <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2} />
-              </a>
-              <span
-                data-pillar-rule
+                Build your pitch and booking assets
+              </h2>
+              <p class="mx-auto mt-3.5 max-w-[54ch] text-sm leading-relaxed text-on-stage-muted sm:text-base">
+                One-page offer, signature talk coaching, speaker sheet with free press kit bonus, and stage landing pages built so organizers say yes faster.
+              </p>
+            </header>
+
+            <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3">
+              {buildServices.map((service) => {
+                const iconSpec = serviceIconMap[service.slug] ?? { icon: 'Sparkles', hoverIcon: 'Check' };
+                return (
+                  <a
+                    href={`/services/${service.slug}`}
+                    data-svc-spotlight
+                    class="svc-card-light group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-6 text-ink sm:p-7"
+                  >
+                    <div class="relative z-10">
+                      <div class="flex items-center justify-between gap-4">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-light text-ink transition-colors duration-200 group-hover:bg-ink group-hover:text-light">
+                          <MorphLucide
+                            name={iconSpec.icon}
+                            hoverName={iconSpec.hoverIcon}
+                            size={19}
+                            strokeWidth={2}
+                          />
+                        </span>
+                        <MorphLucide
+                          name="ArrowUpRight"
+                          size={18}
+                          strokeWidth={2}
+                          class="text-ink-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                        />
+                      </div>
+
+                      <h3 class="mt-6 font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                        {service.title}
+                      </h3>
+
+                      <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                        {service.summary}
+                      </p>
+
+                      <ul class="mt-5 space-y-2 border-t border-paper-line/80 pt-4 text-xs font-medium text-ink-secondary">
+                        {service.deliverables.slice(0, 3).map((d) => (
+                          <li class="flex items-center gap-2">
+                            <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-light-dot"></span>
+                            <span>{d.heading}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div class="relative z-10 mt-6 flex min-h-11 items-center justify-between border-t border-paper-line/80 pt-3.5 text-sm font-semibold text-ink">
+                      <span>Explore service</span>
+                      <MorphLucide
+                        name="ArrowRight"
+                        size={16}
+                        strokeWidth={2.2}
+                        class="transition-transform duration-200 group-hover:translate-x-1"
+                      />
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+
+            <!-- Compact Amber Anchor Bar matching ServiceRisingAnswer.astro -->
+            <div class="svc-card-amber relative mt-6 overflow-hidden rounded-[22px] px-6 py-6 text-ink sm:px-9 sm:py-7">
+              <div
                 aria-hidden="true"
-                class="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-paper-line"
-              ></span>
-            </div>
-
-            <div data-pillar-grid="build" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {buildServices.map((service) => (
+                class="svc-crown-bar pointer-events-none mx-auto mb-5 h-px max-w-xs opacity-60 sm:hidden"
+              ></div>
+              <div class="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div class="max-w-2xl">
+                  <h3 class="font-poster text-xl leading-snug tracking-[-0.02em] text-ink sm:text-2xl">
+                    Ready to see how these fit into Launch, Book, and Convert?
+                  </h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-ink/80">
+                    Start with a full three-month package or select only the modular services your business needs right now.
+                  </p>
+                </div>
                 <a
-                  href={`/services/${service.slug}`}
-                  data-service-card="build"
-                  class="svc-hub-card group flex flex-col justify-between rounded-2xl border border-paper-line bg-white p-7 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-ink/30 sm:p-8"
+                  href="/pricing"
+                  class="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-on-stage transition-colors duration-200 hover:bg-ink/90"
                 >
-                  <div>
-                    <h3 class="font-poster text-2xl text-ink transition-colors group-hover:text-light-text">
-                      {service.title}
-                    </h3>
-                    <p class="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
-                      {service.summary}
-                    </p>
-                    <ul class="mt-5 space-y-2 border-t border-paper-line pt-4 text-xs font-medium text-ink-secondary">
-                      {service.deliverables.slice(0, 3).map((d) => (
-                        <li class="flex items-center gap-2">
-                          <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-light-dot"></span>
-                          <span>{d.heading}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div class="mt-7 flex items-center justify-between border-t border-paper-line pt-4 text-sm font-semibold text-ink">
-                    <span>Explore service</span>
-                    <MorphLucide
-                      name="ArrowRight"
-                      size={16}
-                      strokeWidth={2.2}
-                      class="transition-transform duration-200 group-hover:translate-x-1"
-                    />
-                  </div>
+                  <span>Compare Launch, Book &amp; Convert</span>
+                  <MorphLucide
+                    name="ArrowRight"
+                    size={16}
+                    strokeWidth={2.2}
+                    class="transition-transform duration-200 group-hover:translate-x-0.5"
+                  />
                 </a>
-              ))}
-            </div>
-
-            <!-- Pillar 02: Book & Convert -->
-            <div data-pillar-header class="relative mt-20 flex flex-col justify-between gap-4 pb-8 md:flex-row md:items-end">
-              <div>
-                <h2 class="font-poster text-3xl text-ink sm:text-4xl">
-                  Book stages and turn talks into customers
-                </h2>
-                <p class="mt-2 max-w-[54ch] text-base text-ink-secondary">
-                  At least 80 tailored pitches a month, stage-to-client QR sales funnels, and an optional LinkedIn content management add-on.
-                </p>
               </div>
-              <a
-                href="/speakers"
-                class="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
-              >
-                <span>See represented speakers</span>
-                <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2} />
-              </a>
-              <span
-                data-pillar-rule
-                aria-hidden="true"
-                class="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-paper-line"
-              ></span>
-            </div>
-
-            <div data-pillar-grid="grow" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {growServices.map((service) => (
-                <a
-                  href={`/services/${service.slug}`}
-                  data-service-card="grow"
-                  class="svc-hub-card group flex flex-col justify-between rounded-2xl border border-paper-line bg-white p-7 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-ink/30 sm:p-8"
-                >
-                  <div>
-                    <h3 class="font-poster text-2xl text-ink transition-colors group-hover:text-light-text">
-                      {service.title}
-                    </h3>
-                    <p class="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
-                      {service.summary}
-                    </p>
-                    <ul class="mt-5 space-y-2 border-t border-paper-line pt-4 text-xs font-medium text-ink-secondary">
-                      {service.deliverables.slice(0, 3).map((d) => (
-                        <li class="flex items-center gap-2">
-                          <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-light-dot"></span>
-                          <span>{d.heading}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div class="mt-7 flex items-center justify-between border-t border-paper-line pt-4 text-sm font-semibold text-ink">
-                    <span>Explore service</span>
-                    <MorphLucide
-                      name="ArrowRight"
-                      size={16}
-                      strokeWidth={2.2}
-                      class="transition-transform duration-200 group-hover:translate-x-1"
-                    />
-                  </div>
-                </a>
-              ))}
             </div>
           </div>
         </div>
       </section>
     </div>
 
-    <!-- For Event Organizers Strip -->
-    <section id="services-organizers-strip" class="relative z-20 border-t border-paper-line bg-paper-subtle py-20 sm:py-24">
-      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div
-          data-organizers-card
-          class="grid items-center gap-10 rounded-2xl bg-stage p-8 text-on-stage sm:p-12 lg:grid-cols-[1.2fr_0.8fr]"
-        >
+    <!-- Band 3: Seamless Black -> Paper Fade + Pillar 2 (Book & Convert) on Light Paper -->
+    <section
+      id="book-and-convert"
+      aria-labelledby="grow-pillar-heading"
+      class="relative z-20 -mt-px bg-paper text-ink"
+    >
+      <div
+        aria-hidden="true"
+        class="pointer-events-none h-24 w-full bg-stage sm:h-32 lg:h-36"
+        style="background-image: linear-gradient(180deg, #0B0B0D 0%, #0B0B0D 6%, #171618 24%, #474440 50%, #B8B3AA 76%, #ECEAE2 91%, #FAFAF7 100%);"
+      ></div>
+
+      <div class="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-8 sm:pb-24 sm:pt-14 lg:px-10 lg:pb-28 lg:pt-16">
+        <div class="flex flex-col justify-between gap-4 border-b border-paper-line pb-8 md:flex-row md:items-end">
           <div>
-            <h2 class="font-poster text-3xl text-on-stage sm:text-4xl">
+            <h2
+              id="grow-pillar-heading"
+              class="font-poster text-3xl leading-[1.06] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[42px]"
+            >
+              Book stages and turn talks into customers
+            </h2>
+            <p class="mt-3 max-w-[54ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
+              At least 80 tailored pitches a month, stage-to-client QR sales funnels, and an optional LinkedIn content management add-on.
+            </p>
+          </div>
+          <a
+            href="/speakers"
+            class="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+          >
+            <span>See represented speakers</span>
+            <MorphLucide name="ArrowUpRight" size={15} strokeWidth={2} />
+          </a>
+        </div>
+
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {growServices.map((service) => {
+            const iconSpec = serviceIconMap[service.slug] ?? { icon: 'Sparkles', hoverIcon: 'Check' };
+            return (
+              <a
+                href={`/services/${service.slug}`}
+                class="group flex flex-col justify-between rounded-2xl border border-paper-line bg-white p-6 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-ink/30 sm:p-7"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-4">
+                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-light text-ink transition-colors duration-200 group-hover:bg-light/25 group-hover:text-light-text">
+                      <MorphLucide
+                        name={iconSpec.icon}
+                        hoverName={iconSpec.hoverIcon}
+                        size={19}
+                        strokeWidth={2}
+                      />
+                    </span>
+                    <MorphLucide
+                      name="ArrowUpRight"
+                      size={18}
+                      strokeWidth={2}
+                      class="text-ink-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                    />
+                  </div>
+
+                  <h3 class="mt-6 font-poster text-xl leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-light-text sm:text-[22px]">
+                    {service.title}
+                  </h3>
+
+                  <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                    {service.summary}
+                  </p>
+
+                  <ul class="mt-5 space-y-2 border-t border-paper-line pt-4 text-xs font-medium text-ink-secondary">
+                    {service.deliverables.slice(0, 3).map((d) => (
+                      <li class="flex items-center gap-2">
+                        <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-light-dot"></span>
+                        <span>{d.heading}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-6 flex min-h-11 items-center justify-between border-t border-paper-line pt-3.5 text-sm font-semibold text-ink">
+                  <span>Explore service</span>
+                  <MorphLucide
+                    name="ArrowRight"
+                    size={16}
+                    strokeWidth={2.2}
+                    class="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </div>
+              </a>
+            );
+          })}
+        </div>
+
+        <!-- Modular Scope CTA Band matching ServiceBento.astro -->
+        <div class="mt-10 flex flex-col gap-6 rounded-2xl border border-paper-line bg-paper-subtle px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-8">
+          <div class="max-w-xl">
+            <h3 class="font-poster text-lg leading-snug text-ink sm:text-xl">
+              Need a modular mix instead of a full package?
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+              Compare every deliverable side by side or book a strategy call to build a scope around your current assets and goals.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <CtaButton
+              href="/pricing"
+              label="Compare Packages"
+              variant="secondary"
+              surface="light"
+              icon="ArrowRight"
+            />
+            <CtaButton
+              href={speakerCalendlyUrl}
+              label="Book a Strategy Call"
+              variant="primary"
+              surface="light"
+              icon="ArrowUpRight"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: For Event Organizers Strip -->
+    <section id="services-organizers-strip" class="relative z-20 border-t border-paper-line bg-paper-subtle py-16 sm:py-24">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div class="grid items-center gap-8 rounded-2xl bg-stage p-7 text-on-stage sm:p-12 lg:grid-cols-[1.2fr_0.8fr]">
+          <div>
+            <h2 class="font-poster text-3xl leading-[1.08] tracking-[-0.025em] text-on-stage sm:text-4xl">
               Need a vetted keynote speaker, panelist, or podcast guest?
             </h2>
             <p class="mt-4 max-w-[54ch] text-sm leading-relaxed text-on-stage-muted sm:text-base">
@@ -270,230 +450,221 @@ const schema = {
 </BaseLayout>
 
 <style>
-  .svc-hub-card.is-gsap-entering {
-    transition: none !important;
+  @keyframes svcHubGlowRise {
+    from {
+      transform: translate3d(0, 32px, 0);
+      opacity: 0.45;
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes svcHubDomeRise {
+    from {
+      transform: translate3d(0, 26px, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .svc-hub-glow-enter {
+    animation: svcHubGlowRise 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .svc-hub-dome-enter {
+    animation: svcHubDomeRise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svc-hub-glow-enter,
+    .svc-hub-dome-enter {
+      animation: none;
+    }
+  }
+
+  .svc-card-light {
+    --mx: 50%;
+    --my: 0%;
+    background: linear-gradient(
+      165deg,
+      #ffffff 0%,
+      #faf9f5 58%,
+      #f2f0e8 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 20px 44px rgba(0, 0, 0, 0.42);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 280ms ease,
+      box-shadow 320ms ease;
+  }
+
+  .svc-card-light::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 280ms ease;
+    background: radial-gradient(
+      340px circle at var(--mx) var(--my),
+      rgba(247, 165, 65, 0.18),
+      transparent 56%
+    );
+  }
+
+  .svc-card-light::after {
+    content: '';
+    position: absolute;
+    inset: 0 14% auto 14%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 1), transparent);
+  }
+
+  .svc-card-light:hover {
+    transform: translateY(-3px);
+    border-color: rgba(247, 165, 65, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 28px 56px rgba(0, 0, 0, 0.56),
+      0 0 26px rgba(247, 165, 65, 0.18);
+  }
+
+  .svc-card-light:hover::before {
+    opacity: 1;
+  }
+
+  .svc-card-amber {
+    background: radial-gradient(
+      120% 60% at 50% 0%,
+      #ffd18a 0%,
+      #f7a541 48%,
+      #e48c1f 100%
+    );
+    border: 1px solid rgba(255, 224, 173, 0.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 242, 219, 0.65),
+      0 22px 48px rgba(0, 0, 0, 0.46);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 280ms ease,
+      box-shadow 320ms ease;
+  }
+
+  .svc-card-amber::after {
+    content: '';
+    position: absolute;
+    inset: 0 12% auto 12%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 247, 230, 0.72), transparent);
+  }
+
+  .svc-crown-bar {
+    background: linear-gradient(
+      90deg,
+      transparent 8%,
+      rgba(255, 244, 224, 0.92) 50%,
+      transparent 92%
+    );
   }
 </style>
 
 <script>
   import { gsap, initMotion, MOTION } from '../../lib/motion';
 
-  const mainEl = document.getElementById('main-content');
+  const hero = document.getElementById('services-hub-hero');
+  const catalog = document.getElementById('services-catalog');
 
-  if (mainEl) {
+  if (hero && catalog) {
+    const copy = hero.querySelector<HTMLElement>('.svc-hub-hero-copy');
+    const glow = hero.querySelector<HTMLElement>('.svc-hub-glow');
+    const dome = hero.querySelector<HTMLElement>('.svc-hub-dome');
+    const horizon = catalog.querySelector<HTMLElement>('[data-svc-hub-horizon]');
+
     initMotion(({ isDesktop, reduceMotion }) => {
       if (reduceMotion) return;
 
-      const heroInner = mainEl.querySelector<HTMLElement>('[data-services-hero-inner]');
-      const heroGlow = mainEl.querySelector<HTMLElement>('[data-services-hero-glow]');
-      const speakersSection = mainEl.querySelector<HTMLElement>('#for-speakers');
-      const paperSheet = mainEl.querySelector<HTMLElement>('[data-services-sheet]');
-      const pillarHeaders = gsap.utils.toArray<HTMLElement>('[data-pillar-header]', mainEl);
-      const buildGrid = mainEl.querySelector<HTMLElement>('[data-pillar-grid="build"]');
-      const buildCards = gsap.utils.toArray<HTMLElement>('[data-service-card="build"]', mainEl);
-      const growGrid = mainEl.querySelector<HTMLElement>('[data-pillar-grid="grow"]');
-      const growCards = gsap.utils.toArray<HTMLElement>('[data-service-card="grow"]', mainEl);
-      const orgCard = mainEl.querySelector<HTMLElement>('[data-organizers-card]');
-
-      // 1. Sticky Rising Curtain: Hero recedes in depth while #for-speakers paper sheet lifts over it
-      if (speakersSection && heroInner) {
-        gsap.to(heroInner, {
-          y: isDesktop ? -28 : -14,
-          scale: isDesktop ? 0.91 : 0.95,
-          opacity: 0.2,
-          ease: MOTION.ease.scrub,
-          scrollTrigger: {
-            trigger: speakersSection,
-            start: 'top 95%',
-            end: 'top 14%',
-            scrub: 0.35,
-            invalidateOnRefresh: true,
-          },
-        });
-      }
-
-      if (speakersSection && heroGlow) {
-        gsap.to(heroGlow, {
-          scale: 1.12,
-          opacity: 0.45,
-          ease: MOTION.ease.scrub,
-          scrollTrigger: {
-            trigger: speakersSection,
-            start: 'top 95%',
-            end: 'top 18%',
-            scrub: 0.35,
-          },
-        });
-      }
-
-      if (speakersSection && paperSheet) {
-        gsap.fromTo(
-          paperSheet,
-          { scaleX: isDesktop ? 0.945 : 0.975, y: 20 },
-          {
-            scaleX: 1,
-            y: 0,
-            ease: MOTION.ease.scrub,
-            scrollTrigger: {
-              trigger: speakersSection,
-              start: 'top 92%',
-              end: 'top 22%',
-              scrub: 0.35,
-              invalidateOnRefresh: true,
-              onLeave: () => gsap.set(paperSheet, { clearProps: 'transform,willChange' }),
-            },
-          }
-        );
-      }
-
-      // 2. Pillar Headers: vertical clip unmask + hairline divider drawing across
-      pillarHeaders.forEach((header) => {
-        const rule = header.querySelector<HTMLElement>('[data-pillar-rule]');
-        const textEls = header.querySelectorAll('h2, p, a');
-
-        const tl = gsap.timeline({
-          defaults: { ease: MOTION.ease.reveal },
-          scrollTrigger: {
-            trigger: header,
-            start: 'top 72%',
-            once: true,
-          },
-        });
-
-        tl.fromTo(
-          textEls,
-          { clipPath: 'inset(0% 0% 100% 0%)', y: 16 },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            y: 0,
-            duration: 0.7,
-            stagger: 0.08,
-            clearProps: 'clipPath,transform,willChange',
-          },
-          0
-        );
-
-        if (rule) {
-          tl.from(rule, { scaleX: 0, duration: 0.82, ease: 'power3.out', clearProps: 'transform' }, 0.14);
-        }
+      const tl = gsap.timeline({
+        defaults: { ease: MOTION.ease.scrub },
+        scrollTrigger: {
+          trigger: catalog,
+          start: 'top 82%',
+          end: 'top 8%',
+          scrub: 0.4,
+          invalidateOnRefresh: true,
+        },
       });
 
-      // 3. Pillar 01 (Build): 3D perspective tilt-up card deal (NOT a fade)
-      if (buildGrid && buildCards.length) {
-        if (isDesktop) {
-          gsap.set(buildGrid, { perspective: 1200 });
-          gsap.from(buildCards, {
-            rotationX: 16,
-            y: 44,
-            scale: 0.94,
-            transformOrigin: 'top center',
-            duration: 0.78,
-            stagger: 0.11,
-            ease: 'power3.out',
-            onStart: () => buildCards.forEach((c) => c.classList.add('is-gsap-entering')),
-            onComplete: () => {
-              buildCards.forEach((c) => {
-                c.classList.remove('is-gsap-entering');
-                gsap.set(c, { clearProps: 'transform,willChange' });
-              });
-            },
-            scrollTrigger: {
-              trigger: buildGrid,
-              start: 'top 68%',
-              once: true,
-            },
-          });
-        } else {
-          buildCards.forEach((card) => {
-            gsap.fromTo(
-              card,
-              { clipPath: 'inset(0% 0% 100% 0% round 16px)', y: 20 },
-              {
-                clipPath: 'inset(0% 0% 0% 0% round 16px)',
-                y: 0,
-                duration: 0.65,
-                ease: MOTION.ease.reveal,
-                clearProps: 'clipPath,transform,willChange',
-                scrollTrigger: {
-                  trigger: card,
-                  start: 'top 76%',
-                  once: true,
-                },
-              }
-            );
-          });
-        }
+      if (copy) {
+        tl.to(copy, { y: isDesktop ? 36 : 20, scale: isDesktop ? 0.9 : 0.94, opacity: 0.14 }, 0);
+      }
+      if (glow) {
+        tl.to(glow, { y: -42, scale: 1.08 }, 0);
+      }
+      if (dome) {
+        tl.to(dome, { opacity: 0.55 }, 0);
       }
 
-      // 4. Pillar 02 (Book & Convert): Scrubbed converging lateral assembly (left / center / right locking into grid)
-      if (growGrid && growCards.length === 3 && isDesktop) {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: growGrid,
-            start: 'top 84%',
-            end: 'top 30%',
-            scrub: 0.55,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const entering = self.progress < 0.98;
-              growCards.forEach((c) => c.classList.toggle('is-gsap-entering', entering));
-            },
-            onLeave: () => {
-              growCards.forEach((c) => {
-                c.classList.remove('is-gsap-entering');
-                gsap.set(c, { clearProps: 'transform,willChange' });
-              });
-            },
-          },
-        });
-
-        tl.fromTo(growCards[0], { x: -56, y: 24, rotation: -1.4 }, { x: 0, y: 0, rotation: 0, ease: MOTION.ease.scrub }, 0)
-          .fromTo(growCards[1], { y: 64, scale: 0.94 }, { y: 0, scale: 1, ease: MOTION.ease.scrub }, 0)
-          .fromTo(growCards[2], { x: 56, y: 24, rotation: 1.4 }, { x: 0, y: 0, rotation: 0, ease: MOTION.ease.scrub }, 0);
-      } else if (growCards.length) {
-        growCards.forEach((card) => {
-          gsap.fromTo(
-            card,
-            { y: 36, scale: 0.95 },
-            {
-              y: 0,
-              scale: 1,
-              ease: MOTION.ease.scrub,
-              scrollTrigger: {
-                trigger: card,
-                start: 'top 84%',
-                end: 'top 42%',
-                scrub: 0.5,
-                onLeave: () => gsap.set(card, { clearProps: 'transform,willChange' }),
-              },
-            }
-          );
-        });
-      }
-
-      // 5. Event Organizers Dark Strip: scrubbed widescreen iris expansion
-      if (orgCard) {
+      if (horizon) {
         gsap.fromTo(
-          orgCard,
-          { clipPath: 'inset(10% 6% 10% 6% round 16px)', scale: 0.95 },
+          horizon,
+          { scaleX: 1, y: 0 },
           {
-            clipPath: 'inset(0% 0% 0% 0% round 16px)',
-            scale: 1,
+            scaleX: isDesktop ? 1.06 : 1,
+            y: isDesktop ? -16 : -8,
             ease: MOTION.ease.scrub,
             scrollTrigger: {
-              trigger: orgCard,
-              start: 'top 86%',
-              end: 'top 38%',
-              scrub: 0.5,
-              onLeave: () => gsap.set(orgCard, { clearProps: 'clipPath,transform,willChange' }),
+              trigger: catalog,
+              start: 'top 80%',
+              end: 'top 10%',
+              scrub: 0.4,
+              invalidateOnRefresh: true,
             },
           }
         );
+      }
+
+      let cleanupPointer: (() => void) | null = null;
+      if (glow && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const qGlow = gsap.quickTo(glow, 'x', { duration: 1.0, ease: 'power3.out' });
+        const onMove = (e: PointerEvent) => {
+          const rect = hero.getBoundingClientRect();
+          if (!rect.width) return;
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+          qGlow(nx * 75);
+        };
+        const onLeave = () => qGlow(0);
+        hero.addEventListener('pointermove', onMove, { passive: true });
+        hero.addEventListener('pointerleave', onLeave, { passive: true });
+        cleanupPointer = () => {
+          hero.removeEventListener('pointermove', onMove);
+          hero.removeEventListener('pointerleave', onLeave);
+        };
       }
 
       return () => {
-        [...buildCards, ...growCards].forEach((c) => c.classList.remove('is-gsap-entering'));
+        cleanupPointer?.();
+        if (copy) gsap.set(copy, { clearProps: 'transform,opacity' });
+        if (glow) gsap.set(glow, { clearProps: 'transform' });
+        if (dome) gsap.set(dome, { clearProps: 'opacity' });
       };
-    }, mainEl);
+    }, hero);
   }
+
+  const spotlightCards = document.querySelectorAll<HTMLElement>('[data-svc-spotlight]');
+  spotlightCards.forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+  });
 </script>

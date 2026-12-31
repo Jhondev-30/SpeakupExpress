@@ -164,10 +164,10 @@ const catalogSchema = {
               </button>
             </div>
 
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5 sm:flex-nowrap">
               <!-- Delivery Mode Pills -->
               <div
-                class="no-scrollbar flex items-center gap-1.5 overflow-x-auto"
+                class="flex flex-wrap items-center gap-1.5 sm:flex-nowrap"
                 role="group"
                 aria-label="Filter by availability mode"
               >
@@ -177,7 +177,7 @@ const catalogSchema = {
                     data-mode-filter={mode}
                     aria-pressed={mode === 'all' ? 'true' : 'false'}
                     class:list={[
-                      'inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-full px-4 text-xs font-semibold transition-colors duration-150',
+                      'inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-full px-3 text-xs font-semibold transition-colors duration-150 sm:px-4',
                       mode === 'all'
                         ? 'bg-stage text-on-stage'
                         : 'border border-paper-line bg-white text-ink-secondary hover:border-ink/30 hover:text-ink',
@@ -219,7 +219,7 @@ const catalogSchema = {
                 </label>
                 <select
                   id="filter-category"
-                  class="mt-1 min-h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+                  class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 py-2 text-sm font-medium leading-normal text-ink focus:border-ink focus:outline-none"
                 >
                   <option value="all">All categories</option>
                   {categories.map(([cat, count]) => (
@@ -234,7 +234,7 @@ const catalogSchema = {
                 </label>
                 <select
                   id="filter-topic"
-                  class="mt-1 min-h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+                  class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 py-2 text-sm font-medium leading-normal text-ink focus:border-ink focus:outline-none"
                 >
                   <option value="all">All topics</option>
                   {allTopics.map(([topic, count]) => (
@@ -249,7 +249,7 @@ const catalogSchema = {
                 </label>
                 <select
                   id="filter-location"
-                  class="mt-1 min-h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+                  class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 py-2 text-sm font-medium leading-normal text-ink focus:border-ink focus:outline-none"
                 >
                   <option value="all">All locations</option>
                   {locationOptions.map((opt) => (
@@ -264,7 +264,7 @@ const catalogSchema = {
                 </label>
                 <select
                   id="filter-format"
-                  class="mt-1 min-h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+                  class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 py-2 text-sm font-medium leading-normal text-ink focus:border-ink focus:outline-none"
                 >
                   <option value="all">All formats</option>
                   {engagementOptions.map((eng) => (
@@ -279,7 +279,7 @@ const catalogSchema = {
                 </label>
                 <select
                   id="filter-fee"
-                  class="mt-1 min-h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+                  class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-paper-line bg-white px-3.5 py-2 text-sm font-medium leading-normal text-ink focus:border-ink focus:outline-none"
                 >
                   <option value="all">Any fee range</option>
                   {feeOptions.map((opt) => {
@@ -327,7 +327,7 @@ const catalogSchema = {
               <label for="speaker-sort" class="text-xs font-medium text-ink-muted">Sort</label>
               <select
                 id="speaker-sort"
-                class="min-h-9 cursor-pointer rounded-full border border-paper-line bg-white px-3.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none"
+                class="h-9 cursor-pointer rounded-full border border-paper-line bg-white px-3.5 py-1.5 text-xs font-semibold leading-normal text-ink focus:border-ink focus:outline-none"
               >
                 <option value="featured">Featured</option>
                 <option value="name-asc">Name (A to Z)</option>
@@ -336,10 +336,10 @@ const catalogSchema = {
           </div>
         </div>
 
-        <!-- 4-Column Speaker Grid -->
+        <!-- 4-Column Speaker Grid (3 cols at lg, 4 cols at xl) -->
         <div
           id="speaker-catalog"
-          class="mt-9 grid grid-cols-1 gap-x-7 gap-y-11 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4 lg:gap-x-9 lg:gap-y-14"
+          class="mt-9 grid grid-cols-1 gap-x-7 gap-y-11 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12 xl:grid-cols-4 xl:gap-x-9 xl:gap-y-14"
         >
           {speakers.map((speaker, idx) => (
             <SpeakerCard speaker={speaker} eager={idx < 4} />
@@ -454,6 +454,7 @@ const catalogSchema = {
     }
 
     // Editorial Stage-Shutter reveal on speaker cards as visitor scrolls through the catalog
+    // Pre-hides ONLY cards below the viewport before batching with gsap.to() so cards never flash/flicker on fast scroll
     if (catalogBar) {
       initMotion(({ reduceMotion }) => {
         if (reduceMotion) return;
@@ -461,42 +462,53 @@ const catalogSchema = {
         const cards = gsap.utils.toArray<HTMLElement>('[data-speaker-card]', catalogBar);
         if (!cards.length) return;
 
-        ScrollTrigger.batch(cards, {
-          interval: 0.08,
+        const viewportThreshold = window.innerHeight * 0.92;
+        const pendingCards = cards.filter(
+          (card) => !card.hidden && card.getBoundingClientRect().top > viewportThreshold
+        );
+        if (!pendingCards.length) return;
+
+        const pendingImgs = pendingCards
+          .map((el) => el.querySelector<HTMLImageElement>('img'))
+          .filter((img): img is HTMLImageElement => Boolean(img));
+
+        gsap.set(pendingCards, {
+          clipPath: 'inset(100% 0% 0% 0% round 16px)',
+          y: 20,
+        });
+        if (pendingImgs.length) {
+          gsap.set(pendingImgs, { scale: 1.12 });
+        }
+
+        ScrollTrigger.batch(pendingCards, {
+          interval: 0.04,
           batchMax: 4,
-          start: 'top 78%',
+          start: 'top 92%',
           once: true,
           onEnter: (batch) => {
             const batchEls = batch as HTMLElement[];
-            gsap.fromTo(
-              batchEls,
-              { clipPath: 'inset(100% 0% 0% 0% round 16px)', y: 20 },
-              {
-                clipPath: 'inset(0% 0% 0% 0% round 16px)',
-                y: 0,
-                duration: 0.78,
-                stagger: 0.075,
-                ease: 'power3.out',
-                overwrite: true,
-                clearProps: 'clipPath,transform,willChange',
-              }
-            );
+            gsap.to(batchEls, {
+              clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              y: 0,
+              duration: 0.72,
+              stagger: 0.06,
+              ease: 'power3.out',
+              overwrite: 'auto',
+              clearProps: 'clipPath,transform,willChange',
+            });
 
             const imgs = batchEls
               .map((el) => el.querySelector<HTMLImageElement>('img'))
               .filter((img): img is HTMLImageElement => Boolean(img));
             if (imgs.length) {
-              gsap.fromTo(
-                imgs,
-                { scale: 1.16 },
-                {
-                  scale: 1,
-                  duration: 0.96,
-                  stagger: 0.075,
-                  ease: 'power2.out',
-                  clearProps: 'transform',
-                }
-              );
+              gsap.to(imgs, {
+                scale: 1,
+                duration: 0.88,
+                stagger: 0.06,
+                ease: 'power2.out',
+                overwrite: 'auto',
+                clearProps: 'transform',
+              });
             }
           },
         });
@@ -661,6 +673,14 @@ const catalogSchema = {
 
     function updateCatalog() {
       const shouldFlip = hasHydrated && !prefersReducedMotion;
+      if (hasHydrated) {
+        // Ensure any card revealed via filtering/search is never stuck in its pre-scroll hidden clipPath state
+        gsap.set(speakerCards, { clearProps: 'clipPath,transform,willChange' });
+        const cardImgs = speakerCards
+          .map((el) => el.querySelector<HTMLImageElement>('img'))
+          .filter((img): img is HTMLImageElement => Boolean(img));
+        if (cardImgs.length) gsap.set(cardImgs, { clearProps: 'transform' });
+      }
       const flipState = shouldFlip ? Flip.getState(speakerCards) : null;
 
       const query = normalize(searchInput?.value ?? '');

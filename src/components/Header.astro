@@ -412,7 +412,7 @@ const hasDarkTop =
     aria-label="Mobile navigation"
     aria-hidden="true"
     inert
-    class="invisible pointer-events-none mx-4 mt-2 max-h-[calc(100svh-5rem)] overflow-y-auto rounded-2xl border border-white/12 bg-[#161617]/98 p-2 opacity-0 shadow-[0_20px_48px_rgba(0,0,0,0.55)] transition-[opacity,transform,visibility] duration-300 ease-out lg:hidden"
+    class="invisible pointer-events-none absolute inset-x-4 top-full mt-2 max-h-[calc(100svh-5rem)] overflow-y-auto rounded-2xl border border-white/12 bg-[#161617]/98 p-2 opacity-0 shadow-[0_20px_48px_rgba(0,0,0,0.55)] transition-[opacity,transform,visibility] duration-300 ease-out lg:hidden"
   >
     <a
       href="/"
@@ -724,6 +724,7 @@ const hasDarkTop =
     }
     const navRect = segNav.getBoundingClientRect();
     const tRect = target.getBoundingClientRect();
+    if (navRect.width === 0 || tRect.width === 0) return;
     segSlider.style.opacity = "1";
     segSlider.style.width = `${tRect.width}px`;
     segSlider.style.transform = `translateX(${tRect.left - navRect.left - 4}px)`;
@@ -811,14 +812,21 @@ const hasDarkTop =
   scrim?.addEventListener("mouseenter", () => setCurtain(null));
   scrim?.addEventListener("click", () => setCurtain(null));
 
-  window.addEventListener("resize", () => {
+  const syncActiveSlider = () => {
     const activeTrigger = activeCurtain
       ? curtainTriggers.find(
           (btn) => btn.dataset.curtainTrigger === activeCurtain,
         )
       : defaultActive;
     positionSlider(activeTrigger);
-  });
+  };
+
+  window.addEventListener("resize", syncActiveSlider);
+  if (segNav && "ResizeObserver" in window) {
+    const navRo = new ResizeObserver(() => syncActiveSlider());
+    navRo.observe(segNav);
+  }
+  document.fonts?.ready?.then(() => syncActiveSlider());
 
   function setMobileNav(open: boolean) {
     if (!navLinksToggle || !mobileNav) return;
